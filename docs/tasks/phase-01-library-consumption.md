@@ -1,0 +1,358 @@
+# Phase 1: library-consumption
+
+> **Status**: 📋 ToDo · **Progress**: 0 / 4 tasks · **Last updated**: 2026-07-06
+> **Source roadmap**: [`../DEVELOPMENT_PLAN.md`](../DEVELOPMENT_PLAN.md) §5 (Phase 01)
+> **Source spec**: [`../TECHNICAL_SPECIFICATION.md`](../TECHNICAL_SPECIFICATION.md) §4, §7, §8
+> **⛔ External gate**: this phase MUST NOT start until `npm view @bymax-one/nest-config version`
+> succeeds (or the documented interim built-`file:`-link option is deliberately chosen, with the
+> semver switch tracked as part of task 1.1).
+
+## Context
+
+The toolchain exists (Phase 00); `apps/` does not. This phase creates the two workspace stubs,
+declares `@bymax-one/nest-config` as an **external package** in `apps/api`, proves both published
+subpaths resolve (ESM and CJS), and reconciles the example's documentation against the shipped
+declaration files. The dashboard (`apps/web`) deliberately never imports the library: it is
+server-side by design, and keeping it out of the web bundle is part of the demonstration.
+
+## Rules-of-phase
+
+1. Verify the external gate first; if it fails, set this phase ⛔ in the plan dashboard with the
+   exact failing command and stop.
+2. The library resolves through its published `dist/` + `exports` map only: never a workspace
+   member, never a `paths` alias, never an import of its `src/`.
+3. `./testing` is imported **only** from test files, never from runtime code.
+4. Where the shipped API differs from the spec's assumed surface, the docs are corrected in this
+   phase's PR (spec first, then plan/tasks), never silently adapted around.
+
+## Reference docs
+
+- Spec §4 (API inventory), §7 (coverage matrix rows 32), §8 (consumption contract).
+- Plan §5 Phase 01 block; tasks README "External precondition".
+
+## Task index
+
+| ID  | Task                                                        | Status | Priority | Size | Depends on |
+| --- | ------------------------------------------------------------ | ------ | -------- | ---- | ---------- |
+| 1.1 | Branch + gate check + workspace stubs + dependency wiring     | 📋     | P0       | S    | Phase 00   |
+| 1.2 | Subpath resolution probes (ESM `.` + `./testing`, CJS smoke)  | 📋     | P0       | S    | 1.1        |
+| 1.3 | Spec reconciliation against the shipped declarations          | 📋     | P0       | S    | 1.2        |
+| 1.4 | Phase close: audit, dashboards, PR with Copilot review        | 📋     | P0       | S    | 1.1..1.3   |
+
+## Tasks
+
+### Task 1.1: Branch + gate check + workspace stubs + dependency wiring
+
+- **Status**: 📋 ToDo
+- **Priority**: P0
+- **Size**: S
+- **Depends on**: Phase 00
+
+#### Description
+
+Check the external gate, create `apps/api` and `apps/web` as minimal workspace packages, and
+declare the library plus its four required peers in `apps/api`.
+
+#### Acceptance criteria
+
+- [ ] `npm view @bymax-one/nest-config version` output recorded in the PR body (or the interim
+      `file:` decision recorded with its tracked switch-back note).
+- [ ] Branch `feat/phase-01-library-consumption` created with `git switch -c`.
+- [ ] `apps/api/package.json`: name `@nest-config-example/api`, `"type": "module"`, dependency
+      `@bymax-one/nest-config` (`^0.1.0` or the interim link), plus `@nestjs/common ^11`,
+      `@nestjs/core ^11`, `reflect-metadata ^0.2`, `zod ^4`; scripts `typecheck`, `lint`, `test`
+      (placeholder-tolerant until Phase 02 adds real code).
+- [ ] `apps/web/package.json`: name `@nest-config-example/web`, **no** library dependency, Next 16 +
+      React 19 deps deferred to Phase 05 (stub keeps only typecheck/lint scripts).
+- [ ] `pnpm install` links everything; peers resolve to a single copy.
+
+#### Files to create / modify
+
+- `apps/api/package.json` · `apps/api/tsconfig.json` · `apps/web/package.json` ·
+  `apps/web/tsconfig.json`
+
+#### Agent prompt
+
+````
+You are a senior TypeScript engineer wiring an example app to consume a freshly published library.
+
+PROJECT: nest-config-example, reference app for @bymax-one/nest-config (NestJS 11, Zod 4 env
+validation, subpaths `.` and `./testing`, required peers @nestjs/common ^11, @nestjs/core ^11,
+reflect-metadata ^0.2, zod ^4, dependencies: {}).
+
+CURRENT PHASE: 1 (library-consumption) - Task 1.1 of 4 (FIRST)
+
+PRECONDITIONS
+- Phase 00 merged (toolchain + CI live on main).
+- EXTERNAL GATE: run `npm view @bymax-one/nest-config version`. If it FAILS and no built sibling
+  checkout is available for the documented interim file: link, STOP: set Phase 01 to ⛔ in
+  docs/DEVELOPMENT_PLAN.md §1 with the failing command in Blockers, commit that dashboard update
+  on main, and report. Do not scaffold anything speculative.
+
+REQUIRED READING (only these):
+- docs/TECHNICAL_SPECIFICATION.md §8 (Library Consumption)
+- docs/DEVELOPMENT_PLAN.md §5 Phase 01
+
+TASK
+Create the branch, the two minimal workspace stubs, and the dependency wiring in apps/api.
+
+DELIVERABLES
+
+1. Branch: `git switch -c feat/phase-01-library-consumption`.
+2. `apps/api`: package.json (name @nest-config-example/api, type module, engines node >=24,
+   the library dependency at ^0.1.0 [or the interim file: link with an inline JSONC-style note in
+   the PR body, not in the json], the four peer packages as real dependencies, scripts typecheck
+   `tsc --noEmit` / lint / test tolerant of no tests yet) and tsconfig.json extending
+   ../../tsconfig.base.json with emitDecoratorMetadata + experimentalDecorators true.
+3. `apps/web`: package.json (name @nest-config-example/web, private, typecheck/lint scripts only)
+   and tsconfig.json extending the base. NO library dependency here, by design.
+4. `pnpm install` from the root.
+
+Constraints:
+- Never add Co-Authored-By, 'Generated with', or any AI-attribution line to commits, PR titles,
+  PR bodies, or comments.
+- The library must resolve as an external package (dist + exports), never workspace/paths/src.
+- English-only timeless comments; no em dashes; no .gitkeep.
+
+Verification:
+- `node -p "require('./apps/api/package.json').dependencies['@bymax-one/nest-config']"` - the
+  declared range/link
+- `pnpm install` - exit 0
+- `pnpm -r typecheck` - exit 0
+
+Completion Protocol:
+1. Status ✅ here (block + index); tick checkboxes; bump Progress.
+2. Plan §1 P1 row 🔄 + tasks/README mirror.
+3. Completion log: `- 1.1 ✅ <date> <summary>`.
+4. Commit: `feat(api): wire @bymax-one/nest-config dependency and workspace stubs (1.1)`.
+````
+
+---
+
+### Task 1.2: Subpath resolution probes (ESM `.` + `./testing`, CJS smoke)
+
+- **Status**: 📋 ToDo
+- **Priority**: P0
+- **Size**: S
+- **Depends on**: 1.1
+
+#### Description
+
+Typed, runtime-inert probes proving the published exports map: the server subpath from runtime
+code, the testing subpath from a test file, and a CJS `require` smoke for the dual build
+(coverage-matrix row 32).
+
+#### Acceptance criteria
+
+- [ ] `apps/api/src/library-probe.ts` imports `BymaxConfigModule`, `ConfigService`, `defineEnv`,
+      `BymaxConfigValidationError` from `.` and references each symbol.
+- [ ] `apps/api/test/testing-subpath-probe.spec.ts` imports `createTestConfig`,
+      `configTestingModule` from `./testing` and asserts both are functions (with a scenario
+      comment on the `it()`).
+- [ ] `apps/api/test/cjs-require.spec.ts` (or a node --eval verification wired as a script) proves
+      `require('@bymax-one/nest-config')` resolves the CJS artifact.
+- [ ] `pnpm -r typecheck` and the probe specs pass.
+
+#### Files to create / modify
+
+- `apps/api/src/library-probe.ts` · `apps/api/test/testing-subpath-probe.spec.ts` ·
+  `apps/api/test/cjs-require.spec.ts` · `apps/api/jest.config.cjs` (minimal, `maxWorkers: '50%'`)
+
+#### Agent prompt
+
+````
+You are a senior TypeScript engineer proving a package's published export map end to end.
+
+PROJECT: nest-config-example. The library @bymax-one/nest-config ships dual ESM+CJS with subpaths
+`.` and `./testing` (see its README / dist d.ts, installed in node_modules).
+
+CURRENT PHASE: 1 (library-consumption) - Task 1.2 of 4 (MIDDLE)
+
+PRECONDITIONS
+- Task 1.1 done: dependency installed, apps/api typechecks.
+
+REQUIRED READING (only these):
+- node_modules/@bymax-one/nest-config/package.json (the real exports map)
+- docs/TECHNICAL_SPECIFICATION.md §4.1-§4.2 (expected inventory)
+
+TASK
+Add the three probes proving both subpaths resolve in ESM and the CJS artifact resolves via
+require; wire a minimal Jest config.
+
+DELIVERABLES
+
+1. `apps/api/src/library-probe.ts`: header JSDoc explaining it is a compile-time resolution proof
+   (matrix row 32), imports from '.', references every symbol so nothing is unused, exports a
+   frozen PROBE constant.
+2. `apps/api/jest.config.cjs`: ts-jest ESM preset (or the sibling-proven transform), rootDir src+test,
+   `maxWorkers: '50%'`, coverage OFF for now (Phase 06 owns thresholds).
+3. `apps/api/test/testing-subpath-probe.spec.ts`: imports from '@bymax-one/nest-config/testing';
+   one `it()` per import with a scenario comment asserting callability.
+4. `apps/api/test/cjs-require.spec.ts`: uses `createRequire` to require the package and its
+   /testing subpath, asserting the CJS entry resolves and exposes the same named exports.
+
+Constraints:
+- Never add Co-Authored-By, 'Generated with', or any AI-attribution line to commits, PR titles,
+  PR bodies, or comments.
+- If a symbol assumed by the spec does NOT exist in the shipped d.ts, do not fake it: leave the
+  probe importing only what exists and hand the discrepancy to task 1.3.
+- English-only comments; no suppressions; no em dashes; sequential tests, bounded workers.
+
+Verification:
+- `pnpm --filter @nest-config-example/api exec tsc --noEmit` - exit 0
+- `pnpm --filter @nest-config-example/api test` - probes green
+
+Completion Protocol:
+1. Status ✅ here (block + index); tick checkboxes; bump Progress.
+2. Plan §1 + tasks/README mirrors.
+3. Completion log: `- 1.2 ✅ <date> <summary>`.
+4. Commit: `test(api): add dual-subpath and cjs resolution probes (1.2)`.
+````
+
+---
+
+### Task 1.3: Spec reconciliation against the shipped declarations
+
+- **Status**: 📋 ToDo
+- **Priority**: P0
+- **Size**: S
+- **Depends on**: 1.2
+
+#### Description
+
+Diff the example's assumed API surface (spec §4, matrix §7) against the installed package's
+declaration files and README; correct the example's docs wherever the shipped library differs.
+This is the drift firewall for every later phase.
+
+#### Acceptance criteria
+
+- [ ] Every symbol in spec §4.1/§4.2 checked against `node_modules/@bymax-one/nest-config/dist`
+      declarations; discrepancies listed in the PR body.
+- [ ] Spec §4/§7/§9..§12 corrected where needed (names, options, error shapes); plan and task
+      files touched only where the drift changes scope.
+- [ ] A short "verified against `@bymax-one/nest-config@<version>` on <date>" line added to spec §21.
+
+#### Files to create / modify
+
+- `docs/TECHNICAL_SPECIFICATION.md` · (only if drift demands) `docs/DEVELOPMENT_PLAN.md`,
+  later-phase task files
+
+#### Agent prompt
+
+````
+You are a meticulous API auditor reconciling documentation against a shipped package.
+
+PROJECT: nest-config-example.
+
+CURRENT PHASE: 1 (library-consumption) - Task 1.3 of 4 (MIDDLE)
+
+PRECONDITIONS
+- Tasks 1.1-1.2 done; the package is installed and probed.
+
+REQUIRED READING (only these):
+- node_modules/@bymax-one/nest-config/dist (declaration files) + its README
+- docs/TECHNICAL_SPECIFICATION.md §4 and §7
+
+TASK
+Verify every documented symbol/option/error against the shipped package; fix the docs where they
+diverge; never adapt code around an undocumented discrepancy silently.
+
+DELIVERABLES
+
+1. A symbol-by-symbol pass over spec §4.1 and §4.2 (module methods, options fields incl. strict
+   and onValidationError, ConfigService methods, tokens, error class + issue codes, testing
+   helpers), checking each against the shipped d.ts and README.
+2. Corrections applied to docs/TECHNICAL_SPECIFICATION.md (and, only if scope changes, the plan and
+   later task files), preserving the no-em-dash and public-grade rules.
+3. Spec §21 gains: "API surface verified against @bymax-one/nest-config@<version> on <date>."
+4. The PR body lists every discrepancy found (or states none).
+
+Constraints:
+- Never add Co-Authored-By, 'Generated with', or any AI-attribution line to commits, PR titles,
+  PR bodies, or comments.
+- Docs corrections only; no library workarounds in code; English only; no em dashes.
+
+Verification:
+- `grep -n "verified against @bymax-one/nest-config@" docs/TECHNICAL_SPECIFICATION.md` - present
+- `pnpm format:check` - exit 0
+
+Completion Protocol:
+1. Status ✅ here (block + index); tick checkboxes; bump Progress.
+2. Plan §1 + tasks/README mirrors.
+3. Completion log: `- 1.3 ✅ <date> <summary>`.
+4. Commit: `docs(api): reconcile spec against shipped library surface (1.3)`.
+````
+
+---
+
+### Task 1.4: Phase close: audit, dashboards, PR with Copilot review
+
+- **Status**: 📋 ToDo
+- **Priority**: P0
+- **Size**: S
+- **Depends on**: 1.1, 1.2, 1.3
+
+#### Description
+
+Standard phase close: audit acceptance criteria, sync dashboards, open the PR, request the GitHub
+Copilot review, address findings, merge on green.
+
+#### Acceptance criteria
+
+- [ ] All phase tasks ✅ with verifications re-run; matrix row 32 flipped to verified in the spec.
+- [ ] Plan §1 + tasks/README synced; Completion log full.
+- [ ] PR opened; Copilot review requested and findings addressed; CI green; squash-merged with
+      branch deletion.
+
+#### Files to create / modify
+
+- `docs/tasks/phase-01-library-consumption.md` · `docs/DEVELOPMENT_PLAN.md` · `docs/tasks/README.md`
+
+#### Agent prompt
+
+````
+You are the phase-close auditor.
+
+PROJECT: nest-config-example.
+
+CURRENT PHASE: 1 (library-consumption) - Task 1.4 of 4 (LAST, phase close)
+
+PRECONDITIONS
+- Tasks 1.1-1.3 ✅ on feat/phase-01-library-consumption.
+
+REQUIRED READING (only these):
+- This phase file (all acceptance criteria)
+- docs/DEVELOPMENT_PLAN.md §5 Phase 01 Definition of done + §6 Update protocol
+
+TASK
+Audit, sync dashboards, open the phase PR with a Copilot review, merge on green.
+
+DELIVERABLES
+
+1. Re-run: `pnpm install`, `pnpm -r typecheck`, `pnpm --filter @nest-config-example/api test`.
+2. Dashboards: this file header (✅, 4/4), plan §1 (P1 row, totals, Active phase -> P2),
+   tasks/README mirror. Commit `docs(plan): mark phase 01 complete (1.4)`.
+3. `gh pr create` with a professional title/body (include the recorded npm view output or the
+   interim-link decision). Request the GitHub Copilot code review
+   (`gh pr edit --add-reviewer copilot-pull-request-reviewer[bot]` or the UI). Address every
+   finding; re-push.
+4. Merge on green: `gh pr merge --squash --delete-branch`; verify the branch is gone remotely and
+   locally.
+
+Constraints:
+- Never add Co-Authored-By, 'Generated with', or any AI-attribution line to commits, PR titles,
+  PR bodies, or comments.
+- Never merge with failing/pending checks; no --no-verify.
+
+Verification:
+- `gh pr view <PR#> --json state` - MERGED
+- `git switch main && git pull && pnpm -r typecheck` - exit 0
+
+Completion Protocol:
+1. Status ✅ here; Progress 4/4; Completion log line for 1.4.
+2. Plan §1: P1 ✅, recompute totals, Active phase P2.
+````
+
+## Completion log
+
+<!-- Append-only: - N.M ✅ YYYY-MM-DD <one-line summary> -->
