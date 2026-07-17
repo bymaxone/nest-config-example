@@ -1,0 +1,115 @@
+/**
+ * @fileoverview Pure projections over a probe's captured output. These functions
+ * isolate the library's aggregated report from surrounding process noise, detect
+ * which value-free issue codes the run surfaced, and parse the single JSON
+ * summary line the observability hook emits. They hold no state and never mutate
+ * their input, so the runner and the controller can call them freely on stored
+ * runs without side effects.
+ * @layer Utility
+ */
+
+import type { ProbeIssueCode } from '../../probes/scenarios.js'
+
+/** First line of the library's aggregated validation report. */
+export const REPORT_HEADER = 'environment validation failed'
+
+/** Last line of the library's aggregated validation report. */
+export const REPORT_FOOTER = 'Fix the variables above and restart the process.'
+
+/** The issue codes the library can attach, used to scan captured output. */
+const KNOWN_ISSUE_CODES: readonly ProbeIssueCode[] = [
+  'BYMAX_CONFIG_INVALID',
+  'BYMAX_CONFIG_MISSING',
+  'BYMAX_CONFIG_UNKNOWN_KEY',
+]
+
+/** The shape of the value-free summary line emitted by the observability hook. */
+export interface HookSummary {
+  /** The total number of aggregated issues the hook observed. */
+  readonly issueCount: number
+  /** The distinct issue codes the hook observed. */
+  readonly codes: readonly ProbeIssueCode[]
+}
+
+/**
+ * Report whether captured output contains the library's aggregated report.
+ *
+ * Used to distinguish a genuine validation failure from an infrastructure
+ * failure that merely exited non-zero without producing a report.
+ *
+ * @param text - Captured stderr (or any text) to inspect.
+ * @returns True when the report header is present.
+ */
+export function hasAggregatedReport(text: string): boolean {
+  return text.includes(REPORT_HEADER)
+}
+
+/**
+ * Isolate the aggregated report block from noisy captured output.
+ *
+ * Tolerant of arbitrary lines before or after the report: it returns the slice
+ * from the header line through the footer line inclusive, or from the header to
+ * the end when no footer is present.
+ *
+ * @param output - The captured text expected to contain the report.
+ * @returns The isolated report block, or `undefined` when no header is found.
+ */
+export function extractReport(output: string): string | undefined {
+  const lines = output.split('\n')
+  const start = lines.findIndex((line) => line.includes(REPORT_HEADER))
+  if (start === -1) return undefined
+  const footerOffset = lines.slice(start).findIndex((line) => line.includes(REPORT_FOOTER))
+  const end = footerOffset === -1 ? lines.length : start + footerOffset + 1
+  return lines.slice(start, end).join('\n').trim()
+}
+
+/**
+ * Detect which value-free issue codes appear in captured output.
+ *
+ * Scans for each known code as a substring, so the codes emitted by the
+ * observability hook are recovered without parsing the free-text report.
+ *
+ * @param output - The combined captured output to scan.
+ * @returns The distinct detected codes, sorted for stable equality.
+ */
+export function detectIssueCodes(output: string): ProbeIssueCode[] {
+  return KNOWN_ISSUE_CODES.filter((code) => output.includes(code)).sort()
+}
+
+/** Narrow an unknown value to the known-issue-code union. */
+function isIssueCode(value: unknown): value is ProbeIssueCode {
+  return typeof value === 'string' && (KNOWN_ISSUE_CODES as readonly string[]).includes(value)
+}
+
+/** Parse one candidate line into a hook summary, or `undefined` on any mismatch. */
+function parseHookLine(line: string): HookSummary | undefined {
+  const trimmed = line.trim()
+  if (!trimmed.startsWith('{')) return undefined
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(trimmed)
+  } catch {
+    return undefined
+  }
+  if (typeof parsed !== 'object' || parsed === null) return undefined
+  const record = parsed as Record<string, unknown>
+  if (typeof record.issueCount !== 'number' || !Array.isArray(record.codes)) return undefined
+  return { issueCount: record.issueCount, codes: record.codes.filter(isIssueCode) }
+}
+
+/**
+ * Parse the single JSON summary line the observability hook emitted.
+ *
+ * Scans each line for the first that parses to a summary shape, so the hook
+ * output is recovered even when interleaved with other stdout content.
+ *
+ * @param output - The captured output that may contain the hook line.
+ * @returns The parsed summary, or `undefined` when no summary line is present.
+ */
+export function extractHookSummary(output: string): HookSummary | undefined {
+  for (const line of output.split('\n')) {
+    const summary = parseHookLine(line)
+    if (summary !== undefined) return summary
+  }
+  return undefined
+}
