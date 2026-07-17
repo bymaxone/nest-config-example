@@ -137,10 +137,11 @@ export class AccessService {
    * alongside every leaf's (possibly masked) value.
    */
   public getAllAnnotated(): AnnotatedTree {
+    const root = this.config.getAll()
     const tree: AnnotatedTree = {}
     for (const row of this.rows) {
       const [namespace, leaf] = splitTwoLevelPath(row.path)
-      const raw = readTwoLevelPath(this.config.getAll(), row.path)
+      const raw = readTwoLevelPath(root, row.path)
       const group = (tree[namespace] ??= {})
       group[leaf] = { value: this.applyMask(row.path, raw), runtimeType: typeof raw }
     }
