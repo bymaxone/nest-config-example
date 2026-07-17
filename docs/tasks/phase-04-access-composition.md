@@ -1,6 +1,6 @@
 # Phase 4: access-composition
 
-> **Status**: 🔄 In Progress · **Progress**: 3 / 5 tasks · **Last updated**: 2026-07-17
+> **Status**: 🔄 In Progress · **Progress**: 4 / 5 tasks · **Last updated**: 2026-07-17
 > **Source roadmap**: [`../DEVELOPMENT_PLAN.md`](../DEVELOPMENT_PLAN.md) §5 (Phase 04)
 > **Source spec**: [`../TECHNICAL_SPECIFICATION.md`](../TECHNICAL_SPECIFICATION.md) §10.2, §12.2, §12.3
 
@@ -34,7 +34,7 @@ Code-parallel with Phase 03 by design (disjoint modules); executed in numeric or
 | 4.1 | Branch + typed access endpoints + inference probes            | ✅     | P0       | M    | Phase 02   |
 | 4.2 | Immutability probe endpoint                                   | ✅     | P0       | S    | 4.1        |
 | 4.3 | Downstream factory wiring (`BYMAX_CONFIG` pattern)            | ✅     | P0       | M    | 4.1        |
-| 4.4 | Scoped module (`forRoot`, `isGlobal: false`) + strict metadata | 📋    | P0       | M    | 4.1        |
+| 4.4 | Scoped module (`forRoot`, `isGlobal: false`) + strict metadata | ✅    | P0       | M    | 4.1        |
 | 4.5 | Phase close: audit, dashboards, PR with Copilot review        | 📋     | P0       | S    | 4.1..4.4   |
 
 ## Tasks
@@ -290,7 +290,7 @@ Completion Protocol:
 
 ### Task 4.4: Scoped module (`forRoot`, `isGlobal: false`) + strict metadata
 
-- **Status**: 📋 ToDo
+- **Status**: ✅ Done
 - **Priority**: P0
 - **Size**: M
 - **Depends on**: 4.1
@@ -302,14 +302,14 @@ the `strict-demo/` metadata endpoint feeding the Strict page (matrix rows 7, 12,
 
 #### Acceptance criteria
 
-- [ ] `scoped/scoped.module.ts` registers `BymaxConfigModule.forRoot({ schema: scopedSchema })`
+- [x] `scoped/scoped.module.ts` registers `BymaxConfigModule.forRoot({ schema: scopedSchema })`
       with `isGlobal: false` for a two-leaf schema (its own tiny namespace, sourced from the same
       env); `GET /scoped/info` returns its values.
-- [ ] An e2e proves a module **outside** `scoped/` cannot inject the scoped service/token
+- [x] An e2e proves a module **outside** `scoped/` cannot inject the scoped service/token
       (compilation of a probe module rejects), documenting global-vs-scoped honestly.
-- [ ] `strict-demo/` endpoint returns the scenario metadata (pointing at the Boot Lab
+- [x] `strict-demo/` endpoint returns the scenario metadata (pointing at the Boot Lab
       `strict-unknown` scenario + the non-strict contrast) for the UI.
-- [ ] Unit + e2e specs green.
+- [x] Unit + e2e specs green.
 
 #### Files to create / modify
 
@@ -439,3 +439,4 @@ Completion Protocol:
 - 4.1 ✅ 2026-07-17 access/ get/has/all endpoints over a mapping-derived whitelist, plus the compile-time inference.probe.ts pinning `ConfigService.get`'s dot-path contract.
 - 4.2 ✅ 2026-07-17 POST /access/mutate proves the deep-freeze TypeError and the unchanged snapshot; verified live with a boot + curl smoke.
 - 4.3 ✅ 2026-07-17 downstream/ FakeLibModule.forRootAsync factory wiring plus the BYMAX_CONFIG token provider; GET /downstream/options verified live with a boot + curl smoke.
+- 4.4 ✅ 2026-07-17 scoped/ forRoot isGlobal:false demo with the negative e2e isolation proof, and strict-demo/ metadata endpoint; createTestApp() extended with the new feature modules.

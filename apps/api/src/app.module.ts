@@ -18,6 +18,8 @@ import { ConfigTreeModule } from './config-tree/config-tree.module.js'
 import { DownstreamModule } from './downstream/downstream.module.js'
 import { HealthModule } from './health/health.module.js'
 import { MappingModule } from './mapping/mapping.module.js'
+import { ScopedModule } from './scoped/scoped.module.js'
+import { StrictDemoModule } from './strict-demo/strict-demo.module.js'
 
 /**
  * Root module wiring the validated configuration into the DI container.
@@ -36,6 +38,8 @@ import { MappingModule } from './mapping/mapping.module.js'
     MappingModule,
     AccessModule,
     DownstreamModule,
+    ScopedModule,
+    StrictDemoModule,
     HealthModule,
     BootLabModule,
   ],
