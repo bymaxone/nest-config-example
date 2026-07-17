@@ -14,7 +14,7 @@
 import { ConfigService } from '@bymax-one/nest-config'
 import { createTestConfig } from '@bymax-one/nest-config/testing'
 import { NotFoundException } from '@nestjs/common'
-import { describe, expect, it } from '@jest/globals'
+import { describe, expect, it, jest } from '@jest/globals'
 
 import { MASK } from '../common/mask.js'
 import type { AppConfig } from '../config/env.schema.js'
@@ -30,21 +30,24 @@ function group(tree: AnnotatedTree, namespace: string): Record<string, Annotated
   return found
 }
 
-/** Selective overrides accepted by {@link buildService}. */
+/** Selective overrides accepted by {@link createConfig} and {@link buildService}. */
 interface Overrides {
   readonly mail?: { readonly from?: string; readonly replyTo?: string }
 }
 
+/** Build the minimal valid, frozen config source shared across the tests. */
+function createConfig(overrides: Overrides = {}): Readonly<AppConfig> {
+  return createTestConfig(envSchema, {
+    database: { url: 'postgres://db:5432/app' },
+    redis: { url: 'redis://localhost:6379' },
+    auth: { jwtSecret: 'x'.repeat(32) },
+    mail: { from: 'noreply@example.com', ...overrides.mail },
+  })
+}
+
 /** Build the service over a real validated config and a real mapping service. */
 function buildService(overrides: Overrides = {}): AccessService {
-  const config = new ConfigService<AppConfig>(
-    createTestConfig(envSchema, {
-      database: { url: 'postgres://db:5432/app' },
-      redis: { url: 'redis://localhost:6379' },
-      auth: { jwtSecret: 'x'.repeat(32) },
-      mail: { from: 'noreply@example.com', ...overrides.mail },
-    }),
-  )
+  const config = new ConfigService<AppConfig>(createConfig(overrides))
   return new AccessService(config, new MappingService())
 }
 
@@ -122,6 +125,28 @@ describe('AccessService', () => {
     expect(result.threw).toBe(true)
     expect(result.errorName).toBe('TypeError')
     expect(result.valueUnchanged).toBe(true)
+  })
+
+  it('restores the leaf when a regressed freeze lets the mutation succeed', () => {
+    /**
+     * Regression scenario. If the deep-freeze guarantee ever regresses so the
+     * write silently succeeds instead of throwing, the probe must roll the leaf
+     * back to its captured original, so process-wide configuration is never
+     * left mutated and the snapshot still reports unchanged. A mutable clone
+     * injected through `getAll` simulates the lost freeze.
+     */
+    const frozen = createConfig()
+    const mutableRoot = structuredClone(frozen)
+    const config = new ConfigService<AppConfig>(frozen)
+    jest.spyOn(config, 'getAll').mockReturnValue(mutableRoot)
+    const service = new AccessService(config, new MappingService())
+    const originalPort = mutableRoot.server.port
+
+    const result = service.attemptMutation()
+
+    expect(result.threw).toBe(false)
+    expect(result.valueUnchanged).toBe(true)
+    expect(mutableRoot.server.port).toBe(originalPort)
   })
 
   it('leaves the whole configuration byte-identical, not just the targeted leaf', () => {

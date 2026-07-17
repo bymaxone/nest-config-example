@@ -154,22 +154,26 @@ export class AccessService {
    * The assignment targets `server.port`, a plain (non-readonly-typed) nested
    * property, so it compiles without any cast; at runtime the leaf's owning
    * object is deep-frozen, and ESM's implicit strict mode turns the rejected
-   * write into a thrown `TypeError` instead of a silent no-op. A full
-   * before/after snapshot comparison, not just the targeted leaf, proves the
-   * whole tree stayed byte-identical even if the freeze guarantee regressed.
+   * write into a thrown `TypeError` instead of a silent no-op. The original leaf
+   * value is captured first: should the deep-freeze guarantee ever regress and
+   * the write silently succeed, it is restored before returning, so the probe
+   * demonstrates the immutability contract without ever leaving process-wide
+   * configuration mutated. A full before/after snapshot comparison, not just the
+   * targeted leaf, then confirms the whole tree stayed byte-identical.
    *
    * @returns Whether the attempt threw, the caught error's name and message,
    * and whether the configuration snapshot is unchanged.
    */
   public attemptMutation(): MutationProbeResult {
-    const before = this.config.getAll()
-    const snapshotBefore = JSON.stringify(before)
+    const root = this.config.getAll()
+    const snapshotBefore = JSON.stringify(root)
+    const originalPort = root.server.port
     let threw = false
     let errorName = ''
     let message = ''
 
     try {
-      before.server.port = 0
+      root.server.port = 0
     } catch (error) {
       threw = true
       if (error instanceof Error) {
@@ -177,6 +181,8 @@ export class AccessService {
         message = error.message
       }
     }
+
+    if (!threw) root.server.port = originalPort
 
     const snapshotAfter = JSON.stringify(this.config.getAll())
     return { threw, errorName, message, valueUnchanged: snapshotAfter === snapshotBefore }
