@@ -210,3 +210,88 @@ export interface MappingRow {
 export async function getMapping(): Promise<readonly MappingRow[]> {
   return unwrap(await request<readonly MappingRow[]>('/config/mapping'))
 }
+
+/** The three machine-readable issue codes the library can attach to a report. */
+export type ProbeIssueCode =
+  'BYMAX_CONFIG_MISSING' | 'BYMAX_CONFIG_INVALID' | 'BYMAX_CONFIG_UNKNOWN_KEY'
+
+/** Public, value-free expected-outcome metadata for a Boot Lab scenario. */
+export interface ScenarioExpectationView {
+  readonly exitClass: 'success' | 'validation'
+  readonly issueCodes: readonly ProbeIssueCode[]
+  readonly issueCount?: number
+}
+
+/** Public metadata for one Boot Lab scenario; never includes its source or secret value. */
+export interface ScenarioView {
+  readonly id: string
+  readonly title: string
+  readonly description: string
+  readonly strict: boolean
+  readonly expected: ScenarioExpectationView
+  readonly plantsSecret: boolean
+}
+
+/**
+ * Fetch the curated Boot Lab scenarios.
+ *
+ * @returns The scenario views in registry order.
+ * @throws ApiClientError when the API is unreachable or returns a failure
+ * (a 403 means `features.bootLab` is off).
+ */
+export async function getBootLabScenarios(): Promise<readonly ScenarioView[]> {
+  return unwrap(await request<readonly ScenarioView[]>('/boot-lab/scenarios'))
+}
+
+/** The machine-checked proofs attached to a completed Boot Lab run. */
+export interface RunProofs {
+  readonly expectedCodesMatched: boolean
+  readonly plantedSecretAbsent?: boolean
+}
+
+/** The response shape for a single Boot Lab run. */
+export interface BootLabRunView {
+  readonly id: string
+  readonly scenarioId: string
+  readonly startedAt: string
+  readonly outcome: 'success' | 'validation-failure' | 'infrastructure'
+  readonly exitCode: number | null
+  readonly durationMs: number
+  readonly timedOut: boolean
+  readonly detectedCodes: readonly ProbeIssueCode[]
+  readonly reportText?: string
+  readonly issueCount?: number
+  readonly proofs: RunProofs
+}
+
+/**
+ * Trigger a Boot Lab probe run for a statically defined scenario id.
+ *
+ * The API awaits the whole probe launch before responding, so the returned
+ * view is already final; the dashboard still follows up with
+ * {@link getBootLabRun} to demonstrate the run-lookup endpoint.
+ *
+ * @param scenarioId - The scenario id to run.
+ * @returns The recorded run's response view.
+ * @throws ApiClientError with status 404 for an unknown scenario, 409 when a
+ * run is already in progress, or 403 when the Boot Lab is disabled.
+ */
+export async function postBootLabRun(scenarioId: string): Promise<BootLabRunView> {
+  return unwrap(
+    await request<BootLabRunView>('/boot-lab/run', {
+      method: 'POST',
+      body: JSON.stringify({ scenarioId }),
+    }),
+  )
+}
+
+/**
+ * Fetch a recorded Boot Lab run by its id.
+ *
+ * @param id - The run id to look up.
+ * @returns The stored run's response view.
+ * @throws ApiClientError when the run id is unknown or the API is unreachable.
+ */
+export async function getBootLabRun(id: string): Promise<BootLabRunView> {
+  return unwrap(await request<BootLabRunView>(`/boot-lab/runs/${encodeURIComponent(id)}`))
+}

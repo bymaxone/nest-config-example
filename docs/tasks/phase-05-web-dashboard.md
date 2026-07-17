@@ -1,6 +1,6 @@
 # Phase 5: web-dashboard
 
-> **Status**: 🔄 In Progress · **Progress**: 2 / 6 tasks · **Last updated**: 2026-07-17
+> **Status**: 🔄 In Progress · **Progress**: 3 / 6 tasks · **Last updated**: 2026-07-17
 > **Source roadmap**: [`../DEVELOPMENT_PLAN.md`](../DEVELOPMENT_PLAN.md) §5 (Phase 05)
 > **Source spec**: [`../TECHNICAL_SPECIFICATION.md`](../TECHNICAL_SPECIFICATION.md) §13, §14
 
@@ -34,7 +34,7 @@ server-side by design); keeping it out of the bundle is part of the demonstratio
 | --- | -------------------------------------------------------- | ------ | -------- | ---- | ---------- |
 | 5.1 | Branch + Next.js skeleton + design system + shell         | ✅     | P0       | L    | Phase 02   |
 | 5.2 | Typed API client + Overview page                          | ✅     | P0       | M    | 5.1        |
-| 5.3 | Boot Lab page                                             | 📋     | P0       | M    | 5.1, Phase 03 |
+| 5.3 | Boot Lab page                                             | ✅     | P0       | M    | 5.1, Phase 03 |
 | 5.4 | Mapping Explorer + Access Playground pages                | 📋     | P0       | M    | 5.2, Phase 04 |
 | 5.5 | Strict Mode + Testing Cookbook pages + CI web jobs        | 📋     | P1       | M    | 5.3, 5.4   |
 | 5.6 | Phase close: audit, dashboards, PR with Copilot review    | 📋     | P0       | S    | 5.1..5.5   |
@@ -217,7 +217,7 @@ Completion Protocol:
 
 ### Task 5.3: Boot Lab page
 
-- **Status**: 📋 ToDo
+- **Status**: ✅ Done
 - **Priority**: P0
 - **Size**: M
 - **Depends on**: 5.1, Phase 03
@@ -229,13 +229,13 @@ captured report rendered verbatim in a terminal-styled block with the proof chip
 
 #### Acceptance criteria
 
-- [ ] Scenario grid from `GET /boot-lab/scenarios` (title, description, expected issue-code
+- [x] Scenario grid from `GET /boot-lab/scenarios` (title, description, expected issue-code
       badges, strict flag).
-- [ ] Run flow: `POST /boot-lab/run`, then poll `GET /boot-lab/runs/:id`; result panel shows exit
+- [x] Run flow: `POST /boot-lab/run`, then poll `GET /boot-lab/runs/:id`; result panel shows exit
       class, duration, the report in a monospace terminal block, detected code badges, and proof
       chips (`expected codes matched`, `planted value absent`) when applicable.
-- [ ] Busy (409) and feature-off (403) states rendered honestly with toasts.
-- [ ] Unit specs for the run state machine (client hook) with mocked client.
+- [x] Busy (409) and feature-off (403) states rendered honestly with toasts.
+- [x] Unit specs for the run state machine (client hook) with mocked client.
 
 #### Files to create / modify
 
@@ -521,3 +521,6 @@ Completion Protocol:
 - 5.2 ✅ 2026-07-17 Typed api-client base (health/config-meta/config-tree/mapping) and the Overview
   page: metric tiles, the collapsible masked config tree, the spec §9 masking callout, and the
   environment table.
+- 5.3 ✅ 2026-07-17 Boot Lab page: scenario grid, the useBootLabRun state machine (POST then a
+  polling GET lookup, with 409/403 classified as typed busy/disabled states), and the run result
+  panel rendering the captured report verbatim in a terminal block with its proof chips.
