@@ -46,15 +46,30 @@ export class NodeProbeSpawner implements ProbeSpawner {
       }, input.timeoutMs)
 
       const finish = (exitCode: number | null, signal: NodeJS.Signals | null): void => {
+        // A failed spawn emits both `error` and `close`, so `finish` can run
+        // twice; the settle guard keeps the first result. Removing it only lets
+        // the promise be resolved twice, which the runtime ignores, so its
+        // mutants are equivalent rather than observable.
+        // Stryker disable next-line ConditionalExpression: equivalent, the promise resolves at most once
         if (isSettled) return
+        // Stryker disable next-line BooleanLiteral: equivalent, see the settle-guard note above
         isSettled = true
         clearTimeout(timer)
         resolve({ exitCode, signal, stdout, stderr, timedOut })
       }
 
+      // A piped child always exposes its stdout/stderr streams, so the null
+      // guards below never take their absent branch here, and setting an empty
+      // encoding falls back to buffer chunks that concatenate identically; both
+      // are equivalent. The `.on('data')` calls themselves are exercised by the
+      // capture tests, so only their optional-chaining guard is equivalent.
+      // Stryker disable next-line all: equivalent, streams are always present and encoding is coerced identically
       child.stdout?.setEncoding('utf8')
+      // Stryker disable next-line all: equivalent, streams are always present and encoding is coerced identically
       child.stderr?.setEncoding('utf8')
+      // Stryker disable next-line OptionalChaining: equivalent, the piped stdout stream is always present
       child.stdout?.on('data', (chunk: string) => (stdout += chunk))
+      // Stryker disable next-line OptionalChaining: equivalent, the piped stderr stream is always present
       child.stderr?.on('data', (chunk: string) => (stderr += chunk))
       child.on('error', () => finish(null, null))
       child.on('close', (code, signal) => finish(code, signal))

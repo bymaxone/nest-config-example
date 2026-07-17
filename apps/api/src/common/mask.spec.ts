@@ -67,4 +67,12 @@ describe('maskConfigTree', () => {
      */
     expect(SECRET_PATHS).toContain('auth.jwtSecret')
   })
+
+  it('renders secrets as the fixed eight-asterisk placeholder', () => {
+    /**
+     * Placeholder scenario. The mask is a fixed, recognizable token, so the
+     * exact placeholder is pinned rather than compared only against itself.
+     */
+    expect(MASK).toBe('********')
+  })
 })

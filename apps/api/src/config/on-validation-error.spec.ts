@@ -45,8 +45,9 @@ describe('logConfigIssues', () => {
 
     const line = String(spy.mock.calls[0]?.[0] ?? '')
     expect(line).toContain('3 issue(s)')
-    expect(line).toContain('BYMAX_CONFIG_INVALID=2')
-    expect(line).toContain('BYMAX_CONFIG_MISSING=1')
+    // The per-code tally is comma-and-space separated in declaration order, so
+    // assert the exact joined breakdown rather than each fragment in isolation.
+    expect(line).toContain('BYMAX_CONFIG_INVALID=2, BYMAX_CONFIG_MISSING=1')
     spy.mockRestore()
   })
 

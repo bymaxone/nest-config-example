@@ -16,10 +16,13 @@ export const REPORT_HEADER = 'environment validation failed'
 /** Last line of the library's aggregated validation report. */
 export const REPORT_FOOTER = 'Fix the variables above and restart the process.'
 
-/** The issue codes the library can attach, used to scan captured output. */
+// The issue codes the library can attach, used to scan captured output. The
+// list is deliberately not in alphabetical order: detectIssueCodes scans in this
+// order and then sorts, so a detected set is always returned in a stable
+// alphabetical order regardless of the scan order kept here.
 const KNOWN_ISSUE_CODES: readonly ProbeIssueCode[] = [
-  'BYMAX_CONFIG_INVALID',
   'BYMAX_CONFIG_MISSING',
+  'BYMAX_CONFIG_INVALID',
   'BYMAX_CONFIG_UNKNOWN_KEY',
 ]
 
@@ -78,6 +81,11 @@ export function detectIssueCodes(output: string): ProbeIssueCode[] {
 
 /** Narrow an unknown value to the known-issue-code union. */
 function isIssueCode(value: unknown): value is ProbeIssueCode {
+  // The `typeof value === 'string'` guard is required only to narrow `unknown`
+  // to `string` for `.includes`; at runtime it is redundant, since a string
+  // array's `includes` can never match a non-string. Dropping it therefore
+  // yields identical results, so that mutant is equivalent.
+  // Stryker disable next-line ConditionalExpression: equivalent, the type guard is redundant with includes at runtime
   return typeof value === 'string' && (KNOWN_ISSUE_CODES as readonly string[]).includes(value)
 }
 
@@ -94,7 +102,10 @@ function parseHookLine(line: string): HookSummary | undefined {
   } catch {
     return undefined
   }
-  if (typeof parsed.issueCount !== 'number' || !Array.isArray(parsed.codes)) return undefined
+  // The two summary fields are validated with separate guards, which also narrow
+  // `issueCount` to a number and `codes` to an array for the return below.
+  if (typeof parsed.issueCount !== 'number') return undefined
+  if (!Array.isArray(parsed.codes)) return undefined
   return { issueCount: parsed.issueCount, codes: parsed.codes.filter(isIssueCode) }
 }
 

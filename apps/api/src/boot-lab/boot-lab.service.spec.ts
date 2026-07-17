@@ -116,7 +116,9 @@ describe('BootLabService', () => {
      */
     const { service } = buildService(presetSpawner(spawnResult()))
 
-    await expect(service.run('does-not-exist')).rejects.toBeInstanceOf(NotFoundException)
+    const run = service.run('does-not-exist')
+    await expect(run).rejects.toBeInstanceOf(NotFoundException)
+    await expect(run).rejects.toThrow('unknown scenario: does-not-exist')
   })
 
   it('maps a busy runner to a 409', async () => {
@@ -150,5 +152,6 @@ describe('BootLabService', () => {
 
     expect(service.getRun(recorded.id).outcome).toBe('success')
     expect(() => service.getRun('unknown-id')).toThrow(NotFoundException)
+    expect(() => service.getRun('unknown-id')).toThrow('unknown run: unknown-id')
   })
 })

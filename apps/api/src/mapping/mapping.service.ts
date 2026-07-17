@@ -95,6 +95,11 @@ export function buildRow(namespace: string, leaf: string, node: unknown): Mappin
 
 /** Walk the schema's two levels and produce the mapping rows in schema order. */
 function deriveMappingRows(): MappingRow[] {
+  // The envSchema is fully JSON-representable, so the unrepresentable-handling
+  // option is inert here: the default and the 'any' setting produce identical
+  // output. It is a forward-looking safeguard against a future unrepresentable
+  // leaf, not observable behavior, hence its literal mutants are equivalent.
+  // Stryker disable next-line ObjectLiteral,StringLiteral: inert forward-looking safeguard, see comment above
   const namespaces = readProperties(z.toJSONSchema(envSchema, { unrepresentable: 'any' }))
   const rows: MappingRow[] = []
   for (const [namespace, namespaceNode] of Object.entries(namespaces)) {

@@ -8,7 +8,7 @@
  * Mocks: the child-process spawner seam is a deterministic fake.
  */
 
-import { describe, expect, it } from '@jest/globals'
+import { afterEach, describe, expect, it, jest } from '@jest/globals'
 
 import { getScenario } from '../../probes/scenarios.js'
 import type { ProbeScenario } from '../../probes/scenarios.js'
@@ -19,7 +19,7 @@ import type {
   ProbeSpawnInput,
   ProbeSpawnResult,
 } from './boot-lab.tokens.js'
-import { ProbeRunnerService } from './probe-runner.service.js'
+import { ProbeRunnerService, roundMs } from './probe-runner.service.js'
 
 /** Fixed runner options pointing at placeholder paths the fake never launches. */
 const OPTIONS: BootLabOptions = {
@@ -55,6 +55,22 @@ function scenario(id: string): ProbeScenario {
   return found
 }
 
+afterEach(() => {
+  jest.restoreAllMocks()
+})
+
+describe('roundMs', () => {
+  it('rounds a duration to three decimal places', () => {
+    /**
+     * Rounding scenario. The helper rounds to microsecond precision, so both the
+     * scale factor and the rounding are pinned against a mis-scaled mutation.
+     */
+    expect(roundMs(1.23456)).toBe(1.235)
+    expect(roundMs(0)).toBe(0)
+    expect(roundMs(2)).toBe(2)
+  })
+})
+
 describe('ProbeRunnerService', () => {
   it('classifies a zero exit as success', async () => {
     /**
@@ -69,21 +85,79 @@ describe('ProbeRunnerService', () => {
     expect(result.exitCode).toBe(0)
   })
 
-  it('classifies a non-zero exit with an aggregated report as a validation failure', async () => {
+  it('splits non-zero exits by whether stderr carries the aggregated report', async () => {
     /**
-     * Validation scenario. A non-zero exit whose stderr carries the library
-     * report must be classified as a validation failure, never infrastructure.
+     * Report-vs-crash scenario. Both branches of the validation-failure guard are
+     * asserted in one test: a non-zero exit whose stderr carries the library
+     * report is a validation failure, while the same non-zero exit without the
+     * report is infrastructure. Keeping both assertions together pins the guard
+     * so neither branch can be widened to a constant.
      */
-    const stderr =
+    const withReport =
       'environment validation failed (1 issue)\n\n  AUTH_JWT_SECRET  missing required value\n'
+    const reported = await new ProbeRunnerService(
+      new PresetSpawner(spawnResult({ exitCode: 1, stderr: withReport })),
+      OPTIONS,
+    ).run(scenario('missing-required'))
+    const crashed = await new ProbeRunnerService(
+      new PresetSpawner(spawnResult({ exitCode: 1, stderr: 'segfault, no report here' })),
+      OPTIONS,
+    ).run(scenario('missing-required'))
+
+    expect(reported.outcome).toBe('validation-failure')
+    expect(crashed.outcome).toBe('infrastructure')
+  })
+
+  it('treats a signal-killed probe as infrastructure even when it printed a report', async () => {
+    /**
+     * Signal-kill scenario. A probe ended by a signal has a null exit code, so
+     * even if a partial report reached stderr the run is infrastructure, not a
+     * validation failure: the null-exit guard must hold rather than trusting the
+     * report alone.
+     */
+    const result = await new ProbeRunnerService(
+      new PresetSpawner(
+        spawnResult({
+          exitCode: null,
+          signal: 'SIGSEGV',
+          stderr: 'environment validation failed (1 issue)',
+        }),
+      ),
+      OPTIONS,
+    ).run(scenario('missing-required'))
+
+    expect(result.outcome).toBe('infrastructure')
+  })
+
+  it('prioritizes the timeout classification over a zero exit code', async () => {
+    /**
+     * Timeout-precedence scenario. A result flagged timed out must classify as
+     * infrastructure even when the exit code is zero, so the timeout guard is
+     * never skipped in favor of the success branch.
+     */
     const runner = new ProbeRunnerService(
-      new PresetSpawner(spawnResult({ exitCode: 1, stderr })),
+      new PresetSpawner(spawnResult({ exitCode: 0, timedOut: true })),
       OPTIONS,
     )
 
-    const result = await runner.run(scenario('missing-required'))
+    expect((await runner.run(scenario('valid'))).outcome).toBe('infrastructure')
+  })
 
-    expect(result.outcome).toBe('validation-failure')
+  it('records the elapsed time as the difference between the two clock reads', async () => {
+    /**
+     * Duration scenario. With the clock pinned so the run starts at 1000ms and
+     * ends at 1005ms, the recorded duration must be exactly the 5ms difference:
+     * adding the timestamps instead of subtracting would report 2005ms, and a
+     * mis-scaled rounding would not land on 5.
+     */
+    const nowSpy = jest.spyOn(performance, 'now')
+    nowSpy.mockReturnValueOnce(1000)
+    nowSpy.mockReturnValueOnce(1005)
+    const runner = new ProbeRunnerService(new PresetSpawner(spawnResult()), OPTIONS)
+
+    const result = await runner.run(scenario('valid'))
+
+    expect(result.durationMs).toBe(5)
   })
 
   it('classifies a timeout as infrastructure', async () => {

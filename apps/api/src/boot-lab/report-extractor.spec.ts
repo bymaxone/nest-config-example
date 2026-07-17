@@ -64,6 +64,17 @@ describe('report-extractor', () => {
     expect(extracted).toBe('environment validation failed (1 issue)\n  REDIS_URL  missing')
   })
 
+  it('trims trailing blank lines from the isolated report block', () => {
+    /**
+     * Trim scenario. A report with no footer and trailing blank lines must be
+     * returned without that dangling whitespace, so the terminal block renders
+     * cleanly rather than with empty tail lines.
+     */
+    const extracted = extractReport('environment validation failed (1 issue)\n  VAR bad\n\n   ')
+
+    expect(extracted).toBe('environment validation failed (1 issue)\n  VAR bad')
+  })
+
   it('returns undefined when no report header is present', () => {
     /**
      * Absent-report scenario. Output without a header yields undefined so a
@@ -90,17 +101,20 @@ describe('report-extractor', () => {
     expect(detectIssueCodes('validated cleanly')).toEqual([])
   })
 
-  it('parses the observability hook summary line', () => {
+  it('parses a well-formed hook line and rejects malformed object lines', () => {
     /**
      * Hook-parse scenario. extractHookSummary must recover the issue count and
-     * codes from the JSON line even when other stdout content surrounds it.
+     * codes from the JSON line even when other stdout content surrounds it, and
+     * reject an object line missing the numeric count or the array codes. Both
+     * the accept and the two reject cases are asserted together so the shape
+     * guard cannot be weakened to a constant without a failing assertion here.
      */
-    const summary = extractHookSummary(`booting\n${HOOK_LINE}\ndone`)
-
-    expect(summary).toEqual({
+    expect(extractHookSummary(`booting\n${HOOK_LINE}\ndone`)).toEqual({
       issueCount: 2,
       codes: ['BYMAX_CONFIG_INVALID', 'BYMAX_CONFIG_MISSING'],
     })
+    expect(extractHookSummary('{"unrelated":true}')).toBeUndefined()
+    expect(extractHookSummary('{"issueCount":1,"codes":"nope"}')).toBeUndefined()
   })
 
   it('returns undefined when no hook summary line is present', () => {
@@ -127,6 +141,35 @@ describe('report-extractor', () => {
      * than yielding a summary with an unusable codes value.
      */
     expect(extractHookSummary('{"issueCount":1,"codes":"nope"}')).toBeUndefined()
+  })
+
+  it('parses a hook summary line that carries leading whitespace', () => {
+    /**
+     * Whitespace scenario. A summary line indented by surrounding output must
+     * still be recognized after trimming, so the hook output is recovered even
+     * when it is not flush against the line start.
+     */
+    const summary = extractHookSummary('   {"issueCount":2,"codes":["BYMAX_CONFIG_INVALID"]}')
+
+    expect(summary).toEqual({ issueCount: 2, codes: ['BYMAX_CONFIG_INVALID'] })
+  })
+
+  it('rejects an object line whose issueCount is present but not numeric', () => {
+    /**
+     * Non-numeric-count scenario. A line with a valid codes array but a
+     * non-numeric issueCount must still be rejected, isolating the numeric-count
+     * half of the shape guard from the array-codes half.
+     */
+    expect(extractHookSummary('{"issueCount":"three","codes":[]}')).toBeUndefined()
+  })
+
+  it('ignores a bare JSON null or number line without throwing', () => {
+    /**
+     * Non-object-line scenario. A line that parses to a non-object JSON value
+     * must be skipped safely, never dereferenced, so scanning stray output can
+     * never crash the extractor.
+     */
+    expect(extractHookSummary('null\n123')).toBeUndefined()
   })
 
   it('drops entries that are not known issue codes from the parsed summary', () => {

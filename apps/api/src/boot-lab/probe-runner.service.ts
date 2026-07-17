@@ -37,8 +37,13 @@ export interface ProbeRunResult {
   readonly stderr: string
 }
 
-/** Round a duration to microsecond precision for a stable, readable metric. */
-function roundMs(durationMs: number): number {
+/**
+ * Round a duration to microsecond precision for a stable, readable metric.
+ *
+ * @param durationMs - The raw millisecond duration.
+ * @returns The duration rounded to three decimal places.
+ */
+export function roundMs(durationMs: number): number {
   return Math.round(durationMs * 1000) / 1000
 }
 
@@ -60,7 +65,8 @@ function buildProbeEnv(scenario: ProbeScenario): Record<string, string> {
 function classifyOutcome(result: ProbeSpawnResult): ProbeOutcome {
   if (result.timedOut) return 'infrastructure'
   if (result.exitCode === 0) return 'success'
-  if (result.exitCode !== null && hasAggregatedReport(result.stderr)) return 'validation-failure'
+  const failedWithReport = result.exitCode !== null && hasAggregatedReport(result.stderr)
+  if (failedWithReport) return 'validation-failure'
   return 'infrastructure'
 }
 

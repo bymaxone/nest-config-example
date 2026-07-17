@@ -34,11 +34,16 @@ describe('toScenarioView', () => {
      * expected block but never the source record, and must flag a planted secret
      * without revealing its value.
      */
-    const view = toScenarioView(scenario('secret-never-echoed'))
+    const source = scenario('secret-never-echoed')
+    const view = toScenarioView(source)
 
     expect(view).not.toHaveProperty('source')
     expect(view.plantsSecret).toBe(true)
     expect(JSON.stringify(view)).not.toContain(PLANTED_SECRET_MARKER)
+    // The expected block must carry the scenario's declared outcome verbatim,
+    // not collapse to an empty object.
+    expect(view.expected.exitClass).toBe(source.expected.exitClass)
+    expect(view.expected.issueCodes).toEqual(source.expected.issueCodes)
   })
 
   it('reports plantsSecret false for a scenario without a planted secret', () => {
@@ -99,5 +104,70 @@ describe('toRunView', () => {
     expect(view.reportText).toBeUndefined()
     expect(view.detectedCodes).toEqual([])
     expect(view.proofs).toEqual({ expectedCodesMatched: true })
+  })
+
+  /** A captured result carrying the given combined output, defaulting to a failure. */
+  function resultWith(stderr: string): ProbeRunResult {
+    return {
+      outcome: 'validation-failure',
+      exitCode: 1,
+      signal: null,
+      durationMs: 2,
+      timedOut: false,
+      stdout: '',
+      stderr,
+    }
+  }
+
+  it('reports expectedCodesMatched false when the detected codes differ in content', () => {
+    /**
+     * Content-mismatch scenario. A run that surfaces a different code than the
+     * scenario declares, even at the same list length, must fail the
+     * expected-codes proof, protecting the element-wise comparison.
+     */
+    const view = toRunView(
+      buildRun('missing-required', resultWith('BYMAX_CONFIG_INVALID')),
+      scenario('missing-required'),
+    )
+
+    expect(view.detectedCodes).toEqual(['BYMAX_CONFIG_INVALID'])
+    expect(view.proofs.expectedCodesMatched).toBe(false)
+  })
+
+  it('reports expectedCodesMatched false when the detected code list length differs', () => {
+    /**
+     * Length-mismatch scenario. A run that surfaces no codes while the scenario
+     * declares one must fail the proof, protecting the length comparison from
+     * being weakened to an OR.
+     */
+    const view = toRunView(
+      buildRun('missing-required', resultWith('')),
+      scenario('missing-required'),
+    )
+
+    expect(view.detectedCodes).toEqual([])
+    expect(view.proofs.expectedCodesMatched).toBe(false)
+  })
+
+  it('sorts the declared codes before comparing, matching out-of-order declarations', () => {
+    /**
+     * Sort scenario. A scenario declaring two codes out of alphabetical order
+     * must still match a run that detects them (detection is always sorted), so
+     * the declared list is sorted before the element-wise comparison.
+     */
+    const base = scenario('missing-required')
+    const unsorted: ProbeScenario = {
+      ...base,
+      expected: {
+        ...base.expected,
+        issueCodes: ['BYMAX_CONFIG_UNKNOWN_KEY', 'BYMAX_CONFIG_INVALID'],
+      },
+    }
+    const stderr = 'BYMAX_CONFIG_INVALID and BYMAX_CONFIG_UNKNOWN_KEY both present'
+
+    const view = toRunView(buildRun('fake-unsorted', resultWith(stderr)), unsorted)
+
+    expect(view.detectedCodes).toEqual(['BYMAX_CONFIG_INVALID', 'BYMAX_CONFIG_UNKNOWN_KEY'])
+    expect(view.proofs.expectedCodesMatched).toBe(true)
   })
 })

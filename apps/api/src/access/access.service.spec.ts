@@ -91,6 +91,7 @@ describe('AccessService', () => {
      * mapping rows must be rejected before any resolution is attempted.
      */
     expect(() => buildService().getValue('nope.nope')).toThrow(NotFoundException)
+    expect(() => buildService().getValue('nope.nope')).toThrow('unknown path: nope.nope')
   })
 
   it('reports true for a present optional leaf and false for an absent one', () => {
@@ -174,6 +175,25 @@ describe('AccessService', () => {
 
     const after = JSON.stringify(service.getAllAnnotated())
     expect(after).toBe(before)
+  })
+
+  it('reports the configuration changed when the before and after snapshots differ', () => {
+    /**
+     * Snapshot-comparison scenario. The probe compares a full before/after
+     * snapshot, so when the two differ it must report valueUnchanged false. Two
+     * distinct trees injected through successive getAll calls (with a writable
+     * leaf so the write does not throw) drive that negative branch.
+     */
+    const before = structuredClone(createConfig()) as AppConfig
+    const after = structuredClone(createConfig()) as AppConfig
+    after.server.port = 9999
+    const config = new ConfigService<AppConfig>(createConfig())
+    jest.spyOn(config, 'getAll').mockReturnValueOnce(before).mockReturnValueOnce(after)
+    const service = new AccessService(config, new MappingService())
+
+    const result = service.attemptMutation()
+
+    expect(result.valueUnchanged).toBe(false)
   })
 
   it('reports empty error fields when the rejected write throws a non-Error value', () => {

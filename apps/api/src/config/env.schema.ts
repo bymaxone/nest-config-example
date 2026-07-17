@@ -23,7 +23,7 @@ import { z } from 'zod'
  * without a dedicated environment variable: the library maps it to the single
  * `NESTED_DIAGNOSTICS` name and never descends into the deeper keys.
  */
-const diagnostics = z
+export const diagnostics = z
   .object({
     level: z.enum(['off', 'basic', 'verbose']).default('basic'),
     sampleRate: z.coerce.number().min(0).max(1).default(0.1),
