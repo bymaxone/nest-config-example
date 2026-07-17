@@ -87,10 +87,15 @@ CURRENT PHASE: 1 (library-consumption) - Task 1.1 of 4 (FIRST)
 PRECONDITIONS
 - Phase 00 merged (toolchain + CI live on main).
 - EXTERNAL GATE (route chosen 2026-07-17: npm publication deferred, interim file: link in
-  effect): run `test -f ../nest-config/dist/index.mjs && test -f ../nest-config/dist/index.d.ts
-  && test -f ../nest-config/dist/testing/index.mjs`. If it fails, try
-  `pnpm --dir ../nest-config build`; if the artifacts still do not exist, STOP: set Phase 01 to
-  ⛔ in docs/DEVELOPMENT_PLAN.md §1 with the failing check in Blockers, commit that dashboard
+  effect): verify the built sibling artifacts exist with a single command:
+
+  ```
+  test -f ../nest-config/dist/index.mjs && test -f ../nest-config/dist/index.d.ts && test -f ../nest-config/dist/testing/index.mjs
+  ```
+
+  If it fails, try `pnpm --dir ../nest-config build`; if the artifacts still do not exist, STOP:
+  set Phase 01 to ⛔ in docs/DEVELOPMENT_PLAN.md §1 with the failing check in Blockers, commit
+  that dashboard
   update on main, and report. Do not scaffold anything speculative.
 
 REQUIRED READING (only these):

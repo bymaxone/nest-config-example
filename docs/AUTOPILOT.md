@@ -6,7 +6,8 @@
 
 ## Identity
 
-- **Project root**: /Users/maximiliano/Documents/MyApps/bymax-one/nest-config-example
+- **Project root**: the repository working directory (run autopilot from the repo root).
+  The sibling library checkout is expected one level up, at `../nest-config`.
 - **GitHub repo**: bymaxone/nest-config-example (visibility: private — flips public after Phase 07)
 - **Default branch**: main
 - **Product summary**: Reference (dogfood) application for `@bymax-one/nest-config`:
@@ -228,5 +229,7 @@ likewise landed on `main` via its own `docs/planning-baseline` PR before Phase 0
 - **Token economy for implementers** (tasks README): read only the task block and the
   REQUIRED READING sections it lists; never load whole planning docs.
 - **Docs style**: English only, timeless comments (doc-section references allowed,
-  plan-stage references banned), no em dashes in code or docs, no `.gitkeep`, and
-  never any AI-attribution trailer in commits, PR titles, PR bodies, or comments.
+  plan-stage references banned); no em dashes in shipped code, CI config, or the
+  public-facing README that Phase 07 produces (the internal planning docs are exempt);
+  no `.gitkeep`; and never any AI-attribution trailer in commits, PR titles, PR bodies,
+  or comments.

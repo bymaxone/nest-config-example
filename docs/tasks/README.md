@@ -12,13 +12,13 @@ self-contained: context, rules-of-phase, reference docs, task index, tasks (each
 
 ## External precondition (not a phase)
 
-`@bymax-one/nest-config` is developed in its own repository. **Npm publication is deferred
+`@bymax-one/nest-config` is developed in its own repository. **npm publication is deferred
 (decision of 2026-07-17)**: the documented interim route is in effect and `apps/api` consumes a
 `file:` link to the **built** sibling checkout (`file:../../../nest-config`, v0.1.0). Before
 executing Phase 01 or anything after it, verify the build artifacts exist:
 
 ```
-test -f ../nest-config/dist/index.mjs && test -f ../nest-config/dist/testing/index.mjs
+test -f ../nest-config/dist/index.mjs && test -f ../nest-config/dist/index.d.ts && test -f ../nest-config/dist/testing/index.mjs
 ```
 
 If missing, rebuild with `pnpm --dir ../nest-config build` (path relative to this repo's root).

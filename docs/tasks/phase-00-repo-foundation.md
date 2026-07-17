@@ -457,8 +457,8 @@ Completion Protocol:
 1. Status ✅ here; tick checkboxes; Progress 5/5; Completion log line for 0.5.
 2. Plan §1: P0 ✅, recompute totals, set Active phase (respecting the Phase 01 external gate:
    if the sibling build artifacts are missing (`../nest-config/dist/index.mjs`,
-   `dist/testing/index.mjs`) and `pnpm --dir ../nest-config build` cannot produce them, mark
-   P1 ⛔ and record the blocker).
+   `dist/index.d.ts`, `dist/testing/index.mjs`) and `pnpm --dir ../nest-config build` cannot
+   produce them, mark P1 ⛔ and record the blocker).
 ````
 
 ## Completion log
