@@ -1,6 +1,6 @@
 # Phase 0: repo-foundation
 
-> **Status**: 📋 ToDo · **Progress**: 0 / 5 tasks · **Last updated**: 2026-07-06
+> **Status**: 🔄 In Progress · **Progress**: 1 / 5 tasks · **Last updated**: 2026-07-17
 > **Source roadmap**: [`../DEVELOPMENT_PLAN.md`](../DEVELOPMENT_PLAN.md) §5 (Phase 00)
 > **Source spec**: [`../TECHNICAL_SPECIFICATION.md`](../TECHNICAL_SPECIFICATION.md) §6, §17
 
@@ -31,7 +31,7 @@ needs them).
 
 | ID  | Task                                                     | Status | Priority | Size | Depends on |
 | --- | -------------------------------------------------------- | ------ | -------- | ---- | ---------- |
-| 0.1 | Branch + root workspace and TypeScript toolchain          | 📋     | P0       | S    | none       |
+| 0.1 | Branch + root workspace and TypeScript toolchain          | ✅     | P0       | S    | none       |
 | 0.2 | Lint, format, and commit governance                       | 📋     | P0       | S    | 0.1        |
 | 0.3 | Community files and repo hygiene                          | 📋     | P1       | S    | 0.1        |
 | 0.4 | CI workflows: `ci.yml` day one + public-gated security    | 📋     | P0       | M    | 0.2        |
@@ -41,7 +41,7 @@ needs them).
 
 ### Task 0.1: Branch + root workspace and TypeScript toolchain
 
-- **Status**: 📋 ToDo
+- **Status**: ✅ Done
 - **Priority**: P0
 - **Size**: S
 - **Depends on**: none
@@ -53,15 +53,15 @@ Node/TS pinning. This is the skeleton every later phase builds on.
 
 #### Acceptance criteria
 
-- [ ] Branch `feat/phase-00-repo-foundation` created with `git switch -c`.
-- [ ] `package.json` (root, `private: true`): `packageManager` pnpm pin, `engines.node ">=24"`,
+- [x] Branch `feat/phase-00-repo-foundation` created with `git switch -c`.
+- [x] `package.json` (root, `private: true`): `packageManager` pnpm pin, `engines.node ">=24"`,
       workspace scripts `lint`, `typecheck`, `format`, `format:check`, `test` (fan-out via
       `pnpm -r`, tolerant of zero packages for now).
-- [ ] `pnpm-workspace.yaml` with `packages: ['apps/*']`; `.nvmrc` = `24`; `.npmrc` with
+- [x] `pnpm-workspace.yaml` with `packages: ['apps/*']`; `.nvmrc` = `24`; `.npmrc` with
       `engine-strict=true` and `frozen-lockfile=true` (no registry overrides).
-- [ ] `tsconfig.base.json`: strict, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`,
+- [x] `tsconfig.base.json`: strict, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`,
       `verbatimModuleSyntax`, ES2023 lib, NodeNext resolution.
-- [ ] `pnpm install` exits 0 on a clean checkout.
+- [x] `pnpm install` exits 0 on a clean checkout.
 
 #### Files to create / modify
 
@@ -464,3 +464,4 @@ Completion Protocol:
 ## Completion log
 
 <!-- Append-only: - N.M ✅ YYYY-MM-DD <one-line summary> -->
+- 0.1 ✅ 2026-07-17 Root pnpm workspace scaffolded: package.json, pnpm-workspace.yaml, .nvmrc, .npmrc, tsconfig.base.json, .gitignore; pnpm install and all fan-out scripts exit 0 with zero packages.

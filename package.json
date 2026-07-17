@@ -1,0 +1,31 @@
+{
+  "name": "nest-config-example",
+  "version": "0.1.0",
+  "description": "Reference application for @bymax-one/nest-config, exercising every public feature of the library in a real NestJS API plus a Next.js dashboard.",
+  "license": "MIT",
+  "author": {
+    "name": "Bymax One",
+    "url": "https://bymax.one"
+  },
+  "homepage": "https://github.com/bymaxone/nest-config-example#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/bymaxone/nest-config-example.git"
+  },
+  "bugs": {
+    "url": "https://github.com/bymaxone/nest-config-example/issues"
+  },
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.34.5",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "lint": "pnpm -r --if-present run lint",
+    "typecheck": "pnpm -r --if-present run typecheck",
+    "format": "pnpm -r --if-present run format",
+    "format:check": "pnpm -r --if-present run format:check",
+    "test": "pnpm -r --if-present run test"
+  }
+}
