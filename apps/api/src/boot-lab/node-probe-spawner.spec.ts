@@ -54,23 +54,17 @@ describe('NodeProbeSpawner', () => {
 
   it('passes the explicit env and never inherits the parent env', async () => {
     /**
-     * Isolation scenario. The child must read the explicit env variable and must
-     * not observe a variable set only on the parent process.
+     * Isolation scenario. The child must read the explicit variable and must not
+     * observe PATH, a variable the parent process always holds, proving the spawn
+     * replaces the environment rather than extending it.
      */
-    process.env.SPAWNER_PARENT_ONLY = 'must-not-leak'
     const spawner = new NodeProbeSpawner()
+    const script =
+      'const { env } = require("node:process"); process.stdout.write((env.CHILD_ONLY ?? "?") + ":" + (env.PATH ? "leaked" : "isolated"))'
 
-    try {
-      const result = await spawner.spawn(
-        inlineScript(
-          'process.stdout.write((process.env.CHILD_ONLY ?? "?") + ":" + (process.env.SPAWNER_PARENT_ONLY ?? "absent"))',
-          { CHILD_ONLY: 'present' },
-        ),
-      )
-      expect(result.stdout).toBe('present:absent')
-    } finally {
-      delete process.env.SPAWNER_PARENT_ONLY
-    }
+    const result = await spawner.spawn(inlineScript(script, { CHILD_ONLY: 'present' }))
+
+    expect(result.stdout).toBe('present:isolated')
   })
 
   it('force-kills a probe that overruns the hard timeout', async () => {

@@ -119,23 +119,17 @@ describe('ProbeRunnerService', () => {
 
   it('builds the child environment from the scenario alone, never the parent env', async () => {
     /**
-     * Isolation scenario. The child env must equal the scenario source exactly
-     * and must not carry a variable present only on the parent process, proving
-     * the probe never inherits the host environment.
+     * Isolation scenario. The runner must hand the spawner exactly the scenario
+     * source as the child env; a strict deep-equality proves no extra variable
+     * (such as an inherited host one) is ever forwarded.
      */
-    process.env.BOOT_LAB_PARENT_ONLY = 'must-not-leak'
     const spawner = new PresetSpawner(spawnResult())
     const runner = new ProbeRunnerService(spawner, OPTIONS)
     const target = scenario('valid')
 
-    try {
-      await runner.run(target)
-    } finally {
-      delete process.env.BOOT_LAB_PARENT_ONLY
-    }
+    await runner.run(target)
 
     expect(spawner.lastInput?.env).toEqual({ ...target.source })
-    expect(spawner.lastInput?.env).not.toHaveProperty('BOOT_LAB_PARENT_ONLY')
   })
 
   it('launches the configured node executable with the probe path and scenario id', async () => {
