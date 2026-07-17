@@ -1,81 +1,47 @@
+# CI — thin caller of the org-wide reusable pipeline (bymaxone/.github).
+#
+# The pipeline (install, lint, typecheck, format:check, unit, e2e, web build,
+# export audit, mutation) lives in bymaxone/.github so every example repo shares
+# one definition. Areas are opted into per input as the apps and their scripts
+# land; `library-repo` makes the reusable clone and build the sibling library so
+# the `file:` dependency resolves on the runner (dropped once it becomes a
+# registry range).
 name: CI
 
 on:
-  pull_request:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
+  group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
-  install:
-    name: Install
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
-        with:
-          persist-credentials: false
-      - name: Set up workspace
-        uses: ./.github/actions/setup-pnpm
+  ci:
+    uses: bymaxone/.github/.github/workflows/node-ci.yml@v1
+    with:
+      library-repo: bymaxone/nest-config
+      # The dashboard is a stub for now; the web build and web e2e turn on when it lands.
+      has-web: false
+      # The API unit job runs the subpath-resolution probes; it broadens to full
+      # coverage once the app test suites exist.
+      run-unit: true
+      unit-command: pnpm test
+      # The API e2e suite and the export audit / mutation runs turn on once their
+      # scripts and configs exist.
+      run-e2e-api: false
+      run-e2e-web: false
 
-  lint:
-    name: Lint
-    needs: install
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
-        with:
-          persist-credentials: false
-      - name: Set up workspace
-        uses: ./.github/actions/setup-pnpm
-      - name: Lint
-        run: pnpm lint
-
-  typecheck:
-    name: Typecheck
-    needs: install
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
-        with:
-          persist-credentials: false
-      - name: Set up workspace
-        uses: ./.github/actions/setup-pnpm
-      - name: Typecheck
-        run: pnpm typecheck
-
-  format:
-    name: Format
-    needs: install
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
-        with:
-          persist-credentials: false
-      - name: Set up workspace
-        uses: ./.github/actions/setup-pnpm
-      - name: Check formatting
-        run: pnpm format:check
-
-  test:
-    name: Test
-    needs: install
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
-        with:
-          persist-credentials: false
-      - name: Set up workspace
-        uses: ./.github/actions/setup-pnpm
-      - name: Test
-        run: pnpm test
+  security:
+    # Dependency review requires the repository to be public; gated so it skips
+    # while private and activates automatically at the visibility flip.
+    if: github.event_name == 'pull_request' && github.event.repository.private == false
+    uses: bymaxone/.github/.github/workflows/security.yml@v1
+    with:
+      fail-on-severity: high
