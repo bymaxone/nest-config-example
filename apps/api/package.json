@@ -17,11 +17,13 @@
     "lint": "eslint . --no-error-on-unmatched-pattern",
     "build": "tsc -p tsconfig.build.json",
     "dev": "tsc -p tsconfig.build.json && node --env-file=.env.example dist/src/main.js",
-    "start": "node dist/src/main.js",
+    "start": "node --env-file=.env.example dist/src/main.js",
     "probe": "node dist/probes/boot-probe.js",
     "test": "NODE_OPTIONS=--experimental-vm-modules jest",
     "test:cov": "NODE_OPTIONS=--experimental-vm-modules jest --coverage",
-    "test:e2e": "NODE_OPTIONS=--experimental-vm-modules jest -c jest.e2e.config.cjs"
+    "test:e2e": "NODE_OPTIONS=--experimental-vm-modules jest -c jest.e2e.config.cjs",
+    "mutation": "NODE_OPTIONS=--experimental-vm-modules stryker run",
+    "mutation:incremental": "NODE_OPTIONS=--experimental-vm-modules stryker run --incremental"
   },
   "dependencies": {
     "@bymax-one/nest-config": "file:../../../nest-config",
@@ -34,6 +36,9 @@
   "devDependencies": {
     "@jest/globals": "^30.3.0",
     "@nestjs/testing": "^11.0.0",
+    "@stryker-mutator/core": "^9.6.1",
+    "@stryker-mutator/jest-runner": "^9.6.1",
+    "@stryker-mutator/typescript-checker": "^9.6.1",
     "@types/node": "^25.6.0",
     "@types/supertest": "^6.0.0",
     "jest": "^30.3.0",

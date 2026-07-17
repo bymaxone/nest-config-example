@@ -4,3 +4,8 @@ docs/
 dist
 .next
 coverage
+# Playwright run artifacts and mutation-testing scratch/output.
+test-results
+playwright-report
+.stryker-tmp
+reports

@@ -49,6 +49,22 @@ export class ConfigTreeService {
   }
 
   /**
+   * Return the validated port this instance binds to.
+   *
+   * Read through the globally injected `ConfigService`, so the bootstrap binds
+   * the same validated value the rest of the app sees. The container-level
+   * `ConfigService` token is ambiguous once the scoped demonstration module
+   * registers its own non-global one, so `main.ts` resolves this service by its
+   * unique token and reads the port here instead of looking the token up
+   * directly.
+   *
+   * @returns The validated `server.port` value.
+   */
+  public getServerPort(): number {
+    return this.config.get('server.port')
+  }
+
+  /**
    * Return the namespaces, leaf count, strict flag, and validation duration.
    *
    * @returns The metadata summary consumed by the overview dashboard.

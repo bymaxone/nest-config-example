@@ -98,4 +98,27 @@ describe('ScenarioCard rendering', () => {
     screen.getByRole('button', { name: /run scenario/i }).click()
     expect(onRun).toHaveBeenCalledWith('invalid-values')
   })
+
+  it('accents the card and header when the scenario is selected', () => {
+    // Scenario: this card is the currently selected/running scenario.
+    // Protects: the selected branch on the card border and the header accent.
+    const { container } = render(
+      <ScenarioCard scenario={SCENARIO} selected disabled={false} onRun={vi.fn()} />,
+    )
+
+    expect(container.querySelector('[class*="border-[rgba(255,98,36,0.4)]"]')).not.toBeNull()
+  })
+
+  it('renders a success exit-class badge for a success scenario', () => {
+    // Scenario: a scenario whose expected exit class is success.
+    // Protects: the success branch of the exit-class badge variant.
+    const success: ScenarioView = {
+      ...SCENARIO,
+      id: 'valid',
+      expected: { exitClass: 'success', issueCodes: [] },
+    }
+    render(<ScenarioCard scenario={success} selected={false} disabled={false} onRun={vi.fn()} />)
+
+    expect(screen.getByText('success')).toBeInTheDocument()
+  })
 })

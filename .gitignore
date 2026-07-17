@@ -6,5 +6,7 @@ coverage/
 .env.local
 .stryker-tmp/
 reports/
+test-results/
+playwright-report/
 *.tsbuildinfo
 .DS_Store

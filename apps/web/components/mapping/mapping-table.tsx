@@ -30,9 +30,15 @@ interface MappingTableProps {
   readonly rows: readonly MappingRow[]
 }
 
+/** Take the namespace segment of a path: everything before the first dot, or the whole path. */
+function namespaceOf(path: string): string {
+  const dot = path.indexOf('.')
+  return dot === -1 ? path : path.slice(0, dot)
+}
+
 /** Derive the sorted, namespace-unique list of namespaces present in the rows. */
 function deriveNamespaces(rows: readonly MappingRow[]): readonly string[] {
-  const namespaces = new Set(rows.map((row) => row.path.split('.')[0] ?? row.path))
+  const namespaces = new Set(rows.map((row) => namespaceOf(row.path)))
   return [...namespaces].sort()
 }
 

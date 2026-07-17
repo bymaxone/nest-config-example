@@ -10,10 +10,19 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import {
   ApiClientError,
+  getAccessAll,
+  getAccessHas,
+  getAccessValue,
+  getBootLabRun,
+  getBootLabScenarios,
   getConfigMeta,
   getConfigTree,
+  getCookbookRecipes,
   getHealth,
   getMapping,
+  getStrictScenarios,
+  postAccessMutate,
+  postBootLabRun,
   request,
   resolveApiUrl,
   unwrap,
@@ -27,6 +36,23 @@ afterEach(() => {
 /** Stub `fetch` to resolve with a canned Response. */
 function stubFetch(response: Response): void {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response))
+}
+
+/** Stub `fetch` with a JSON 200 body and return the mock for call-argument assertions. */
+function stubJson(body: unknown): ReturnType<typeof vi.fn> {
+  const mock = vi.fn().mockResolvedValue(new Response(JSON.stringify(body), { status: 200 }))
+  vi.stubGlobal('fetch', mock)
+  return mock
+}
+
+/** The request URL fetch was called with on its first (and only) invocation. */
+function calledUrl(mock: ReturnType<typeof vi.fn>): string {
+  return (mock.mock.calls[0]?.[0] as string) ?? ''
+}
+
+/** The request init fetch was called with on its first invocation. */
+function calledInit(mock: ReturnType<typeof vi.fn>): RequestInit {
+  return (mock.mock.calls[0]?.[1] as RequestInit | undefined) ?? {}
 }
 
 describe('resolveApiUrl', () => {
@@ -237,5 +263,112 @@ describe('getMapping', () => {
     stubFetch(new Response(JSON.stringify(rows), { status: 200 }))
 
     await expect(getMapping()).resolves.toEqual(rows)
+  })
+})
+
+describe('boot-lab endpoints', () => {
+  it('fetches the scenario list from /boot-lab/scenarios', async () => {
+    // Scenario: the boot-lab scenario registry is requested.
+    // Protects: getBootLabScenarios' path and passthrough.
+    const mock = stubJson([{ id: 'valid' }])
+
+    await expect(getBootLabScenarios()).resolves.toEqual([{ id: 'valid' }])
+    expect(calledUrl(mock)).toBe('http://localhost:3001/boot-lab/scenarios')
+  })
+
+  it('posts a run to /boot-lab/run with the scenario id in the body', async () => {
+    // Scenario: a run is triggered for a scenario id.
+    // Protects: the POST method and the JSON-encoded scenarioId body.
+    const mock = stubJson({ id: 'run-1', outcome: 'success' })
+
+    await expect(postBootLabRun('valid')).resolves.toMatchObject({ id: 'run-1' })
+    expect(calledUrl(mock)).toBe('http://localhost:3001/boot-lab/run')
+    const init = calledInit(mock)
+    expect(init.method).toBe('POST')
+    expect(init.body).toBe(JSON.stringify({ scenarioId: 'valid' }))
+  })
+
+  it('fetches a recorded run by its url-encoded id', async () => {
+    // Scenario: a run lookup for an id needing url-encoding.
+    // Protects: getBootLabRun's encodeURIComponent path building.
+    const mock = stubJson({ id: 'a b', outcome: 'success' })
+
+    await expect(getBootLabRun('a b')).resolves.toMatchObject({ id: 'a b' })
+    expect(calledUrl(mock)).toBe('http://localhost:3001/boot-lab/runs/a%20b')
+  })
+})
+
+describe('access endpoints', () => {
+  it('resolves a single dot-path through /access/get', async () => {
+    // Scenario: a typed read of one leaf.
+    // Protects: getAccessValue's encodeURIComponent query building.
+    const mock = stubJson({ path: 'server.port', value: 3001, runtimeType: 'number' })
+
+    await expect(getAccessValue('server.port')).resolves.toMatchObject({ value: 3001 })
+    expect(calledUrl(mock)).toBe('http://localhost:3001/access/get?path=server.port')
+  })
+
+  it('checks presence through /access/has', async () => {
+    // Scenario: a presence check for one leaf.
+    // Protects: getAccessHas' encodeURIComponent query building.
+    const mock = stubJson({ path: 'mail.replyTo', present: false })
+
+    await expect(getAccessHas('mail.replyTo')).resolves.toEqual({
+      path: 'mail.replyTo',
+      present: false,
+    })
+    expect(calledUrl(mock)).toBe('http://localhost:3001/access/has?path=mail.replyTo')
+  })
+
+  it('fetches the annotated tree from /access/all', async () => {
+    // Scenario: the full annotated tree is requested.
+    // Protects: getAccessAll's path and passthrough.
+    const tree = { server: { port: { value: 3001, runtimeType: 'number' } } }
+    const mock = stubJson(tree)
+
+    await expect(getAccessAll()).resolves.toEqual(tree)
+    expect(calledUrl(mock)).toBe('http://localhost:3001/access/all')
+  })
+
+  it('posts the mutation probe to /access/mutate', async () => {
+    // Scenario: the deep-freeze mutation probe is triggered.
+    // Protects: postAccessMutate's POST method and path.
+    const mock = stubJson({
+      threw: true,
+      errorName: 'TypeError',
+      message: '',
+      valueUnchanged: true,
+    })
+
+    await expect(postAccessMutate()).resolves.toMatchObject({ threw: true })
+    expect(calledUrl(mock)).toBe('http://localhost:3001/access/mutate')
+    expect(calledInit(mock).method).toBe('POST')
+  })
+})
+
+describe('strict and cookbook endpoints', () => {
+  it('fetches strict metadata from /strict/scenarios', async () => {
+    // Scenario: the strict-mode metadata is requested.
+    // Protects: getStrictScenarios' path and passthrough.
+    const view = {
+      appStrict: false,
+      strictScenarioId: 'strict-unknown',
+      contrastScenarioId: 'valid',
+      explanation: 'x',
+    }
+    const mock = stubJson(view)
+
+    await expect(getStrictScenarios()).resolves.toEqual(view)
+    expect(calledUrl(mock)).toBe('http://localhost:3001/strict/scenarios')
+  })
+
+  it('fetches recipes from /cookbook/recipes', async () => {
+    // Scenario: the testing cookbook recipes are requested.
+    // Protects: getCookbookRecipes' path and passthrough.
+    const recipes = [{ id: 'r1', title: 't', description: 'd', filePath: 'f', code: 'c' }]
+    const mock = stubJson(recipes)
+
+    await expect(getCookbookRecipes()).resolves.toEqual(recipes)
+    expect(calledUrl(mock)).toBe('http://localhost:3001/cookbook/recipes')
   })
 })
