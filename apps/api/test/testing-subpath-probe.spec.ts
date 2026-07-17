@@ -2,7 +2,7 @@
  * @fileoverview Runtime resolution tests for the `./testing` subpath of
  * `@bymax-one/nest-config`. Both published test helpers must load through the
  * package `exports` map, proving the test-tier entry point is wired for the
- * suites that later phases build on. `reflect-metadata` is imported first
+ * API test suites. `reflect-metadata` is imported first
  * because loading the package evaluates NestJS decorators at module init.
  * @layer probe
  */
