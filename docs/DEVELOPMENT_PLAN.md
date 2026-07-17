@@ -16,8 +16,8 @@
 
 ## 1. Progress dashboard
 
-> **Progress:** 6 / 8 phases complete (75%) · 30 / 38 tasks
-> **Active phase:** P6 (testing-hardening)
+> **Progress:** 7 / 8 phases complete (87%) · 35 / 38 tasks
+> **Active phase:** P7 (docs-readme-audit)
 > **Blockers:** none — the interim built-`file:`-link route was chosen on 2026-07-17 (see below)
 
 | ID | Phase                          | Tasks file                          | Status | Progress | Size | Last updated |
@@ -28,7 +28,7 @@
 | P3 | boot-lab                       | `phase-03-boot-lab.md`              | ✅     | 5/5      | L    | 2026-07-17   |
 | P4 | access-composition             | `phase-04-access-composition.md`    | ✅     | 5/5      | M    | 2026-07-17   |
 | P5 | web-dashboard                  | `phase-05-web-dashboard.md`         | ✅     | 6/6      | L    | 2026-07-17   |
-| P6 | testing-hardening              | `phase-06-testing-hardening.md`     | 📋     | 0/5      | XL   | 2026-07-06   |
+| P6 | testing-hardening              | `phase-06-testing-hardening.md`     | ✅     | 5/5      | XL   | 2026-07-17   |
 | P7 | docs-readme-audit              | `phase-07-docs-readme-audit.md`     | 📋     | 0/3      | M    | 2026-07-06   |
 
 ### External precondition (not a phase of this plan)
