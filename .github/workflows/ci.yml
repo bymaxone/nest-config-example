@@ -1,11 +1,10 @@
 # CI — thin caller of the org-wide reusable pipeline (bymaxone/.github).
 #
-# The pipeline (install, lint, typecheck, format:check, unit, e2e, web build,
-# export audit, mutation) lives in bymaxone/.github so every example repo shares
-# one definition. Areas are opted into per input as the apps and their scripts
-# land; `library-repo` makes the reusable clone and build the sibling library so
-# the `file:` dependency resolves on the runner (dropped once it becomes a
-# registry range).
+# node-ci.yml runs install, lint, typecheck, format:check and the enabled
+# unit / e2e / build / export-audit / mutation areas; security.yml runs the
+# dependency review. Each area is toggled by an input. `library-repo` makes the
+# reusable check out and build that sibling so a `file:` dependency on it
+# resolves on the runner.
 name: CI
 
 on:
@@ -27,20 +26,17 @@ jobs:
     uses: bymaxone/.github/.github/workflows/node-ci.yml@v1
     with:
       library-repo: bymaxone/nest-config
-      # The dashboard is a stub for now; the web build and web e2e turn on when it lands.
+      # No web build or web e2e is exercised.
       has-web: false
-      # The API unit job runs the subpath-resolution probes; it broadens to full
-      # coverage once the app test suites exist.
+      # The unit job runs the API subpath-resolution probes.
       run-unit: true
       unit-command: pnpm test
-      # The API e2e suite and the export audit / mutation runs turn on once their
-      # scripts and configs exist.
+      # No API or web end-to-end suite is exercised.
       run-e2e-api: false
       run-e2e-web: false
 
   security:
-    # Dependency review requires the repository to be public; gated so it skips
-    # while private and activates automatically at the visibility flip.
+    # Dependency review is available on public repositories only.
     if: github.event_name == 'pull_request' && github.event.repository.private == false
     uses: bymaxone/.github/.github/workflows/security.yml@v1
     with:
