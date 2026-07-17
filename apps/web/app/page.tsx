@@ -7,6 +7,7 @@
 
 import { OverviewPage } from '@/components/config/overview-page'
 
+/** The `/` route entry, delegating to {@link OverviewPage}. */
 export default function Page() {
   return <OverviewPage />
 }

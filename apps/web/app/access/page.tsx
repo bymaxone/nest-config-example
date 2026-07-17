@@ -17,6 +17,7 @@ import { PathPicker } from '@/components/access/path-picker'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { getMapping } from '@/lib/api-client'
 
+/** The `/access` route: the get/has runners, the annotated tree, and the mutation probe. */
 export default function AccessPage() {
   const mapping = useQuery({ queryKey: ['config', 'mapping'], queryFn: getMapping })
   const [path, setPath] = useState<string | undefined>(undefined)

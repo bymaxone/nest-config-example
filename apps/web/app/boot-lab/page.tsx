@@ -14,20 +14,19 @@ import { toast } from 'sonner'
 import { RunResultPanel } from '@/components/boot-lab/run-result-panel'
 import { ScenarioCard } from '@/components/boot-lab/scenario-card'
 import { Card, CardContent } from '@/components/ui/card'
+import type { BootLabRunStatus } from '@/hooks/use-boot-lab-run'
 import { useBootLabRun } from '@/hooks/use-boot-lab-run'
 import { getBootLabScenarios } from '@/lib/api-client'
+import type { ScenarioView } from '@/lib/api-client'
 
 /** Page-level messages for the run state machine's control conditions. */
 const CONTROL_MESSAGES: Record<'busy' | 'disabled', string> = {
   busy: 'A probe run is already in progress. Try again once it finishes.',
-  disabled: 'The Boot Lab is disabled by this instance’s features.bootLab flag.',
+  disabled: "This instance's features.bootLab flag has the Boot Lab disabled.",
 }
 
-export default function BootLabPage() {
-  const scenarios = useQuery({ queryKey: ['boot-lab', 'scenarios'], queryFn: getBootLabScenarios })
-  const [selectedId, setSelectedId] = useState<string | undefined>(undefined)
-  const { status, result, errorMessage, run } = useBootLabRun()
-
+/** Toast the run state machine's busy, disabled, and generic-error control conditions. */
+function useControlToasts(status: BootLabRunStatus, errorMessage: string | undefined): void {
   useEffect(() => {
     if (status === 'busy' || status === 'disabled') {
       toast.error(CONTROL_MESSAGES[status])
@@ -35,6 +34,38 @@ export default function BootLabPage() {
       toast.error(errorMessage)
     }
   }, [status, errorMessage])
+}
+
+interface ScenarioGridProps {
+  readonly scenarios: readonly ScenarioView[]
+  readonly selectedId: string | undefined
+  readonly disabled: boolean
+  readonly onRun: (scenarioId: string) => void
+}
+
+/** The responsive grid of scenario cards. */
+function ScenarioGrid({ scenarios, selectedId, disabled, onRun }: ScenarioGridProps) {
+  return (
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      {scenarios.map((scenario) => (
+        <ScenarioCard
+          key={scenario.id}
+          scenario={scenario}
+          selected={selectedId === scenario.id}
+          disabled={disabled}
+          onRun={onRun}
+        />
+      ))}
+    </div>
+  )
+}
+
+/** The `/boot-lab` route: the scenario grid, run flow, and result panel. */
+export default function BootLabPage() {
+  const scenarios = useQuery({ queryKey: ['boot-lab', 'scenarios'], queryFn: getBootLabScenarios })
+  const [selectedId, setSelectedId] = useState<string | undefined>(undefined)
+  const { status, result, errorMessage, run } = useBootLabRun()
+  useControlToasts(status, errorMessage)
 
   const isRunning = status === 'running' || status === 'polling'
 
@@ -49,20 +80,15 @@ export default function BootLabPage() {
       </div>
 
       {scenarios.data !== undefined && (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {scenarios.data.map((scenario) => (
-            <ScenarioCard
-              key={scenario.id}
-              scenario={scenario}
-              selected={selectedId === scenario.id}
-              disabled={isRunning}
-              onRun={(scenarioId) => {
-                setSelectedId(scenarioId)
-                run(scenarioId)
-              }}
-            />
-          ))}
-        </div>
+        <ScenarioGrid
+          scenarios={scenarios.data}
+          selectedId={selectedId}
+          disabled={isRunning}
+          onRun={(scenarioId) => {
+            setSelectedId(scenarioId)
+            run(scenarioId)
+          }}
+        />
       )}
 
       {scenarios.isError && (

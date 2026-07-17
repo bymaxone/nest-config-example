@@ -12,9 +12,38 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { RunResultPanel } from '@/components/boot-lab/run-result-panel'
 import { useStrictContrast } from '@/hooks/use-strict-contrast'
+import type { BootLabRunView, ProbeIssueCode } from '@/lib/api-client'
 
 /** The issue code the strict side is expected to detect. */
-const UNKNOWN_KEY_CODE = 'BYMAX_CONFIG_UNKNOWN_KEY'
+const UNKNOWN_KEY_CODE: ProbeIssueCode = 'BYMAX_CONFIG_UNKNOWN_KEY'
+
+interface ContrastColumnProps {
+  readonly heading: string
+  readonly caption: string
+  readonly result: BootLabRunView
+  /** The issue code to highlight in this column's heading, when detected. */
+  readonly highlightCode?: ProbeIssueCode
+}
+
+/** One side of the contrast: a short explanation card plus the run's result panel. */
+function ContrastColumn({ heading, caption, result, highlightCode }: ContrastColumnProps) {
+  const isHighlighted = highlightCode !== undefined && result.detectedCodes.includes(highlightCode)
+
+  return (
+    <div className="space-y-2">
+      <Card className={isHighlighted ? 'border-[rgba(255,98,36,0.4)]' : ''}>
+        <CardHeader accent={isHighlighted} className="pb-2">
+          <CardTitle className="flex items-center gap-2 text-sm text-[rgba(255,255,255,0.6)]">
+            {heading}
+            {isHighlighted && <Badge variant="destructive">{highlightCode}</Badge>}
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="pt-0 text-xs text-[rgba(255,255,255,0.4)]">{caption}</CardContent>
+      </Card>
+      <RunResultPanel result={result} />
+    </div>
+  )
+}
 
 interface ContrastRunnerProps {
   readonly validScenarioId: string
@@ -43,42 +72,17 @@ export function ContrastRunner({ validScenarioId, strictScenarioId }: ContrastRu
 
       {result !== undefined && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <div className="space-y-2">
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm text-[rgba(255,255,255,0.6)]">
-                  strict: false (this app&apos;s default)
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="pt-0 text-xs text-[rgba(255,255,255,0.4)]">
-                An unrecognized environment variable is tolerated.
-              </CardContent>
-            </Card>
-            <RunResultPanel result={result.valid} />
-          </div>
-
-          <div className="space-y-2">
-            <Card
-              className={
-                result.strictUnknown.detectedCodes.includes(UNKNOWN_KEY_CODE)
-                  ? 'border-[rgba(255,98,36,0.4)]'
-                  : ''
-              }
-            >
-              <CardHeader accent className="pb-2">
-                <CardTitle className="flex items-center gap-2 text-sm text-[rgba(255,255,255,0.6)]">
-                  strict: true (opted in)
-                  {result.strictUnknown.detectedCodes.includes(UNKNOWN_KEY_CODE) && (
-                    <Badge variant="destructive">{UNKNOWN_KEY_CODE}</Badge>
-                  )}
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="pt-0 text-xs text-[rgba(255,255,255,0.4)]">
-                The same unrecognized variable is now rejected.
-              </CardContent>
-            </Card>
-            <RunResultPanel result={result.strictUnknown} />
-          </div>
+          <ContrastColumn
+            heading="strict: false (this app's default)"
+            caption="An unrecognized environment variable is tolerated."
+            result={result.valid}
+          />
+          <ContrastColumn
+            heading="strict: true (opted in)"
+            caption="The same unrecognized variable is now rejected."
+            result={result.strictUnknown}
+            highlightCode={UNKNOWN_KEY_CODE}
+          />
         </div>
       )}
     </div>

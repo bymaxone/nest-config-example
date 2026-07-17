@@ -16,10 +16,17 @@
 import { useState } from 'react'
 import { ChevronDown, ChevronRight } from 'lucide-react'
 
+import { formatConfigValue } from '@/lib/format-config-value'
 import { cn } from '@/lib/utils'
 
 /** The placeholder the API sends for a masked secret leaf. */
 const MASK_VALUE = '********'
+
+/** Horizontal indent, in pixels, added per nesting depth level. */
+const INDENT_PER_DEPTH_PX = 16
+
+/** Extra indent, in pixels, a leaf row gets beyond its group's own indent. */
+const LEAF_EXTRA_INDENT_PX = 20
 
 /** Narrow an unknown value to a plain, enumerable record. */
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
@@ -40,13 +47,6 @@ function asAnnotatedLeaf(value: unknown): AnnotatedLeaf | undefined {
   return { value: value['value'], runtimeType: value['runtimeType'] as string }
 }
 
-/** Render a single leaf value in a stable, readable textual form. */
-function formatLeaf(value: unknown): string {
-  if (value === null) return 'null'
-  if (typeof value === 'string') return value
-  return JSON.stringify(value)
-}
-
 interface LeafRowProps {
   readonly label: string
   readonly value: unknown
@@ -58,12 +58,12 @@ interface LeafRowProps {
 function LeafRow({ label, value, runtimeType, depth }: LeafRowProps) {
   return (
     <div
-      className="flex items-baseline gap-2 rounded px-2 py-1 font-mono text-sm"
-      style={{ paddingLeft: `${depth * 16 + 20}px` }}
+      className="flex items-baseline gap-2 rounded-sm px-2 py-1 font-mono text-sm"
+      style={{ paddingLeft: `${depth * INDENT_PER_DEPTH_PX + LEAF_EXTRA_INDENT_PX}px` }}
     >
       <span className="text-[rgba(255,255,255,0.55)]">{label}:</span>
       <span className={cn('text-[#ff9d6c]', value === MASK_VALUE && 'italic text-[#ff6224]')}>
-        {formatLeaf(value)}
+        {formatConfigValue(value)}
       </span>
       {runtimeType !== undefined && (
         <span className="rounded-full border border-[rgba(255,255,255,0.1)] px-1.5 py-0 text-[10px] uppercase tracking-wide text-[rgba(255,255,255,0.4)]">
@@ -104,8 +104,8 @@ function TreeNode({ label, value, depth }: TreeNodeProps) {
         <button
           type="button"
           onClick={() => setOpen((current) => !current)}
-          className="flex w-full items-center gap-1 rounded px-2 py-1 text-left font-mono text-sm text-[rgba(255,255,255,0.85)] hover:bg-[rgba(255,255,255,0.05)]"
-          style={{ paddingLeft: `${depth * 16}px` }}
+          className="flex w-full items-center gap-1 rounded-sm px-2 py-1 text-left font-mono text-sm text-[rgba(255,255,255,0.85)] hover:bg-[rgba(255,255,255,0.05)]"
+          style={{ paddingLeft: `${depth * INDENT_PER_DEPTH_PX}px` }}
           aria-expanded={open}
         >
           {open ? (

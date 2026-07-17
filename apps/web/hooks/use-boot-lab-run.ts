@@ -17,6 +17,9 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { ApiClientError, getBootLabRun, postBootLabRun } from '@/lib/api-client'
 import type { BootLabRunView } from '@/lib/api-client'
 
+/** Poll interval for the run lookup, in milliseconds. */
+const RUN_LOOKUP_POLL_INTERVAL_MS = 500
+
 /** The run state machine's phase. */
 export type BootLabRunStatus =
   'idle' | 'running' | 'polling' | 'done' | 'busy' | 'disabled' | 'error'
@@ -45,6 +48,33 @@ function classifyRunError(error: unknown): { status: BootLabRunStatus; message: 
   return { status: 'error', message: 'an unexpected error occurred' }
 }
 
+/** The control state tracked outside the run-lookup query: phase plus an optional message. */
+interface ControlState {
+  readonly status: BootLabRunStatus
+  readonly message: string | undefined
+}
+
+/**
+ * Derive the hook's public result from its internal state.
+ *
+ * A resolved lookup always means the run is done; otherwise the status comes
+ * from whether a lookup is in flight (`runId` set) or from the trigger's own
+ * control state (idle, running, busy, disabled, or error).
+ */
+function deriveResult(
+  runId: string | undefined,
+  controlState: ControlState,
+  lookupData: BootLabRunView | undefined,
+  run: (scenarioId: string) => void,
+  reset: () => void,
+): UseBootLabRunResult {
+  if (lookupData !== undefined) {
+    return { status: 'done', result: lookupData, errorMessage: undefined, run, reset }
+  }
+  const status = runId !== undefined ? 'polling' : controlState.status
+  return { status, result: undefined, errorMessage: controlState.message, run, reset }
+}
+
 /**
  * Drive the Boot Lab run flow: trigger a scenario, then look up the recorded run.
  *
@@ -53,10 +83,10 @@ function classifyRunError(error: unknown): { status: BootLabRunStatus; message: 
  */
 export function useBootLabRun(): UseBootLabRunResult {
   const [runId, setRunId] = useState<string | undefined>(undefined)
-  const [controlState, setControlState] = useState<{
-    status: BootLabRunStatus
-    message: string | undefined
-  }>({ status: 'idle', message: undefined })
+  const [controlState, setControlState] = useState<ControlState>({
+    status: 'idle',
+    message: undefined,
+  })
 
   const trigger = useMutation({
     mutationFn: postBootLabRun,
@@ -78,7 +108,8 @@ export function useBootLabRun(): UseBootLabRunResult {
     // The run is already final by the time the id exists; one fast poll is
     // enough, but polling (not a one-shot fetch) keeps this hook consistent
     // with the app's TanStack-Query-polling-only rule for server state.
-    refetchInterval: (query) => (query.state.data === undefined ? 500 : false),
+    refetchInterval: (query) =>
+      query.state.data === undefined ? RUN_LOOKUP_POLL_INTERVAL_MS : false,
   })
 
   const run = useCallback(
@@ -94,10 +125,5 @@ export function useBootLabRun(): UseBootLabRunResult {
     setControlState({ status: 'idle', message: undefined })
   }, [])
 
-  if (lookup.data !== undefined) {
-    return { status: 'done', result: lookup.data, errorMessage: undefined, run, reset }
-  }
-
-  const status = runId !== undefined ? 'polling' : controlState.status
-  return { status, result: undefined, errorMessage: controlState.message, run, reset }
+  return deriveResult(runId, controlState, lookup.data, run, reset)
 }

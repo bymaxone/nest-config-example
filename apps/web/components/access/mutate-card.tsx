@@ -14,6 +14,33 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { postAccessMutate } from '@/lib/api-client'
+import type { MutationProbeResult } from '@/lib/api-client'
+
+interface MutationResultListProps {
+  readonly result: MutationProbeResult
+}
+
+/** The threw/errorName/message/valueUnchanged result, rendered as a definition list. */
+function MutationResultList({ result }: MutationResultListProps) {
+  return (
+    <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 font-mono text-sm">
+      <dt className="text-[rgba(255,255,255,0.45)]">threw</dt>
+      <dd>
+        <Badge variant={result.threw ? 'default' : 'destructive'}>{String(result.threw)}</Badge>
+      </dd>
+      <dt className="text-[rgba(255,255,255,0.45)]">errorName</dt>
+      <dd>{result.errorName || '—'}</dd>
+      <dt className="text-[rgba(255,255,255,0.45)]">message</dt>
+      <dd>{result.message || '—'}</dd>
+      <dt className="text-[rgba(255,255,255,0.45)]">valueUnchanged</dt>
+      <dd>
+        <Badge variant={result.valueUnchanged ? 'default' : 'destructive'}>
+          {String(result.valueUnchanged)}
+        </Badge>
+      </dd>
+    </dl>
+  )
+}
 
 /**
  * Render the immutability mutation probe card.
@@ -43,26 +70,7 @@ export function MutateCard() {
           Attempt mutation
         </Button>
 
-        {mutation.data !== undefined && (
-          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 font-mono text-sm">
-            <dt className="text-[rgba(255,255,255,0.45)]">threw</dt>
-            <dd>
-              <Badge variant={mutation.data.threw ? 'default' : 'destructive'}>
-                {String(mutation.data.threw)}
-              </Badge>
-            </dd>
-            <dt className="text-[rgba(255,255,255,0.45)]">errorName</dt>
-            <dd>{mutation.data.errorName || '—'}</dd>
-            <dt className="text-[rgba(255,255,255,0.45)]">message</dt>
-            <dd>{mutation.data.message || '—'}</dd>
-            <dt className="text-[rgba(255,255,255,0.45)]">valueUnchanged</dt>
-            <dd>
-              <Badge variant={mutation.data.valueUnchanged ? 'default' : 'destructive'}>
-                {String(mutation.data.valueUnchanged)}
-              </Badge>
-            </dd>
-          </dl>
-        )}
+        {mutation.data !== undefined && <MutationResultList result={mutation.data} />}
 
         {mutation.isError && (
           <p className="text-sm text-[rgba(255,120,120,0.8)]">unable to run the mutation probe</p>

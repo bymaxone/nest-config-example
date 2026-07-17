@@ -11,17 +11,11 @@ import { useMutation } from '@tanstack/react-query'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { formatConfigValue } from '@/lib/format-config-value'
 import { getAccessValue } from '@/lib/api-client'
 
 interface GetRunnerProps {
   readonly path: string
-}
-
-/** Render a value for display, matching ConfigTree's leaf formatting. */
-function formatValue(value: unknown): string {
-  if (value === null) return 'null'
-  if (typeof value === 'string') return value
-  return JSON.stringify(value)
 }
 
 /**
@@ -40,7 +34,7 @@ export function GetRunner({ path }: GetRunnerProps) {
       </Button>
       {mutation.data !== undefined && (
         <div className="flex items-center gap-2 font-mono text-sm">
-          <span className="text-[#ff9d6c]">{formatValue(mutation.data.value)}</span>
+          <span className="text-[#ff9d6c]">{formatConfigValue(mutation.data.value)}</span>
           <Badge variant="secondary">{mutation.data.runtimeType}</Badge>
         </div>
       )}

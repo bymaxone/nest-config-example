@@ -13,6 +13,7 @@ import { ContrastRunner } from '@/components/strict/contrast-runner'
 import { Card, CardContent } from '@/components/ui/card'
 import { getStrictScenarios } from '@/lib/api-client'
 
+/** The `/strict` route: the strict-mode explanation and the side-by-side contrast. */
 export default function StrictPage() {
   const strict = useQuery({ queryKey: ['strict', 'scenarios'], queryFn: getStrictScenarios })
 

@@ -8,6 +8,7 @@
 
 'use client'
 
+import type { ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 
 import { ConfigTree } from '@/components/config/config-tree'
@@ -20,28 +21,54 @@ import { getConfigMeta, getConfigTree, getHealth, getMapping } from '@/lib/api-c
 /** Poll interval for the Overview page's live queries, in milliseconds. */
 const OVERVIEW_POLL_INTERVAL_MS = 15_000
 
+/** The four live queries the Overview page renders. */
+function useOverviewQueries() {
+  const options = { refetchInterval: OVERVIEW_POLL_INTERVAL_MS }
+  return {
+    health: useQuery({ queryKey: ['health'], queryFn: getHealth, ...options }),
+    meta: useQuery({ queryKey: ['config', 'meta'], queryFn: getConfigMeta, ...options }),
+    tree: useQuery({ queryKey: ['config', 'tree'], queryFn: getConfigTree, ...options }),
+    mapping: useQuery({ queryKey: ['config', 'mapping'], queryFn: getMapping, ...options }),
+  }
+}
+
+interface LoadableSectionProps {
+  readonly title: string
+  readonly isReady: boolean
+  readonly isError: boolean
+  readonly errorMessage: string
+  readonly children: ReactNode
+}
+
+/** A titled card that renders its children once ready, or a loading/error placeholder. */
+function LoadableSection({
+  title,
+  isReady,
+  isError,
+  errorMessage,
+  children,
+}: LoadableSectionProps) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{title}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        {isReady ? (
+          children
+        ) : (
+          <p className="text-sm text-[rgba(255,255,255,0.4)]">
+            {isError ? errorMessage : 'loading…'}
+          </p>
+        )}
+      </CardContent>
+    </Card>
+  )
+}
+
 /** Render the Overview page: health strip, masked tree, and environment table. */
 export function OverviewPage() {
-  const health = useQuery({
-    queryKey: ['health'],
-    queryFn: getHealth,
-    refetchInterval: OVERVIEW_POLL_INTERVAL_MS,
-  })
-  const meta = useQuery({
-    queryKey: ['config', 'meta'],
-    queryFn: getConfigMeta,
-    refetchInterval: OVERVIEW_POLL_INTERVAL_MS,
-  })
-  const tree = useQuery({
-    queryKey: ['config', 'tree'],
-    queryFn: getConfigTree,
-    refetchInterval: OVERVIEW_POLL_INTERVAL_MS,
-  })
-  const mapping = useQuery({
-    queryKey: ['config', 'mapping'],
-    queryFn: getMapping,
-    refetchInterval: OVERVIEW_POLL_INTERVAL_MS,
-  })
+  const { health, meta, tree, mapping } = useOverviewQueries()
 
   return (
     <div className="space-y-6">
@@ -62,35 +89,23 @@ export function OverviewPage() {
 
       <MaskingNote />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Configuration tree</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {tree.data !== undefined ? (
-            <ConfigTree tree={tree.data} />
-          ) : (
-            <p className="text-sm text-[rgba(255,255,255,0.4)]">
-              {tree.isError ? 'unable to load the configuration tree' : 'loading…'}
-            </p>
-          )}
-        </CardContent>
-      </Card>
+      <LoadableSection
+        title="Configuration tree"
+        isReady={tree.data !== undefined}
+        isError={tree.isError}
+        errorMessage="unable to load the configuration tree"
+      >
+        {tree.data !== undefined && <ConfigTree tree={tree.data} />}
+      </LoadableSection>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Environment variables</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {mapping.data !== undefined ? (
-            <EnvTable rows={mapping.data} />
-          ) : (
-            <p className="text-sm text-[rgba(255,255,255,0.4)]">
-              {mapping.isError ? 'unable to load the mapping table' : 'loading…'}
-            </p>
-          )}
-        </CardContent>
-      </Card>
+      <LoadableSection
+        title="Environment variables"
+        isReady={mapping.data !== undefined}
+        isError={mapping.isError}
+        errorMessage="unable to load the mapping table"
+      >
+        {mapping.data !== undefined && <EnvTable rows={mapping.data} />}
+      </LoadableSection>
     </div>
   )
 }
