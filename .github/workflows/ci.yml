@@ -1,4 +1,4 @@
-# CI — thin caller of the org-wide reusable pipeline (bymaxone/.github).
+# CI: thin caller of the org-wide reusable pipeline (bymaxone/.github).
 #
 # node-ci.yml runs install, lint, typecheck, format:check and the enabled
 # unit / e2e / build / export-audit / mutation areas; security.yml runs the
