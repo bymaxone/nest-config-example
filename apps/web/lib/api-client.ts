@@ -295,3 +295,76 @@ export async function postBootLabRun(scenarioId: string): Promise<BootLabRunView
 export async function getBootLabRun(id: string): Promise<BootLabRunView> {
   return unwrap(await request<BootLabRunView>(`/boot-lab/runs/${encodeURIComponent(id)}`))
 }
+
+/** The result of resolving a single dot-path through `GET /access/get`. */
+export interface AccessValueResult {
+  readonly path: string
+  readonly value: unknown
+  readonly runtimeType: string
+}
+
+/**
+ * Resolve a single configuration dot-path to its value and runtime type.
+ *
+ * @param path - The `namespace.leaf` dot-path to resolve.
+ * @returns The path, its (possibly masked) value, and its runtime type.
+ * @throws ApiClientError with status 404 when the path is not in the schema-derived whitelist.
+ */
+export async function getAccessValue(path: string): Promise<AccessValueResult> {
+  return unwrap(await request<AccessValueResult>(`/access/get?path=${encodeURIComponent(path)}`))
+}
+
+/** The response shape of `GET /access/has`. */
+export interface AccessHasResult {
+  readonly path: string
+  readonly present: boolean
+}
+
+/**
+ * Report whether a configuration dot-path resolves to a defined value.
+ *
+ * @param path - The `namespace.leaf` dot-path to check.
+ * @returns The path and whether it resolves to a defined value.
+ * @throws ApiClientError with status 404 when the path is not in the schema-derived whitelist.
+ */
+export async function getAccessHas(path: string): Promise<AccessHasResult> {
+  return unwrap(await request<AccessHasResult>(`/access/has?path=${encodeURIComponent(path)}`))
+}
+
+/** One annotated leaf in the `GET /access/all` masked, typed tree. */
+export interface AnnotatedLeaf {
+  readonly value: unknown
+  readonly runtimeType: string
+}
+
+/** The full annotated tree returned by `GET /access/all`. */
+export type AnnotatedTree = Record<string, Record<string, AnnotatedLeaf>>
+
+/**
+ * Fetch the masked configuration tree annotated with each leaf's runtime type.
+ *
+ * @returns The annotated tree.
+ * @throws ApiClientError when the API is unreachable or returns a failure.
+ */
+export async function getAccessAll(): Promise<AnnotatedTree> {
+  return unwrap(await request<AnnotatedTree>('/access/all'))
+}
+
+/** The result of the deep-freeze mutation probe, `POST /access/mutate`. */
+export interface MutationProbeResult {
+  readonly threw: boolean
+  readonly errorName: string
+  readonly message: string
+  readonly valueUnchanged: boolean
+}
+
+/**
+ * Run the deep-freeze mutation probe against the running configuration.
+ *
+ * @returns Whether the attempt threw, the caught error, and whether the
+ * configuration snapshot stayed unchanged.
+ * @throws ApiClientError when the API is unreachable or returns a failure.
+ */
+export async function postAccessMutate(): Promise<MutationProbeResult> {
+  return unwrap(await request<MutationProbeResult>('/access/mutate', { method: 'POST' }))
+}
