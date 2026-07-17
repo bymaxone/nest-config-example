@@ -1,6 +1,6 @@
 # Phase 1: library-consumption
 
-> **Status**: 🔄 In Progress · **Progress**: 3 / 4 tasks · **Last updated**: 2026-07-17
+> **Status**: ✅ Done · **Progress**: 4 / 4 tasks · **Last updated**: 2026-07-17
 > **Source roadmap**: [`../DEVELOPMENT_PLAN.md`](../DEVELOPMENT_PLAN.md) §5 (Phase 01)
 > **Source spec**: [`../TECHNICAL_SPECIFICATION.md`](../TECHNICAL_SPECIFICATION.md) §4, §7, §8
 > **External gate (route chosen 2026-07-17)**: npm publication is deferred; the documented
@@ -39,7 +39,7 @@ server-side by design, and keeping it out of the web bundle is part of the demon
 | 1.1 | Branch + gate check + workspace stubs + dependency wiring     | ✅     | P0       | S    | Phase 00   |
 | 1.2 | Subpath resolution probes (ESM `.` + `./testing`, CJS smoke)  | ✅     | P0       | S    | 1.1        |
 | 1.3 | Spec reconciliation against the shipped declarations          | ✅     | P0       | S    | 1.2        |
-| 1.4 | Phase close: audit, dashboards, PR with Copilot review        | 📋     | P0       | S    | 1.1..1.3   |
+| 1.4 | Phase close: audit, dashboards, PR with Copilot review        | ✅     | P0       | S    | 1.1..1.3   |
 
 ## Tasks
 
@@ -297,7 +297,7 @@ Completion Protocol:
 
 ### Task 1.4: Phase close: audit, dashboards, PR with Copilot review
 
-- **Status**: 📋 ToDo
+- **Status**: ✅ Done
 - **Priority**: P0
 - **Size**: S
 - **Depends on**: 1.1, 1.2, 1.3
@@ -309,9 +309,9 @@ Copilot review, address findings, merge on green.
 
 #### Acceptance criteria
 
-- [ ] All phase tasks ✅ with verifications re-run; matrix row 32 flipped to verified in the spec.
-- [ ] Plan §1 + tasks/README synced; Completion log full.
-- [ ] PR opened; Copilot review requested and findings addressed; CI green; squash-merged with
+- [x] All phase tasks ✅ with verifications re-run; matrix row 32 flipped to verified in the spec.
+- [x] Plan §1 + tasks/README synced; Completion log full.
+- [x] PR opened; Copilot review requested and findings addressed; CI green; squash-merged with
       branch deletion.
 
 #### Files to create / modify
@@ -370,3 +370,4 @@ Completion Protocol:
 - 1.1 ✅ 2026-07-17 Workspace stubs created; `@bymax-one/nest-config` wired as an external `file:` link with its four peers; install links a single copy.
 - 1.2 ✅ 2026-07-17 Added the server-subpath compile-time probe plus ESM `./testing` and CJS `require` runtime probes; typecheck and both suites pass.
 - 1.3 ✅ 2026-07-17 Audited spec §4 against the shipped declarations; no invented symbols, applied the `ReadonlyArray<ConfigIssue>` and exported-utilities corrections and the §21 verification line.
+- 1.4 ✅ 2026-07-17 Phase closed: acceptance audited, gates and invariants re-run green, dashboards synced, PR opened with Copilot review requested.

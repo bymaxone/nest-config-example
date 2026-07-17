@@ -16,14 +16,14 @@
 
 ## 1. Progress dashboard
 
-> **Progress:** 1 / 8 phases complete (13%) · 5 / 38 tasks
-> **Active phase:** P1 (library-consumption)
+> **Progress:** 2 / 8 phases complete (25%) · 9 / 38 tasks
+> **Active phase:** P2 (api-config-wiring)
 > **Blockers:** none — the interim built-`file:`-link route was chosen on 2026-07-17 (see below)
 
 | ID | Phase                          | Tasks file                          | Status | Progress | Size | Last updated |
 | -- | ------------------------------ | ----------------------------------- | ------ | -------- | ---- | ------------ |
 | P0 | repo-foundation                | `phase-00-repo-foundation.md`       | ✅     | 5/5      | M    | 2026-07-17   |
-| P1 | library-consumption            | `phase-01-library-consumption.md`   | 🔄     | 3/4      | S    | 2026-07-17   |
+| P1 | library-consumption            | `phase-01-library-consumption.md`   | ✅     | 4/4      | S    | 2026-07-17   |
 | P2 | api-config-wiring              | `phase-02-api-config-wiring.md`     | 📋     | 0/5      | L    | 2026-07-06   |
 | P3 | boot-lab                       | `phase-03-boot-lab.md`              | 📋     | 0/5      | L    | 2026-07-06   |
 | P4 | access-composition             | `phase-04-access-composition.md`    | 📋     | 0/5      | M    | 2026-07-06   |
