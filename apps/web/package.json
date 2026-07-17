@@ -1,7 +1,7 @@
 {
   "name": "@nest-config-example/web",
   "version": "0.1.0",
-  "description": "Next.js 16 dashboard that visualizes the @bymax-one/nest-config demonstration API over HTTP.",
+  "description": "Next.js 16 dashboard that visualizes the configuration demonstration API over HTTP.",
   "license": "MIT",
   "author": {
     "name": "Bymax One",
