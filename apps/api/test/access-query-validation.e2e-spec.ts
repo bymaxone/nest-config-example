@@ -80,6 +80,29 @@ describe('access query validation (e2e)', () => {
     expect((res.body as ValidationErrorBody).error.code).toBe('VALIDATION')
   })
 
+  it('rejects GET /access/get with an oversized path', async () => {
+    /**
+     * Oversized scenario. Input far longer than any real dot-path is rejected
+     * with the structured 400 at the DTO layer, so it never reaches the
+     * whitelist lookup nor gets reflected in a not-found message.
+     */
+    const oversized = `server.${'x'.repeat(200)}`
+    const res = await request(server).get('/access/get').query({ path: oversized }).expect(400)
+
+    expect((res.body as ValidationErrorBody).error.code).toBe('VALIDATION')
+  })
+
+  it('rejects GET /access/get with a malformed non-dotted path', async () => {
+    /**
+     * Malformed scenario. A bare identifier lacks the two-level dotted shape of
+     * a real path and is a bad request, distinct from a well-formed unknown path
+     * that resolves to a not-found.
+     */
+    const res = await request(server).get('/access/get').query({ path: 'server' }).expect(400)
+
+    expect((res.body as ValidationErrorBody).error.code).toBe('VALIDATION')
+  })
+
   it('rejects GET /access/has with a missing path', async () => {
     /**
      * Presence-guard scenario. The `has` read shares the same pipe, so a missing
