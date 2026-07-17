@@ -17,8 +17,9 @@
 > `DEVELOPMENT_PLAN.md` and the per-phase `docs/tasks/phase-NN-*.md` files derive from. It describes
 > the intended end-state so that planning, task scaffolding, and review all share one contract. The
 > API surface it prescribes mirrors the library's own technical specification; before implementation
-> begins, every symbol referenced here must be re-verified against the published package's type
-> declarations and README.
+> begins, every symbol referenced here must be re-verified against the consumed build's shipped
+> `.d.ts` declarations and README (the `file:`-linked `../nest-config` today; the npm package once
+> published).
 
 > ⚠️ **Library status.** `@bymax-one/nest-config` v0.1.0 is **complete in its own repository;
 > npm publication is deferred by decision of 2026-07-17**. This example consumes the **built**
@@ -392,9 +393,9 @@ rows. Status legend: ✅ planned-covered · ⛔ intentionally not exercised (wit
 consumption path for this example.** The consumption contract:
 
 1. **Operative gate:** the phase that first declares the dependency requires the **built** sibling
-   checkout: `../nest-config/dist/index.mjs`, `dist/index.d.ts`, and `dist/testing/index.mjs`
-   exist (rebuild with `pnpm --dir ../nest-config build`). Agents must verify these files, never
-   assume.
+   checkout: `../nest-config/dist/index.mjs`, `../nest-config/dist/index.d.ts`, and
+   `../nest-config/dist/testing/index.mjs` exist (rebuild with `pnpm --dir ../nest-config build`).
+   Agents must verify these files, never assume.
 2. **Interim route (operative):** `apps/api` declares a `file:` link to the built sibling checkout
    (`file:../../../nest-config`), exactly as `nest-cache-example` did before its library shipped.
    The link must resolve through the built `dist/` + `exports` map (never the library's `src/`).

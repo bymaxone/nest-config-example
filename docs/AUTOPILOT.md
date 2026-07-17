@@ -80,32 +80,48 @@ report as skipped while the repo is private and count as pass. Never deleted. Se
 
 ## Invariant greps
 
-Each command must print nothing. They go into every implementer's phase-wide gate run
-(a grep over a path that does not exist yet passes vacuously).
+Each check must produce **no output** to be clean. The block below is exit-code-safe: the
+`check` helper captures the grep output and fails (exit 1) only when it is non-empty, so the
+whole block **exits 0 when every invariant holds** and non-zero on the first violation (safe
+under `set -e` or as a CI gate step). A grep over a path that does not exist yet passes
+vacuously. Goes into every implementer's phase-wide gate run.
 
 ```bash
+set -uo pipefail
+fail=0
+# Prints violations and flags failure; a clean invariant produces nothing and keeps exit 0.
+check() { local out; out=$(eval "$1" 2>/dev/null || true); if [ -n "$out" ]; then printf 'INVARIANT VIOLATED (%s):\n%s\n' "$2" "$out"; fail=1; fi; }
+
 # The dashboard never imports the library (spec §13, plan §4)
-grep -rn "@bymax-one/nest-config" apps/web 2>/dev/null | grep -v node_modules
+check 'grep -rn "@bymax-one/nest-config" apps/web | grep -v node_modules' \
+  'apps/web must not import the library'
 
 # ./testing subpath only from test files, never runtime code (spec §8.2)
-grep -rln "@bymax-one/nest-config/testing" apps/api/src 2>/dev/null | grep -vE '\.(spec|test)\.ts$|/test/'
+check "grep -rln '@bymax-one/nest-config/testing' apps/api/src | grep -vE '\.(spec|test)\.ts\$|/test/'" \
+  './testing imported outside a test file'
 
 # No process.env reads outside the module registration path (phase-02 rule 3)
-grep -rn "process\.env" apps/api/src --include='*.ts' 2>/dev/null | grep -vE 'apps/api/src/(config/|main\.ts)'
+check "grep -rn 'process\.env' apps/api/src --include='*.ts' | grep -vE 'apps/api/src/(config/|main\.ts)'" \
+  'process.env read outside config/ or main.ts'
 
 # No suppression comments anywhere (plan §4)
-grep -rnE "@ts-ignore|@ts-expect-error|eslint-disable|istanbul ignore" apps --include='*.ts' --include='*.tsx' 2>/dev/null | grep -v node_modules | grep -vE 'type-probes|\.probe\.'
+check "grep -rnE '@ts-ignore|@ts-expect-error|eslint-disable|istanbul ignore' apps --include='*.ts' --include='*.tsx' | grep -v node_modules | grep -vE 'type-probes|\.probe\.'" \
+  'suppression comment present'
 
 # No placeholder files (plan §4)
-find . -name ".gitkeep" -o -name ".keep" | grep -v node_modules
+check 'find . -path ./node_modules -prune -o \( -name ".gitkeep" -o -name ".keep" \) -print' \
+  'placeholder file present'
 
 # No plan/phase references in committed code or config (plan §4, timeless comments)
-grep -rniE "phase [0-9]|fase [0-9]|\bP[0-9]-[0-9]\b" apps .github --include='*.ts' --include='*.tsx' --include='*.yml' --include='*.json' 2>/dev/null | grep -v node_modules
+check "grep -rniE 'phase [0-9]|fase [0-9]|\bP[0-9]-[0-9]\b' apps .github --include='*.ts' --include='*.tsx' --include='*.yml' --include='*.json' | grep -v node_modules" \
+  'plan/phase reference in committed code or config'
+
+exit $fail
 ```
 
-Exception baked into the suppression grep: `@ts-expect-error` is **required** inside the
+Exception baked into the suppression check: `@ts-expect-error` is **required** inside the
 compile-time inference probes (spec matrix 13, phase-04 rule 1) — those live in dedicated
-probe/type-probe test files, which the grep excludes. Anywhere else it is a violation.
+probe/type-probe test files, which the check excludes. Anywhere else it is a violation.
 
 ## Security invariants & review focus
 

@@ -5,8 +5,8 @@
 > **Source spec**: [`../TECHNICAL_SPECIFICATION.md`](../TECHNICAL_SPECIFICATION.md) §4, §7, §8
 > **External gate (route chosen 2026-07-17)**: npm publication is deferred; the documented
 > interim built-`file:`-link route is in effect. This phase MUST NOT start until the sibling
-> build artifacts exist (`../nest-config/dist/index.mjs`, `dist/index.d.ts`,
-> `dist/testing/index.mjs`; rebuild with `pnpm --dir ../nest-config build`). The semver switch
+> build artifacts exist (`../nest-config/dist/index.mjs`, `../nest-config/dist/index.d.ts`,
+> `../nest-config/dist/testing/index.mjs`; rebuild with `pnpm --dir ../nest-config build`). The semver switch
 > to npm `^0.1.0` is deferred until the package publishes, with the note recorded by task 1.1.
 
 ## Context
@@ -93,10 +93,10 @@ PRECONDITIONS
   test -f ../nest-config/dist/index.mjs && test -f ../nest-config/dist/index.d.ts && test -f ../nest-config/dist/testing/index.mjs
   ```
 
-  If it fails, try `pnpm --dir ../nest-config build`; if the artifacts still do not exist, STOP:
-  set Phase 01 to ⛔ in docs/DEVELOPMENT_PLAN.md §1 with the failing check in Blockers, commit
-  that dashboard
-  update on main, and report. Do not scaffold anything speculative.
+  If it fails, try `pnpm --dir ../nest-config build`; if the artifacts still do not exist, STOP,
+  report the missing artifacts, and do not scaffold anything speculative. The orchestrator records
+  the ⛔ block in docs/DEVELOPMENT_PLAN.md §1 through a docs PR (changes to `main` go through pull
+  requests only, never a direct push).
 
 REQUIRED READING (only these):
 - docs/TECHNICAL_SPECIFICATION.md §8 (Library Consumption)

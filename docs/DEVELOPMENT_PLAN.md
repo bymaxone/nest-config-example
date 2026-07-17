@@ -37,7 +37,8 @@
 publication is deferred; the documented interim route (spec §8.1) is in effect** — `apps/api`
 consumes a `file:` link to the **built** sibling checkout (`file:../../../nest-config`, v0.1.0).
 Phase 01's gate is therefore that the sibling build artifacts exist
-(`../nest-config/dist/index.mjs`, `dist/index.d.ts`, `dist/testing/index.mjs`), rebuildable with
+(`../nest-config/dist/index.mjs`, `../nest-config/dist/index.d.ts`,
+`../nest-config/dist/testing/index.mjs`), rebuildable with
 `pnpm --dir ../nest-config build`. No phase is blocked on publication; the switch to npm `^0.1.0`
 is a tracked follow-up when the package publishes. Phase 00 is never blocked.
 
@@ -123,7 +124,8 @@ quality bar (P6) needs the finished apps; docs and the export audit (P7) land la
   32 verified; any spec drift corrected in the same PR.
 - **References:** spec §4, §7, §8.
 - **External gate:** the sibling build artifacts exist (`../nest-config/dist/index.mjs`,
-  `dist/index.d.ts`, `dist/testing/index.mjs`) — the interim `file:` route chosen on 2026-07-17;
+  `../nest-config/dist/index.d.ts`, `../nest-config/dist/testing/index.mjs`) — the interim `file:`
+  route chosen on 2026-07-17;
   the semver switch to npm `^0.1.0` is tracked for when the package publishes.
 
 ### Phase 02 · api-config-wiring (L)
