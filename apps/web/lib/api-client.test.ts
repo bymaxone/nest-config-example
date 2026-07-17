@@ -8,7 +8,16 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { ApiClientError, getHealth, request, resolveApiUrl, unwrap } from './api-client.js'
+import {
+  ApiClientError,
+  getConfigMeta,
+  getConfigTree,
+  getHealth,
+  getMapping,
+  request,
+  resolveApiUrl,
+  unwrap,
+} from './api-client.js'
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -165,5 +174,68 @@ describe('getHealth', () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('ECONNREFUSED')))
 
     await expect(getHealth()).rejects.toThrow(ApiClientError)
+  })
+})
+
+describe('getConfigMeta', () => {
+  it('resolves the parsed metadata summary on success', async () => {
+    // Scenario: the API returns the metadata summary.
+    // Protects: getConfigMeta's endpoint wiring.
+    stubFetch(
+      new Response(
+        JSON.stringify({
+          namespaces: ['server', 'database'],
+          leafCount: 2,
+          strict: false,
+          validationDurationMs: 0.8,
+        }),
+        { status: 200 },
+      ),
+    )
+
+    await expect(getConfigMeta()).resolves.toEqual({
+      namespaces: ['server', 'database'],
+      leafCount: 2,
+      strict: false,
+      validationDurationMs: 0.8,
+    })
+  })
+
+  it('rejects with ApiClientError on a failure response', async () => {
+    // Scenario: the API returns a 500.
+    // Protects: getConfigMeta surfaces the unwrap throw.
+    stubFetch(new Response(JSON.stringify({ error: { message: 'boom' } }), { status: 500 }))
+
+    await expect(getConfigMeta()).rejects.toThrow(ApiClientError)
+  })
+})
+
+describe('getConfigTree', () => {
+  it('resolves the masked configuration tree on success', async () => {
+    // Scenario: the API returns a nested configuration tree.
+    // Protects: getConfigTree's endpoint wiring and opaque passthrough.
+    const tree = { server: { port: 3001 }, auth: { jwtSecret: '********' } }
+    stubFetch(new Response(JSON.stringify(tree), { status: 200 }))
+
+    await expect(getConfigTree()).resolves.toEqual(tree)
+  })
+})
+
+describe('getMapping', () => {
+  it('resolves the mapping rows on success', async () => {
+    // Scenario: the API returns the schema-derived mapping table.
+    // Protects: getMapping's endpoint wiring.
+    const rows = [
+      {
+        path: 'server.port',
+        variable: 'SERVER_PORT',
+        type: 'number',
+        hasDefault: true,
+        overridden: false,
+      },
+    ]
+    stubFetch(new Response(JSON.stringify(rows), { status: 200 }))
+
+    await expect(getMapping()).resolves.toEqual(rows)
   })
 })

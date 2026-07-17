@@ -1,15 +1,12 @@
 /**
- * @fileoverview The Overview page: the dashboard's home route.
+ * @fileoverview The Overview page: the dashboard's home route. Renders the
+ * health strip, the masked configuration tree, and the derived environment
+ * table, all sourced live from apps/api.
  * @layer app
  */
 
+import { OverviewPage } from '@/components/config/overview-page'
+
 export default function Page() {
-  return (
-    <div className="space-y-2">
-      <h1 className="font-mono text-2xl font-semibold text-[rgba(255,255,255,0.9)]">Overview</h1>
-      <p className="text-sm text-[rgba(255,255,255,0.5)]">
-        The health strip, masked configuration tree, and environment table render here.
-      </p>
-    </div>
-  )
+  return <OverviewPage />
 }

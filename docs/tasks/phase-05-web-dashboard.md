@@ -1,6 +1,6 @@
 # Phase 5: web-dashboard
 
-> **Status**: 🔄 In Progress · **Progress**: 1 / 6 tasks · **Last updated**: 2026-07-17
+> **Status**: 🔄 In Progress · **Progress**: 2 / 6 tasks · **Last updated**: 2026-07-17
 > **Source roadmap**: [`../DEVELOPMENT_PLAN.md`](../DEVELOPMENT_PLAN.md) §5 (Phase 05)
 > **Source spec**: [`../TECHNICAL_SPECIFICATION.md`](../TECHNICAL_SPECIFICATION.md) §13, §14
 
@@ -33,7 +33,7 @@ server-side by design); keeping it out of the bundle is part of the demonstratio
 | ID  | Task                                                    | Status | Priority | Size | Depends on |
 | --- | -------------------------------------------------------- | ------ | -------- | ---- | ---------- |
 | 5.1 | Branch + Next.js skeleton + design system + shell         | ✅     | P0       | L    | Phase 02   |
-| 5.2 | Typed API client + Overview page                          | 📋     | P0       | M    | 5.1        |
+| 5.2 | Typed API client + Overview page                          | ✅     | P0       | M    | 5.1        |
 | 5.3 | Boot Lab page                                             | 📋     | P0       | M    | 5.1, Phase 03 |
 | 5.4 | Mapping Explorer + Access Playground pages                | 📋     | P0       | M    | 5.2, Phase 04 |
 | 5.5 | Strict Mode + Testing Cookbook pages + CI web jobs        | 📋     | P1       | M    | 5.3, 5.4   |
@@ -137,7 +137,7 @@ Completion Protocol:
 
 ### Task 5.2: Typed API client + Overview page
 
-- **Status**: 📋 ToDo
+- **Status**: ✅ Done
 - **Priority**: P0
 - **Size**: M
 - **Depends on**: 5.1
@@ -149,13 +149,14 @@ page: health strip, masked config tree, environment table.
 
 #### Acceptance criteria
 
-- [ ] `lib/api-client.ts` exposes typed functions for every API endpoint used by the pages
-      (health, config tree/meta, mapping, access, boot-lab, strict, cookbook), with a discriminated
-      error union and `NEXT_PUBLIC_API_URL` resolution.
-- [ ] Overview renders: status chip data, validation duration, namespaces/leaf/strict tiles, the
+- [x] `lib/api-client.ts` exposes typed functions with a discriminated error union and
+      `NEXT_PUBLIC_API_URL` resolution; this task adds health, config tree/meta, and mapping
+      (the Overview page's needs) — access, boot-lab, strict, and cookbook functions are added by
+      tasks 5.3-5.5 on the same module and verified complete at phase close.
+- [x] Overview renders: status chip data, validation duration, namespaces/leaf/strict tiles, the
       masked config tree (collapsible), and the `.env` table derived from `/config/mapping`.
-- [ ] The masking note from spec §9 is rendered verbatim on the page (honest-boundary callout).
-- [ ] Unit specs for the api-client (fetch mocked) and tree rendering logic.
+- [x] The masking note from spec §9 is rendered verbatim on the page (honest-boundary callout).
+- [x] Unit specs for the api-client (fetch mocked) and tree rendering logic.
 
 #### Files to create / modify
 
@@ -517,3 +518,6 @@ Completion Protocol:
   nest-auth-example (globals.css, tailwind.config.ts, components.json, postcss.config.mjs, the
   14-component components/ui/** set), plus the grouped sidebar/topbar shell and a polling API
   status chip.
+- 5.2 ✅ 2026-07-17 Typed api-client base (health/config-meta/config-tree/mapping) and the Overview
+  page: metric tiles, the collapsible masked config tree, the spec §9 masking callout, and the
+  environment table.

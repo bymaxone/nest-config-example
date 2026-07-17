@@ -159,3 +159,54 @@ export interface HealthReport {
 export async function getHealth(): Promise<HealthReport> {
   return unwrap(await request<HealthReport>('/health'))
 }
+
+/** The metadata summary returned by `GET /config/meta`. */
+export interface ConfigMeta {
+  readonly namespaces: readonly string[]
+  readonly leafCount: number
+  readonly strict: boolean
+  readonly validationDurationMs: number
+}
+
+/**
+ * Fetch the configuration metadata summary.
+ *
+ * @returns Namespaces, leaf count, strict flag, and validation duration.
+ * @throws ApiClientError when the API is unreachable or returns a failure.
+ */
+export async function getConfigMeta(): Promise<ConfigMeta> {
+  return unwrap(await request<ConfigMeta>('/config/meta'))
+}
+
+/**
+ * Fetch the validated configuration tree with secret leaves masked.
+ *
+ * The tree shape is schema-driven and not enumerable at this app's compile
+ * time, so it is typed as an opaque nested record; {@link ConfigTree}'s
+ * rendering logic walks it structurally.
+ *
+ * @returns The masked configuration tree.
+ * @throws ApiClientError when the API is unreachable or returns a failure.
+ */
+export async function getConfigTree(): Promise<Record<string, unknown>> {
+  return unwrap(await request<Record<string, unknown>>('/config/tree'))
+}
+
+/** One row of the path -> environment-variable mapping table. */
+export interface MappingRow {
+  readonly path: string
+  readonly variable: string
+  readonly type: string
+  readonly hasDefault: boolean
+  readonly overridden: boolean
+}
+
+/**
+ * Fetch the schema-derived path -> environment-variable mapping table.
+ *
+ * @returns The mapping rows in schema order.
+ * @throws ApiClientError when the API is unreachable or returns a failure.
+ */
+export async function getMapping(): Promise<readonly MappingRow[]> {
+  return unwrap(await request<readonly MappingRow[]>('/config/mapping'))
+}
