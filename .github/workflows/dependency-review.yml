@@ -10,6 +10,10 @@ jobs:
   dependency-review:
     name: Dependency review
     runs-on: ubuntu-latest
+    # Requires the Dependency Review API (GitHub Advanced Security), available on
+    # public repositories; gated so it skips while the repository is private and
+    # activates automatically when visibility flips to public.
+    if: github.event.repository.private == false
     steps:
       - name: Checkout
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
