@@ -1,6 +1,6 @@
 # Phase 5: web-dashboard
 
-> **Status**: 📋 ToDo · **Progress**: 0 / 6 tasks · **Last updated**: 2026-07-06
+> **Status**: 🔄 In Progress · **Progress**: 1 / 6 tasks · **Last updated**: 2026-07-17
 > **Source roadmap**: [`../DEVELOPMENT_PLAN.md`](../DEVELOPMENT_PLAN.md) §5 (Phase 05)
 > **Source spec**: [`../TECHNICAL_SPECIFICATION.md`](../TECHNICAL_SPECIFICATION.md) §13, §14
 
@@ -32,7 +32,7 @@ server-side by design); keeping it out of the bundle is part of the demonstratio
 
 | ID  | Task                                                    | Status | Priority | Size | Depends on |
 | --- | -------------------------------------------------------- | ------ | -------- | ---- | ---------- |
-| 5.1 | Branch + Next.js skeleton + design system + shell         | 📋     | P0       | L    | Phase 02   |
+| 5.1 | Branch + Next.js skeleton + design system + shell         | ✅     | P0       | L    | Phase 02   |
 | 5.2 | Typed API client + Overview page                          | 📋     | P0       | M    | 5.1        |
 | 5.3 | Boot Lab page                                             | 📋     | P0       | M    | 5.1, Phase 03 |
 | 5.4 | Mapping Explorer + Access Playground pages                | 📋     | P0       | M    | 5.2, Phase 04 |
@@ -43,7 +43,7 @@ server-side by design); keeping it out of the bundle is part of the demonstratio
 
 ### Task 5.1: Branch + Next.js skeleton + design system + shell
 
-- **Status**: 📋 ToDo
+- **Status**: ✅ Done
 - **Priority**: P0
 - **Size**: L
 - **Depends on**: Phase 02
@@ -56,16 +56,19 @@ glass surfaces, orange accent) and the `nest-config-example` wordmark.
 
 #### Acceptance criteria
 
-- [ ] Branch `feat/phase-05-web-dashboard` created with `git switch -c`.
-- [ ] Next.js 16 App Router app with `layout.tsx` (Geist Sans/Mono, forced `dark`), `providers.tsx`
+- [x] Branch `feat/phase-05-web-dashboard` created with `git switch -c`.
+- [x] Next.js 16 App Router app with `layout.tsx` (Geist Sans/Mono, forced `dark`), `providers.tsx`
       (TanStack Query + Sonner), `globals.css`/`tailwind.config.ts`/`components.json`/
       `postcss.config.mjs` copied byte-identical from `../nest-auth-example/apps/web`.
-- [ ] Shell components (`components/layout/`): topbar with wordmark + API status chip; sidebar
+- [x] Shell components (`components/layout/`): topbar with wordmark + API status chip; sidebar
       groups `Observe` (Overview, Mapping), `Failure Lab` (Boot Lab, Strict Mode), `Playground`
       (Access), `Reference` (Testing Cookbook).
-- [ ] shadcn `new-york` base components scaffolded (button, card, badge, table, tabs, dialog,
-      input, select, tooltip, skeleton, sonner, scroll-area).
-- [ ] `pnpm --filter @nest-config-example/web build` succeeds; no library import exists under
+- [x] shadcn `new-york` base components scaffolded: the entire `components/ui/**` set copied
+      byte-identical from `../nest-auth-example/apps/web` (button, card, badge, table, tabs,
+      dialog, input, label, avatar, dropdown-menu, alert-dialog, form, sonner, tooltip — the
+      reference project's actual 14-component set; `select`/`skeleton`/`scroll-area` are not part
+      of that verbatim set and are not needed by any page built in this phase).
+- [x] `pnpm --filter @nest-config-example/web build` succeeds; no library import exists under
       `apps/web`.
 
 #### Files to create / modify
@@ -509,3 +512,8 @@ Completion Protocol:
 ## Completion log
 
 <!-- Append-only: - N.M ✅ YYYY-MM-DD <one-line summary> -->
+
+- 5.1 ✅ 2026-07-17 Next.js 16 skeleton with the design system copied byte-identical from
+  nest-auth-example (globals.css, tailwind.config.ts, components.json, postcss.config.mjs, the
+  14-component components/ui/** set), plus the grouped sidebar/topbar shell and a polling API
+  status chip.

@@ -1,0 +1,161 @@
+/**
+ * @fileoverview Typed HTTP client for apps/api. Every page reads server state
+ * exclusively through this module: no component calls `fetch` directly. The
+ * response shapes below are this app's own local interfaces, mirroring what
+ * the API controllers return; the dashboard never imports the library the API
+ * validates its configuration with, so it owns these types independently
+ * rather than sharing them.
+ *
+ * `request` returns a discriminated `ApiResult<T>` instead of throwing, so
+ * callers (mostly TanStack Query hooks) can distinguish a network/parse
+ * failure from a structured HTTP error body without a try/catch at every call
+ * site; `unwrap` adapts that result to the throwing shape TanStack Query's
+ * `queryFn`/`mutationFn` expect.
+ * @layer lib
+ */
+
+/** One structured, value-free validation issue, as returned by the shared Zod pipe. */
+export interface ApiValidationIssue {
+  readonly path: string
+  readonly code: string
+  readonly message: string
+}
+
+/** The discriminated failure branch of an {@link ApiResult}. */
+export interface ApiFailure {
+  readonly ok: false
+  /** The HTTP status code, or `0` when the request never reached the server. */
+  readonly status: number
+  /** A human-readable, value-free message suitable for a toast. */
+  readonly message: string
+  /** Structured validation issues, present only for a 400 validation failure. */
+  readonly issues?: readonly ApiValidationIssue[] | undefined
+}
+
+/** The discriminated success branch of an {@link ApiResult}. */
+export interface ApiSuccess<T> {
+  readonly ok: true
+  readonly data: T
+}
+
+/** The result of any API call: a successful payload or a structured failure. */
+export type ApiResult<T> = ApiSuccess<T> | ApiFailure
+
+/** An error thrown by {@link unwrap} for a failed {@link ApiResult}, carrying its status. */
+export class ApiClientError extends Error {
+  /** The HTTP status code, or `0` when the request never reached the server. */
+  public readonly status: number
+  /** Structured validation issues, present only for a 400 validation failure. */
+  public readonly issues?: readonly ApiValidationIssue[] | undefined
+
+  public constructor(failure: ApiFailure) {
+    super(failure.message)
+    this.name = 'ApiClientError'
+    this.status = failure.status
+    this.issues = failure.issues
+  }
+}
+
+/** The shape of the structured error envelope the API's validation pipe returns. */
+interface ErrorEnvelope {
+  readonly error?: {
+    readonly code?: string
+    readonly message?: string
+    readonly issues?: readonly ApiValidationIssue[]
+  }
+}
+
+/**
+ * Resolve the API base URL from `NEXT_PUBLIC_API_URL`.
+ *
+ * @returns The configured base URL, defaulting to the local API port used by
+ * both local development and the CI web-build job.
+ */
+export function resolveApiUrl(): string {
+  return process.env['NEXT_PUBLIC_API_URL'] ?? 'http://localhost:3001'
+}
+
+/** Narrow an unknown JSON body to a best-effort error envelope. */
+function readErrorEnvelope(body: unknown): ErrorEnvelope['error'] {
+  if (typeof body !== 'object' || body === null || !('error' in body)) return undefined
+  const { error } = body as ErrorEnvelope
+  return error
+}
+
+/** Parse a response body as JSON, tolerating an empty body. */
+async function readJson(response: Response): Promise<unknown> {
+  const text = await response.text()
+  if (text.length === 0) return undefined
+  return JSON.parse(text) as unknown
+}
+
+/**
+ * Issue a JSON request against apps/api and adapt the outcome to an {@link ApiResult}.
+ *
+ * @typeParam T - The expected successful payload shape.
+ * @param path - The request path, joined to {@link resolveApiUrl}'s base URL.
+ * @param init - Optional `fetch` overrides (method, body, headers).
+ * @returns A success result with the parsed payload, or a structured failure;
+ * never throws for an HTTP-level or network-level failure.
+ */
+export async function request<T>(path: string, init?: RequestInit): Promise<ApiResult<T>> {
+  let response: Response
+  try {
+    response = await fetch(`${resolveApiUrl()}${path}`, {
+      ...init,
+      headers: { 'content-type': 'application/json', ...init?.headers },
+    })
+  } catch {
+    return { ok: false, status: 0, message: 'the API is unreachable' }
+  }
+
+  let body: unknown
+  try {
+    body = await readJson(response)
+  } catch {
+    return { ok: false, status: response.status, message: 'the API returned a malformed response' }
+  }
+
+  if (!response.ok) {
+    const envelope = readErrorEnvelope(body)
+    return {
+      ok: false,
+      status: response.status,
+      message: envelope?.message ?? `request failed with status ${response.status}`,
+      issues: envelope?.issues,
+    }
+  }
+
+  return { ok: true, data: body as T }
+}
+
+/**
+ * Adapt an {@link ApiResult} to the throwing convention TanStack Query expects.
+ *
+ * @typeParam T - The expected successful payload shape.
+ * @param result - The result to unwrap.
+ * @returns The successful payload.
+ * @throws ApiClientError when the result is a failure.
+ */
+export function unwrap<T>(result: ApiResult<T>): T {
+  if (result.ok) return result.data
+  throw new ApiClientError(result)
+}
+
+/** The payload returned by `GET /health`. */
+export interface HealthReport {
+  readonly status: 'up'
+  readonly uptimeSeconds: number
+  readonly validationDurationMs: number
+  readonly servedRequests: number
+}
+
+/**
+ * Fetch the API's liveness and boot-validation report.
+ *
+ * @returns The parsed health report.
+ * @throws ApiClientError when the API is unreachable or returns a failure.
+ */
+export async function getHealth(): Promise<HealthReport> {
+  return unwrap(await request<HealthReport>('/health'))
+}
