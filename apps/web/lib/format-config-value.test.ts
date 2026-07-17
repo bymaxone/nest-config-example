@@ -29,4 +29,12 @@ describe('formatConfigValue', () => {
     expect(formatConfigValue(3001)).toBe('3001')
     expect(formatConfigValue(true)).toBe('true')
   })
+
+  it('falls back to String() when a value cannot be JSON serialized', () => {
+    // Scenario: values JSON.stringify cannot represent — undefined (returns
+    // undefined) and bigint (throws). The function must still return a string.
+    // Protects: the String(value) fallback for both the undefined and throw paths.
+    expect(formatConfigValue(undefined)).toBe('undefined')
+    expect(formatConfigValue(10n)).toBe('10')
+  })
 })
