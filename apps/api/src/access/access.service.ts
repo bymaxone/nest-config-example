@@ -111,12 +111,15 @@ export class AccessService {
    * Resolve a single dot-path to its value and runtime type.
    *
    * @param path - The requested `namespace.leaf` dot-path.
-   * @returns The path, its (possibly masked) value, and its runtime type.
+   * @returns The path, its (possibly masked) value, and its runtime type. An
+   * optional leaf that resolves to `undefined` is reported as `null` so the
+   * `value` field is always present over JSON, with `runtimeType` still
+   * `'undefined'`.
    * @throws NotFoundException when the path is not in the schema-derived whitelist.
    */
   public getValue(path: string): AccessValueResult {
     const raw = this.resolveKnownPath(path)
-    return { path, value: this.applyMask(path, raw), runtimeType: typeof raw }
+    return { path, value: this.applyMask(path, raw) ?? null, runtimeType: typeof raw }
   }
 
   /**
@@ -134,7 +137,9 @@ export class AccessService {
    * Build the masked configuration tree annotated with each leaf's runtime type.
    *
    * @returns The tree, distinct from `/config/tree` by carrying `runtimeType`
-   * alongside every leaf's (possibly masked) value.
+   * alongside every leaf's (possibly masked) value. An optional leaf that
+   * resolves to `undefined` carries `value: null` with `runtimeType: 'undefined'`
+   * so every leaf keeps both keys over JSON.
    */
   public getAllAnnotated(): AnnotatedTree {
     const root = this.config.getAll()
@@ -143,7 +148,7 @@ export class AccessService {
       const [namespace, leaf] = splitTwoLevelPath(row.path)
       const raw = readTwoLevelPath(root, row.path)
       const group = (tree[namespace] ??= {})
-      group[leaf] = { value: this.applyMask(row.path, raw), runtimeType: typeof raw }
+      group[leaf] = { value: this.applyMask(row.path, raw) ?? null, runtimeType: typeof raw }
     }
     return tree
   }
