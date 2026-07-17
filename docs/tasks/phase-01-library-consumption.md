@@ -1,6 +1,6 @@
 # Phase 1: library-consumption
 
-> **Status**: 🔄 In Progress · **Progress**: 2 / 4 tasks · **Last updated**: 2026-07-17
+> **Status**: 🔄 In Progress · **Progress**: 3 / 4 tasks · **Last updated**: 2026-07-17
 > **Source roadmap**: [`../DEVELOPMENT_PLAN.md`](../DEVELOPMENT_PLAN.md) §5 (Phase 01)
 > **Source spec**: [`../TECHNICAL_SPECIFICATION.md`](../TECHNICAL_SPECIFICATION.md) §4, §7, §8
 > **External gate (route chosen 2026-07-17)**: npm publication is deferred; the documented
@@ -38,7 +38,7 @@ server-side by design, and keeping it out of the web bundle is part of the demon
 | --- | ------------------------------------------------------------ | ------ | -------- | ---- | ---------- |
 | 1.1 | Branch + gate check + workspace stubs + dependency wiring     | ✅     | P0       | S    | Phase 00   |
 | 1.2 | Subpath resolution probes (ESM `.` + `./testing`, CJS smoke)  | ✅     | P0       | S    | 1.1        |
-| 1.3 | Spec reconciliation against the shipped declarations          | 📋     | P0       | S    | 1.2        |
+| 1.3 | Spec reconciliation against the shipped declarations          | ✅     | P0       | S    | 1.2        |
 | 1.4 | Phase close: audit, dashboards, PR with Copilot review        | 📋     | P0       | S    | 1.1..1.3   |
 
 ## Tasks
@@ -223,7 +223,7 @@ Completion Protocol:
 
 ### Task 1.3: Spec reconciliation against the shipped declarations
 
-- **Status**: 📋 ToDo
+- **Status**: ✅ Done
 - **Priority**: P0
 - **Size**: S
 - **Depends on**: 1.2
@@ -236,11 +236,11 @@ This is the drift firewall for every later phase.
 
 #### Acceptance criteria
 
-- [ ] Every symbol in spec §4.1/§4.2 checked against `node_modules/@bymax-one/nest-config/dist`
+- [x] Every symbol in spec §4.1/§4.2 checked against `node_modules/@bymax-one/nest-config/dist`
       declarations; discrepancies listed in the PR body.
-- [ ] Spec §4/§7/§9..§12 corrected where needed (names, options, error shapes); plan and task
+- [x] Spec §4/§7/§9..§12 corrected where needed (names, options, error shapes); plan and task
       files touched only where the drift changes scope.
-- [ ] A short "verified against `@bymax-one/nest-config@<version>` on <date>" line added to spec §21.
+- [x] A short "verified against `@bymax-one/nest-config@<version>` on <date>" line added to spec §21.
 
 #### Files to create / modify
 
@@ -369,3 +369,4 @@ Completion Protocol:
 
 - 1.1 ✅ 2026-07-17 Workspace stubs created; `@bymax-one/nest-config` wired as an external `file:` link with its four peers; install links a single copy.
 - 1.2 ✅ 2026-07-17 Added the server-subpath compile-time probe plus ESM `./testing` and CJS `require` runtime probes; typecheck and both suites pass.
+- 1.3 ✅ 2026-07-17 Audited spec §4 against the shipped declarations; no invented symbols, applied the `ReadonlyArray<ConfigIssue>` and exported-utilities corrections and the §21 verification line.
