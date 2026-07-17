@@ -16,13 +16,14 @@
 
 ## 1. Progress dashboard
 
-> **Progress:** 0 / 8 phases complete (0%) · 0 / 38 tasks
-> **Active phase:** P0 repo-foundation
-> **Blockers:** none — the interim built-`file:`-link route was chosen on 2026-07-17 (see below)
+> **Progress:** 1 / 8 phases complete (13%) · 5 / 38 tasks
+> **Active phase:** P1 library-consumption
+> **Blockers:** none — the interim built-`file:`-link route was chosen on 2026-07-17 (see below);
+> the Phase 01 external gate (sibling build artifacts) is currently satisfied
 
 | ID  | Phase               | Tasks file                        | Status | Progress | Size | Last updated |
 | --- | ------------------- | --------------------------------- | ------ | -------- | ---- | ------------ |
-| P0  | repo-foundation     | `phase-00-repo-foundation.md`     | 🔄     | 4/5      | M    | 2026-07-17   |
+| P0  | repo-foundation     | `phase-00-repo-foundation.md`     | ✅     | 5/5      | M    | 2026-07-17   |
 | P1  | library-consumption | `phase-01-library-consumption.md` | 📋     | 0/4      | S    | 2026-07-06   |
 | P2  | api-config-wiring   | `phase-02-api-config-wiring.md`   | 📋     | 0/5      | L    | 2026-07-06   |
 | P3  | boot-lab            | `phase-03-boot-lab.md`            | 📋     | 0/5      | L    | 2026-07-06   |

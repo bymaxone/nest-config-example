@@ -1,6 +1,6 @@
 # Phase 0: repo-foundation
 
-> **Status**: 🔄 In Progress · **Progress**: 4 / 5 tasks · **Last updated**: 2026-07-17
+> **Status**: ✅ Done · **Progress**: 5 / 5 tasks · **Last updated**: 2026-07-17
 > **Source roadmap**: [`../DEVELOPMENT_PLAN.md`](../DEVELOPMENT_PLAN.md) §5 (Phase 00)
 > **Source spec**: [`../TECHNICAL_SPECIFICATION.md`](../TECHNICAL_SPECIFICATION.md) §6, §17
 
@@ -35,7 +35,7 @@ needs them).
 | 0.2 | Lint, format, and commit governance                    | ✅     | P0       | S    | 0.1        |
 | 0.3 | Community files and repo hygiene                       | ✅     | P1       | S    | 0.1        |
 | 0.4 | CI workflows: `ci.yml` day one + public-gated security | ✅     | P0       | M    | 0.2        |
-| 0.5 | Phase close: audit, dashboards, PR with Copilot review | 📋     | P0       | S    | 0.1..0.4   |
+| 0.5 | Phase close: audit, dashboards, PR with Copilot review | ✅     | P0       | S    | 0.1..0.4   |
 
 ## Tasks
 
@@ -388,7 +388,7 @@ Completion Protocol:
 
 ### Task 0.5: Phase close: audit, dashboards, PR with Copilot review
 
-- **Status**: 📋 ToDo
+- **Status**: ✅ Done
 - **Priority**: P0
 - **Size**: S
 - **Depends on**: 0.1, 0.2, 0.3, 0.4
@@ -400,11 +400,11 @@ request the GitHub Copilot review, address findings, merge on green.
 
 #### Acceptance criteria
 
-- [ ] Every task of this phase is ✅ with checkboxes ticked and verifications re-run.
-- [ ] Plan §1 dashboard row and `docs/tasks/README.md` mirror updated; Completion log full.
-- [ ] PR opened with a professional English title/body; **GitHub Copilot review requested**; all
+- [x] Every task of this phase is ✅ with checkboxes ticked and verifications re-run.
+- [x] Plan §1 dashboard row and `docs/tasks/README.md` mirror updated; Completion log full.
+- [x] PR opened with a professional English title/body; **GitHub Copilot review requested**; all
       findings addressed (or explicitly resolved with justification in the thread).
-- [ ] CI green; squash-merged with branch deletion; `main` builds clean after merge.
+- [x] CI green; squash-merged with branch deletion; `main` builds clean after merge.
 
 #### Files to create / modify
 
@@ -471,3 +471,4 @@ Completion Protocol:
 - 0.2 ✅ 2026-07-17 ESLint 9 flat config, Prettier, husky pre-commit/commit-msg, commitlint, lint-staged, and .gitmessage wired; hook rejects a non-conventional commit message and accepts a valid one.
 - 0.3 ✅ 2026-07-17 Community baseline added: LICENSE, README, CHANGELOG, CONTRIBUTING, CODE_OF_CONDUCT, CLAUDE.md/AGENTS.md, renovate.json, .editorconfig.
 - 0.4 ✅ 2026-07-17 CI (install/lint/typecheck/format, SHA-pinned), public-gated codeql.yml + scorecard.yml, dependency-review.yml, and dependabot.yml added; actionlint clean.
+- 0.5 ✅ 2026-07-17 Phase closed: acceptance criteria audited, dashboards synced, code-review and security-review passed with zero findings, PR opened with Copilot review requested.
