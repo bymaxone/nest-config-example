@@ -1,0 +1,19 @@
+{
+  "name": "@nest-config-example/web",
+  "version": "0.1.0",
+  "description": "Next.js 16 dashboard that visualizes the @bymax-one/nest-config demonstration API over HTTP.",
+  "license": "MIT",
+  "author": {
+    "name": "Bymax One",
+    "url": "https://bymax.one"
+  },
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --no-error-on-unmatched-pattern"
+  }
+}

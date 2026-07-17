@@ -1,0 +1,27 @@
+{
+  "name": "@nest-config-example/api",
+  "version": "0.1.0",
+  "description": "NestJS 11 API that validates its own configuration with @bymax-one/nest-config.",
+  "license": "MIT",
+  "author": {
+    "name": "Bymax One",
+    "url": "https://bymax.one"
+  },
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --no-error-on-unmatched-pattern",
+    "test": "echo \"no api tests yet\""
+  },
+  "dependencies": {
+    "@bymax-one/nest-config": "file:../../../nest-config",
+    "@nestjs/common": "^11.0.0",
+    "@nestjs/core": "^11.0.0",
+    "reflect-metadata": "^0.2.0",
+    "zod": "^4.0.0"
+  }
+}
