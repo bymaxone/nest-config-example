@@ -67,6 +67,27 @@ describe('NodeProbeSpawner', () => {
     expect(result.stdout).toBe('present:isolated')
   })
 
+  it('settles once with a null exit code when the command cannot be spawned', async () => {
+    /**
+     * Spawn-failure scenario. A missing executable makes the child emit both an
+     * error and a close event; the spawner must settle exactly once on the
+     * first, reporting a null exit code and signal, so the trailing close is
+     * ignored rather than resolving the promise twice.
+     */
+    const spawner = new NodeProbeSpawner()
+
+    const result = await spawner.spawn({
+      command: '/nonexistent/probe-binary-xyz',
+      args: [],
+      env: {},
+      timeoutMs: 5000,
+    })
+
+    expect(result.exitCode).toBeNull()
+    expect(result.signal).toBeNull()
+    expect(result.timedOut).toBe(false)
+  })
+
   it('force-kills a probe that overruns the hard timeout', async () => {
     /**
      * Timeout scenario. A script that would run far longer than the timeout must

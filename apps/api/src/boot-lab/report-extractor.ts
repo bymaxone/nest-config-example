@@ -84,17 +84,18 @@ function isIssueCode(value: unknown): value is ProbeIssueCode {
 /** Parse one candidate line into a hook summary, or `undefined` on any mismatch. */
 function parseHookLine(line: string): HookSummary | undefined {
   const trimmed = line.trim()
+  // Only object-shaped lines can be the summary; a leading brace guarantees a
+  // successful parse yields a non-null object, so the shape checks below only
+  // need to validate the two summary fields.
   if (!trimmed.startsWith('{')) return undefined
-  let parsed: unknown
+  let parsed: Record<string, unknown>
   try {
-    parsed = JSON.parse(trimmed)
+    parsed = JSON.parse(trimmed) as Record<string, unknown>
   } catch {
     return undefined
   }
-  if (typeof parsed !== 'object' || parsed === null) return undefined
-  const record = parsed as Record<string, unknown>
-  if (typeof record.issueCount !== 'number' || !Array.isArray(record.codes)) return undefined
-  return { issueCount: record.issueCount, codes: record.codes.filter(isIssueCode) }
+  if (typeof parsed.issueCount !== 'number' || !Array.isArray(parsed.codes)) return undefined
+  return { issueCount: parsed.issueCount, codes: parsed.codes.filter(isIssueCode) }
 }
 
 /**

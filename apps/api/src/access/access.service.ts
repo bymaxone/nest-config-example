@@ -59,32 +59,36 @@ export interface MutationProbeResult {
 }
 
 /**
- * Split a schema-derived `namespace.leaf` path into its two segments.
+ * Split a `namespace.leaf` path into its two segments at the first dot.
  *
- * Every {@link MappingRow.path} is built from exactly two joined segments, so
- * the fallback to an empty string is never reached for a whitelisted path; it
- * exists only to keep the return type a plain two-element tuple under
- * `noUncheckedIndexedAccess`, with no cast or non-null assertion.
+ * Splitting at the first separator keeps both segments plain strings under
+ * `noUncheckedIndexedAccess` with no cast or non-null assertion: a path with no
+ * dot yields an empty leaf, and any dot beyond the first stays inside the leaf.
+ * Every whitelisted {@link MappingRow.path} has exactly one dot, so production
+ * inputs always take the two-segment branch.
  *
- * @param path - The two-segment dot-path to split.
+ * @param path - The dot-path to split.
  * @returns The namespace and leaf segments.
  */
-function splitTwoLevelPath(path: string): readonly [namespace: string, leaf: string] {
-  const [namespace, leaf] = path.split('.')
-  return [namespace ?? '', leaf ?? '']
+export function splitTwoLevelPath(path: string): readonly [namespace: string, leaf: string] {
+  const separator = path.indexOf('.')
+  if (separator === -1) return [path, '']
+  return [path.slice(0, separator), path.slice(separator + 1)]
 }
 
 /**
  * Resolve a `namespace.leaf` dot-path against an unknown tree.
  *
  * Iterates entries at each level instead of indexing with a non-literal key,
- * so no runtime string ever becomes a dynamic property-access sink.
+ * so no runtime string ever becomes a dynamic property-access sink. The
+ * record guards keep the walk total over any input; production always passes
+ * the frozen configuration, so a malformed level is only reached in tests.
  *
  * @param tree - The candidate root, typically the frozen configuration.
  * @param path - The two-segment dot-path to resolve.
- * @returns The resolved leaf value, or `undefined` when either segment is absent.
+ * @returns The resolved leaf value, or `undefined` when a segment or level is absent.
  */
-function readTwoLevelPath(tree: unknown, path: string): unknown {
+export function readTwoLevelPath(tree: unknown, path: string): unknown {
   const [namespace, leaf] = splitTwoLevelPath(path)
   if (!isRecord(tree)) return undefined
   const group = Object.entries(tree).find(([key]) => key === namespace)?.[1]

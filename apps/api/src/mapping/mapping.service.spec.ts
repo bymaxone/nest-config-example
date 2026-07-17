@@ -12,7 +12,7 @@
 import { describe, expect, it } from '@jest/globals'
 
 import type { MappingRow } from './mapping.service.js'
-import { MappingService } from './mapping.service.js'
+import { buildRow, MappingService, readProperties } from './mapping.service.js'
 
 const rows: readonly MappingRow[] = new MappingService().getRows()
 
@@ -83,5 +83,51 @@ describe('MappingService', () => {
      * preserves schema definition order for a stable, diffable table.
      */
     expect(rows[0]?.path).toBe('server.port')
+  })
+})
+
+describe('readProperties', () => {
+  it('returns the properties map of a well-formed schema node', () => {
+    /**
+     * Happy-path scenario. A node carrying a record `properties` map returns
+     * that map unchanged, the shape every real schema level provides.
+     */
+    expect(readProperties({ properties: { server: { type: 'object' } } })).toEqual({
+      server: { type: 'object' },
+    })
+  })
+
+  it('returns an empty map when the node itself is not a record', () => {
+    /**
+     * Non-record-node scenario. A non-object node cannot carry properties, so
+     * the reader yields an empty map rather than throwing on a bad input.
+     */
+    expect(readProperties('not-a-node')).toEqual({})
+  })
+
+  it('returns an empty map when properties is missing or not a record', () => {
+    /**
+     * Missing-properties scenario. A record node whose `properties` is absent or
+     * not itself a record yields an empty map, keeping the walk total.
+     */
+    expect(readProperties({})).toEqual({})
+    expect(readProperties({ properties: 'nope' })).toEqual({})
+  })
+})
+
+describe('buildRow', () => {
+  it('degrades a non-record leaf node to a default string row', () => {
+    /**
+     * Malformed-leaf scenario. A leaf node that is not a record still yields a
+     * usable row: the derived variable name, the default coarse `string` type,
+     * no default, and no override, instead of throwing.
+     */
+    expect(buildRow('server', 'port', 'not-a-node')).toEqual({
+      path: 'server.port',
+      variable: 'SERVER_PORT',
+      type: 'string',
+      hasDefault: false,
+      overridden: false,
+    })
   })
 })

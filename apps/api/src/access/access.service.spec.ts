@@ -21,7 +21,7 @@ import type { AppConfig } from '../config/env.schema.js'
 import { envSchema } from '../config/env.schema.js'
 import { MappingService } from '../mapping/mapping.service.js'
 import type { AnnotatedLeaf, AnnotatedTree } from './access.service.js'
-import { AccessService } from './access.service.js'
+import { AccessService, readTwoLevelPath, splitTwoLevelPath } from './access.service.js'
 
 /** Read a namespace group from the annotated tree, or fail the assertion. */
 function group(tree: AnnotatedTree, namespace: string): Record<string, AnnotatedLeaf> {
@@ -72,6 +72,17 @@ describe('AccessService', () => {
     const result = buildService().getValue('auth.jwtSecret')
 
     expect(result).toMatchObject({ value: MASK, runtimeType: 'string' })
+  })
+
+  it('reports an absent optional leaf as a null value with an undefined runtime type', () => {
+    /**
+     * Absent-optional scenario. `mail.replyTo` is whitelisted but unset, so
+     * `getValue` must resolve it to `undefined`, then report `value: null`
+     * (so the JSON field is always present) with `runtimeType: 'undefined'`.
+     */
+    const result = buildService().getValue('mail.replyTo')
+
+    expect(result).toEqual({ path: 'mail.replyTo', value: null, runtimeType: 'undefined' })
   })
 
   it('rejects an unknown path with a 404', () => {
@@ -163,5 +174,94 @@ describe('AccessService', () => {
 
     const after = JSON.stringify(service.getAllAnnotated())
     expect(after).toBe(before)
+  })
+
+  it('reports empty error fields when the rejected write throws a non-Error value', () => {
+    /**
+     * Non-Error rejection scenario. If a frozen-write rejection surfaces a
+     * thrown value that is not an `Error` instance, the probe must still report
+     * `threw: true` while leaving the error name and message blank rather than
+     * reading properties off a non-Error. A crafted leaf whose setter throws a
+     * bare string drives that branch without a real freeze regression.
+     */
+    const throwingRoot = { server: {} as { port: number } }
+    Object.defineProperty(throwingRoot.server, 'port', {
+      configurable: true,
+      get: () => 3001,
+      set: () => {
+        // A non-Error rejection value: the probe must tolerate a thrown value
+        // that is not an Error instance without reading properties off it.
+        const nonError: unknown = 'frozen-write-rejected'
+        throw nonError
+      },
+    })
+    const config = new ConfigService<AppConfig>(createConfig())
+    jest.spyOn(config, 'getAll').mockReturnValue(throwingRoot as unknown as Readonly<AppConfig>)
+    const service = new AccessService(config, new MappingService())
+
+    const result = service.attemptMutation()
+
+    expect(result).toMatchObject({ threw: true, errorName: '', message: '' })
+  })
+})
+
+describe('splitTwoLevelPath', () => {
+  it('splits a two-segment path into its namespace and leaf', () => {
+    /**
+     * Two-segment scenario, the only shape production ever passes: the path is
+     * divided at its single dot into the namespace and leaf.
+     */
+    expect(splitTwoLevelPath('server.port')).toEqual(['server', 'port'])
+  })
+
+  it('keeps any dot beyond the first inside the leaf segment', () => {
+    /**
+     * Deep-path scenario. Splitting at the first dot only means a third segment
+     * stays attached to the leaf, so the namespace is always a single token.
+     */
+    expect(splitTwoLevelPath('a.b.c')).toEqual(['a', 'b.c'])
+  })
+
+  it('yields an empty leaf when the path carries no dot', () => {
+    /**
+     * No-dot scenario. A dotless path resolves to the whole string as the
+     * namespace and an empty leaf, keeping both segments plain strings.
+     */
+    expect(splitTwoLevelPath('lonely')).toEqual(['lonely', ''])
+  })
+})
+
+describe('readTwoLevelPath', () => {
+  it('resolves a present leaf by walking the record levels', () => {
+    /**
+     * Happy-path scenario. A well-formed two-level record resolves the leaf by
+     * matching each segment entry in turn.
+     */
+    expect(readTwoLevelPath({ server: { port: 3001 } }, 'server.port')).toBe(3001)
+  })
+
+  it('returns undefined when the root is not a record', () => {
+    /**
+     * Non-record-root scenario. A non-object root (here `null`) cannot be
+     * walked, so the resolver reports the leaf absent rather than throwing.
+     */
+    expect(readTwoLevelPath(null, 'server.port')).toBeUndefined()
+  })
+
+  it('returns undefined when the namespace level is absent or not a record', () => {
+    /**
+     * Missing-namespace scenario. A root lacking the namespace, or whose
+     * namespace value is not a record, yields undefined at the second level.
+     */
+    expect(readTwoLevelPath({ other: { port: 1 } }, 'server.port')).toBeUndefined()
+    expect(readTwoLevelPath({ server: 'not-a-record' }, 'server.port')).toBeUndefined()
+  })
+
+  it('returns undefined when the leaf is absent from its namespace', () => {
+    /**
+     * Missing-leaf scenario. A present namespace record without the requested
+     * leaf resolves to undefined rather than a stray value.
+     */
+    expect(readTwoLevelPath({ server: { env: 'test' } }, 'server.port')).toBeUndefined()
   })
 })

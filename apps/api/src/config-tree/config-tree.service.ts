@@ -13,7 +13,6 @@ import { Inject, Injectable } from '@nestjs/common'
 
 import type { BootStats } from '../common/boot-stats.js'
 import { BOOT_STATS } from '../common/boot-stats.js'
-import { isRecord } from '../common/is-record.js'
 import { maskConfigTree, SECRET_PATHS } from '../common/mask.js'
 import { APP_CONFIG_STRICT } from '../config/config.options.js'
 import type { AppConfig } from '../config/env.schema.js'
@@ -57,10 +56,11 @@ export class ConfigTreeService {
   public getMeta(): ConfigMeta {
     const tree = this.config.getAll()
     const namespaces = Object.keys(tree)
-    const leafCount = namespaces.reduce<number>((count, namespace) => {
-      const group = (tree as Record<string, unknown>)[namespace]
-      return count + (isRecord(group) ? Object.keys(group).length : 0)
-    }, 0)
+    // Every namespace value is a validated object group, so its own keys are the
+    // present leaves; summing them counts leaves without indexing by a dynamic
+    // key and without a guard for a shape the schema never produces.
+    const groups = Object.values(tree) as ReadonlyArray<Record<string, unknown>>
+    const leafCount = groups.reduce<number>((count, group) => count + Object.keys(group).length, 0)
 
     return {
       namespaces,
