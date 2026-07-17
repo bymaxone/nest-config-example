@@ -24,8 +24,8 @@ import {
  * the object is frozen to signal it is a read-only proof, not application state.
  */
 export const SERVER_SUBPATH_PROBE = Object.freeze({
-  module: typeof BymaxConfigModule === 'function',
-  service: typeof ConfigService === 'function',
-  defineEnv: typeof defineEnv === 'function',
-  validationError: typeof BymaxConfigValidationError === 'function',
+  hasModule: typeof BymaxConfigModule === 'function',
+  hasService: typeof ConfigService === 'function',
+  hasDefineEnv: typeof defineEnv === 'function',
+  hasValidationError: typeof BymaxConfigValidationError === 'function',
 })
