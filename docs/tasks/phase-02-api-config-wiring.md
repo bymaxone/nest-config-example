@@ -1,6 +1,6 @@
 # Phase 2: api-config-wiring
 
-> **Status**: 📋 ToDo · **Progress**: 0 / 5 tasks · **Last updated**: 2026-07-06
+> **Status**: 🔄 In Progress · **Progress**: 1 / 5 tasks · **Last updated**: 2026-07-17
 > **Source roadmap**: [`../DEVELOPMENT_PLAN.md`](../DEVELOPMENT_PLAN.md) §5 (Phase 02)
 > **Source spec**: [`../TECHNICAL_SPECIFICATION.md`](../TECHNICAL_SPECIFICATION.md) §9, §10, §12.1
 
@@ -33,7 +33,7 @@ here.
 
 | ID  | Task                                                          | Status | Priority | Size | Depends on |
 | --- | -------------------------------------------------------------- | ------ | -------- | ---- | ---------- |
-| 2.1 | Branch + env schema + forRootAsync wiring + booting app         | 📋     | P0       | M    | Phase 01   |
+| 2.1 | Branch + env schema + forRootAsync wiring + booting app         | ✅     | P0       | M    | Phase 01   |
 | 2.2 | Config tree endpoint with app-policy masking                    | 📋     | P0       | M    | 2.1        |
 | 2.3 | Mapping explorer endpoint + health                              | 📋     | P0       | M    | 2.1        |
 | 2.4 | `.env.example` + CI test/build jobs + module tests              | 📋     | P0       | M    | 2.2, 2.3   |
@@ -43,7 +43,7 @@ here.
 
 ### Task 2.1: Branch + env schema + forRootAsync wiring + booting app
 
-- **Status**: 📋 ToDo
+- **Status**: ✅ Done
 - **Priority**: P0
 - **Size**: M
 - **Depends on**: Phase 01
@@ -57,16 +57,16 @@ validation duration and boots.
 
 #### Acceptance criteria
 
-- [ ] Branch `feat/phase-02-api-config-wiring` created with `git switch -c`.
-- [ ] `src/config/env.schema.ts` matches spec §9 exactly (namespaces `server`, `database`, `redis`,
+- [x] Branch `feat/phase-02-api-config-wiring` created with `git switch -c`.
+- [x] `src/config/env.schema.ts` matches spec §9 exactly (namespaces `server`, `database`, `redis`,
       `auth`, `mail`, `features`, `log`, plus the deeper `nested.diagnostics` demonstration group)
       and exports `AppConfig`.
-- [ ] `src/config/secrets-overlay.ts` returns an in-process record; `app.module.ts` registers
+- [x] `src/config/secrets-overlay.ts` returns an in-process record; `app.module.ts` registers
       `BymaxConfigModule.forRootAsync` with `{ schema, source: { ...process.env, ...overlay },
       onValidationError }` and an explanatory JSDoc on caller-owned precedence.
-- [ ] `src/main.ts` measures time from process start to app init and exposes it to the health
+- [x] `src/main.ts` measures time from process start to app init and exposes it to the health
       module via a provider; shutdown hooks enabled.
-- [ ] With a complete local env the app boots; with `LOG_LEVEL=bogus` it exits before binding a
+- [x] With a complete local env the app boots; with `LOG_LEVEL=bogus` it exits before binding a
       port, printing the aggregated report (manually verified and stated in the PR).
 
 #### Files to create / modify
@@ -452,3 +452,5 @@ Completion Protocol:
 ## Completion log
 
 <!-- Append-only: - N.M ✅ YYYY-MM-DD <one-line summary> -->
+
+- 2.1 ✅ 2026-07-17 env schema (7 namespaces + deeper diagnostics group), secrets overlay, caller-owned source composition, forRootAsync wiring, and a booting main.ts that records the validation duration; boot verified good and fail-fast on invalid LOG_LEVEL (value-free).
