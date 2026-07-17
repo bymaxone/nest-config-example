@@ -14,7 +14,7 @@ import { Controller, Get, HttpCode, Inject, Post, Query } from '@nestjs/common'
 
 import type { AccessValueResult, AnnotatedTree, MutationProbeResult } from './access.service.js'
 import { AccessService } from './access.service.js'
-import { pathQuerySchema } from './dto/path-query.dto.js'
+import { type PathQuery, pathQuerySchema } from './dto/path-query.dto.js'
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js'
 
 /** The response shape of `GET /access/has`. */
@@ -42,7 +42,7 @@ export class AccessController {
    */
   @Get('get')
   public getValue(
-    @Query('path', new ZodValidationPipe(pathQuerySchema)) path: string,
+    @Query('path', new ZodValidationPipe(pathQuerySchema)) path: PathQuery,
   ): AccessValueResult {
     return this.service.getValue(path)
   }
@@ -56,7 +56,7 @@ export class AccessController {
    */
   @Get('has')
   public hasValue(
-    @Query('path', new ZodValidationPipe(pathQuerySchema)) path: string,
+    @Query('path', new ZodValidationPipe(pathQuerySchema)) path: PathQuery,
   ): AccessHasResult {
     return { path, present: this.service.hasValue(path) }
   }

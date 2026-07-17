@@ -44,7 +44,11 @@ export type AnnotatedTree = Record<string, Record<string, AnnotatedLeaf>>
 
 /** The result of the deep-freeze mutation probe, `POST /access/mutate`. */
 export interface MutationProbeResult {
-  /** Whether the mutation attempt threw. It always must, by contract. */
+  /**
+   * Whether the mutation attempt threw. Under the deep-freeze contract this is
+   * expected to be `true`; it is `false` only if immutability regresses, in
+   * which case the probe rolls the value back before returning.
+   */
   readonly threw: boolean
   /** The caught error's `name`, expected `TypeError`. */
   readonly errorName: string
