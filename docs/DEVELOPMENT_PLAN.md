@@ -16,21 +16,20 @@
 
 ## 1. Progress dashboard
 
-> **Progress:** 1 / 8 phases complete (13%) · 5 / 38 tasks
-> **Active phase:** P1 library-consumption
-> **Blockers:** none — the interim built-`file:`-link route was chosen on 2026-07-17 (see below);
-> the Phase 01 external gate (sibling build artifacts) is currently satisfied
+> **Progress:** 0 / 8 phases complete (0%) · 0 / 38 tasks
+> **Active phase:** none (plan awaiting kickoff)
+> **Blockers:** none — the interim built-`file:`-link route was chosen on 2026-07-17 (see below)
 
-| ID  | Phase               | Tasks file                        | Status | Progress | Size | Last updated |
-| --- | ------------------- | --------------------------------- | ------ | -------- | ---- | ------------ |
-| P0  | repo-foundation     | `phase-00-repo-foundation.md`     | ✅     | 5/5      | M    | 2026-07-17   |
-| P1  | library-consumption | `phase-01-library-consumption.md` | 📋     | 0/4      | S    | 2026-07-06   |
-| P2  | api-config-wiring   | `phase-02-api-config-wiring.md`   | 📋     | 0/5      | L    | 2026-07-06   |
-| P3  | boot-lab            | `phase-03-boot-lab.md`            | 📋     | 0/5      | L    | 2026-07-06   |
-| P4  | access-composition  | `phase-04-access-composition.md`  | 📋     | 0/5      | M    | 2026-07-06   |
-| P5  | web-dashboard       | `phase-05-web-dashboard.md`       | 📋     | 0/6      | L    | 2026-07-06   |
-| P6  | testing-hardening   | `phase-06-testing-hardening.md`   | 📋     | 0/5      | XL   | 2026-07-06   |
-| P7  | docs-readme-audit   | `phase-07-docs-readme-audit.md`   | 📋     | 0/3      | M    | 2026-07-06   |
+| ID | Phase                          | Tasks file                          | Status | Progress | Size | Last updated |
+| -- | ------------------------------ | ----------------------------------- | ------ | -------- | ---- | ------------ |
+| P0 | repo-foundation                | `phase-00-repo-foundation.md`       | 📋     | 0/5      | M    | 2026-07-06   |
+| P1 | library-consumption            | `phase-01-library-consumption.md`   | 📋     | 0/4      | S    | 2026-07-06   |
+| P2 | api-config-wiring              | `phase-02-api-config-wiring.md`     | 📋     | 0/5      | L    | 2026-07-06   |
+| P3 | boot-lab                       | `phase-03-boot-lab.md`              | 📋     | 0/5      | L    | 2026-07-06   |
+| P4 | access-composition             | `phase-04-access-composition.md`    | 📋     | 0/5      | M    | 2026-07-06   |
+| P5 | web-dashboard                  | `phase-05-web-dashboard.md`         | 📋     | 0/6      | L    | 2026-07-06   |
+| P6 | testing-hardening              | `phase-06-testing-hardening.md`     | 📋     | 0/5      | XL   | 2026-07-06   |
+| P7 | docs-readme-audit              | `phase-07-docs-readme-audit.md`     | 📋     | 0/3      | M    | 2026-07-06   |
 
 ### External precondition (not a phase of this plan)
 
@@ -75,22 +74,22 @@ quality bar (P6) needs the finished apps; docs and the export audit (P7) land la
 
 ## 4. Global conventions
 
-| Concern         | Convention                                                                                                                                                                                                                      |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Package manager | `pnpm` (exact pin via `packageManager`), workspaces `apps/*`                                                                                                                                                                    |
-| Runtime         | Node `>= 24` (`.nvmrc` = `24`, `engines.node`, CI `node-version: 24`, `cache: pnpm`)                                                                                                                                            |
-| Language        | TypeScript 5.9 strict + `noUncheckedIndexedAccess` + `exactOptionalPropertyTypes`; ESM everywhere                                                                                                                               |
-| Lint / format   | ESLint 9 flat (typeChecked, scoped to `*.ts`/`*.tsx`) + Prettier; zero warnings; no `@ts-ignore`/`eslint-disable`                                                                                                               |
-| Comments        | English only, timeless: no plan/phase/task references in committed code or config                                                                                                                                               |
-| Sizing          | functions ≤ 50 lines, files ≤ 800; `@fileoverview` + `@layer` header per file; JSDoc on exports                                                                                                                                 |
-| Commits         | Conventional Commits (husky + commitlint); **never any Co-Authored-By / AI-attribution trailer**                                                                                                                                |
-| Branch & PR     | one branch per phase (`git switch -c feat/phase-NN-<slug>`, never `git checkout -b`); one PR per phase; **GitHub Copilot code review requested on every PR**, all findings addressed; merge only with CI green                  |
+| Concern         | Convention                                                                                       |
+| --------------- | ------------------------------------------------------------------------------------------------- |
+| Package manager | `pnpm` (exact pin via `packageManager`), workspaces `apps/*`                                      |
+| Runtime         | Node `>= 24` (`.nvmrc` = `24`, `engines.node`, CI `node-version: 24`, `cache: pnpm`)              |
+| Language        | TypeScript 5.9 strict + `noUncheckedIndexedAccess` + `exactOptionalPropertyTypes`; ESM everywhere |
+| Lint / format   | ESLint 9 flat (typeChecked, scoped to `*.ts`/`*.tsx`) + Prettier; zero warnings; no `@ts-ignore`/`eslint-disable` |
+| Comments        | English only, timeless: no plan/phase/task references in committed code or config                 |
+| Sizing          | functions ≤ 50 lines, files ≤ 800; `@fileoverview` + `@layer` header per file; JSDoc on exports   |
+| Commits         | Conventional Commits (husky + commitlint); **never any Co-Authored-By / AI-attribution trailer**  |
+| Branch & PR     | one branch per phase (`git switch -c feat/phase-NN-<slug>`, never `git checkout -b`); one PR per phase; **GitHub Copilot code review requested on every PR**, all findings addressed; merge only with CI green |
 | CI              | `ci.yml` exists from Phase 00 and gates every PR from the first one; `codeql.yml` + `scorecard.yml` ship day one with jobs **conditioned on the repository being public**, so they activate automatically when visibility flips |
-| Library dep     | external package only (npm `^0.1.0`; interim built `file:` link allowed, tracked switch); never a workspace member or `paths` alias                                                                                             |
-| Test bar        | library-grade: API unit 100% (4 metrics) + full-route e2e + type-level probes; web unit 100% (vendored `components/ui/**` excluded) + Playwright journeys; Stryker in P6 (api `break: 100`, web lib tier ≥ 90)                  |
-| Datastores      | none (no Docker); connection-string envs are validated, never dialed                                                                                                                                                            |
-| API docs        | no Swagger; JSDoc controllers + Zod DTOs                                                                                                                                                                                        |
-| Placeholders    | no `.gitkeep`, no empty scaffolding directories                                                                                                                                                                                 |
+| Library dep     | external package only (npm `^0.1.0`; interim built `file:` link allowed, tracked switch); never a workspace member or `paths` alias |
+| Test bar        | library-grade: API unit 100% (4 metrics) + full-route e2e + type-level probes; web unit 100% (vendored `components/ui/**` excluded) + Playwright journeys; Stryker in P6 (api `break: 100`, web lib tier ≥ 90) |
+| Datastores      | none (no Docker); connection-string envs are validated, never dialed                              |
+| API docs        | no Swagger; JSDoc controllers + Zod DTOs                                                          |
+| Placeholders    | no `.gitkeep`, no empty scaffolding directories                                                   |
 
 ---
 
@@ -104,8 +103,8 @@ quality bar (P6) needs the finished apps; docs and the export audit (P7) land la
   `.npmrc`, `tsconfig.base.json`, ESLint flat config, Prettier, husky + commitlint + lint-staged,
   `.gitmessage`, `renovate.json`, `.editorconfig`, `.gitignore`, LICENSE (MIT), README stub,
   CHANGELOG, CONTRIBUTING, CLAUDE.md/AGENTS.md stubs; `.github/workflows/ci.yml` (lint + typecheck
-  - format:check now; test/build jobs appended as apps land); `codeql.yml` + `scorecard.yml`
-    public-gated; `dependabot.yml`.
+  + format:check now; test/build jobs appended as apps land); `codeql.yml` + `scorecard.yml`
+  public-gated; `dependabot.yml`.
 - **Definition of done:** clean checkout passes `pnpm install`, `pnpm lint`, `pnpm typecheck`,
   `pnpm format:check`; the phase PR itself runs green CI; commit hooks enforce Conventional
   Commits.
@@ -201,9 +200,9 @@ quality bar (P6) needs the finished apps; docs and the export audit (P7) land la
 - **Goal:** polished public-facing docs and a CI-enforceable proof of total surface coverage.
 - **Scope (in):** root README (badges, quick start with zero-infra emphasis, endpoints table,
   coverage-matrix summary, ASCII architecture, sibling house style); `scripts/audit-library-exports.mjs`
-  - `.audit-ignore.json` parsing the published `.d.ts` of both subpaths and word-boundary-searching
-    `apps/`; CHANGELOG 0.1.0; flip every matrix row to its verified state; design-system acceptance
-    check.
+  + `.audit-ignore.json` parsing the published `.d.ts` of both subpaths and word-boundary-searching
+  `apps/`; CHANGELOG 0.1.0; flip every matrix row to its verified state; design-system acceptance
+  check.
 - **Definition of done:** `pnpm audit:exports` exits 0; README renders with working links; matrix
   fully verified; the repo is ready to flip public (all public-gated workflows will activate on
   the visibility change, no edits needed).
