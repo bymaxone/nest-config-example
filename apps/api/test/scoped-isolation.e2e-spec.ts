@@ -2,15 +2,18 @@
  * Scoped module isolation e2e.
  *
  * Layer: e2e.
- * Goal: prove the `isGlobal: false` scoping honestly, matrix row 12. Inside
- * the app, `ScopedModule` serves `/scoped/info` from its own module-local
- * `ConfigService`. Outside it, a module that injects `ConfigService` without
- * importing `ScopedModule` cannot resolve the token: had `ScopedModule`
- * registered globally (the library default), that same compilation would
- * succeed, so the failure is the direct, observable consequence of
- * `isGlobal: false`.
- * Mocks: none; the positive case boots the real app, the negative case
- * compiles a minimal, deliberately isolated probe module.
+ * Goal: prove `BymaxConfigModule.forRoot({ isGlobal: false })` honestly, from
+ * inside the booted app. Registering the scoped config non-globally gives
+ * `ScopedModule` its own `ConfigService` binding, contained in its own subtree
+ * rather than merged into the application's global one. The observable
+ * consequence is that the live injector holds two DISTINCT `ConfigService`
+ * instances under the same class token: the app's global one, which exposes the
+ * application schema (`database`, ...) and never carries `scopedDemo`, and the
+ * module-local one `ScopedModule` reads from, which exposes only the
+ * `scopedDemo` namespace with its schema defaults. A global registration would
+ * have collapsed the token onto a single shared instance with no such split.
+ * Mocks: none; the real app boots from an injected valid source and both
+ * `ConfigService` instances are pulled straight out of its live injector.
  */
 
 import 'reflect-metadata'
@@ -19,28 +22,16 @@ import type { Server } from 'node:http'
 
 import { ConfigService } from '@bymax-one/nest-config'
 import type { INestApplication } from '@nestjs/common'
-import { Inject, Injectable, Module } from '@nestjs/common'
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals'
-import { Test } from '@nestjs/testing'
 import request from 'supertest'
 
-import type { ScopedConfig } from '../src/scoped/scoped-env.schema.js'
+import type { AppConfig } from '../src/config/env.schema.js'
 import { createTestApp } from './helpers/create-test-app.js'
 
-/** Injects the scoped ConfigService with no import of ScopedModule at all. */
-@Injectable()
-class OutsideProbeService {
-  public constructor(@Inject(ConfigService) private readonly config: ConfigService<ScopedConfig>) {}
-
-  /** Never reached: compilation must fail before this service is instantiated. */
-  public readLabel(): string {
-    return this.config.get('scopedDemo.label')
-  }
+/** Whether a resolved config instance exposes the scoped demonstration namespace. */
+function hasScopedDemo(config: ConfigService<AppConfig>): boolean {
+  return 'scopedDemo' in config.getAll()
 }
-
-/** A minimal module declaring only the probe service, deliberately isolated. */
-@Module({ providers: [OutsideProbeService] })
-class OutsideProbeModule {}
 
 describe('scoped module isolation (e2e)', () => {
   let app: INestApplication
@@ -68,17 +59,33 @@ describe('scoped module isolation (e2e)', () => {
     expect(body.ttlSeconds).toBe(60)
   })
 
-  it('rejects compiling a module that injects the scoped ConfigService without importing ScopedModule', async () => {
+  it('registers the scoped ConfigService as a distinct instance from the global one', () => {
     /**
-     * Negative scenario (matrix row 12). `OutsideProbeModule` never imports
-     * `ScopedModule`, and nothing in this isolated testing module registers
-     * any `BymaxConfigModule` at all, so `ConfigService` cannot resolve.
-     * `isGlobal: false` is exactly why this module boundary is real: a
-     * globally registered config module would have made this same probe
-     * succeed regardless of imports.
+     * Scoping proof. Enumerating every `ConfigService` bound under the class
+     * token yields exactly two instances: the module-local one `ScopedModule`
+     * reads (the only one exposing `scopedDemo`, with its defaults) and the
+     * app's global one (exposing the application schema and never `scopedDemo`).
+     * They are different objects, which is precisely the module boundary that
+     * `isGlobal: false` creates; a global registration would have exposed a
+     * single shared instance under the same token instead.
      */
-    await expect(
-      Test.createTestingModule({ imports: [OutsideProbeModule] }).compile(),
-    ).rejects.toThrow(/ConfigService/)
+    const instances = app.get<ConfigService<AppConfig>>(ConfigService, { each: true })
+    expect(instances).toHaveLength(2)
+
+    const scopedConfig = instances.find((config) => hasScopedDemo(config))
+    const globalConfig = instances.find((config) => !hasScopedDemo(config))
+
+    if (scopedConfig === undefined || globalConfig === undefined) {
+      throw new Error('expected one scoped and one global ConfigService instance')
+    }
+
+    expect(scopedConfig).not.toBe(globalConfig)
+    expect(scopedConfig.getAll()).toStrictEqual({
+      scopedDemo: { label: 'scoped-demo', ttlSeconds: 60 },
+    })
+
+    const globalKeys = Object.keys(globalConfig.getAll())
+    expect(globalKeys).toContain('database')
+    expect(globalKeys).not.toContain('scopedDemo')
   })
 })
