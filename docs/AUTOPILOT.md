@@ -31,25 +31,25 @@ complete, `apps/api` declares `file:../../../nest-config`). No phase is blocked 
 publication; the semver switch to npm `^0.1.0` becomes a tracked follow-up when the
 package publishes (note recorded by task 1.1), not part of this run.
 
-| Applies to | Check (exit 0 = OK)                                                                                                                | On failure                                                                                                                                                                                |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| phases 1+  | `test -f ../nest-config/dist/index.mjs && test -f ../nest-config/dist/index.d.ts && test -f ../nest-config/dist/testing/index.mjs` | rebuild deterministically: `pnpm --dir ../nest-config install && pnpm --dir ../nest-config build`; if the build itself fails, mark P1 ⛔ on the library build in both dashboards and STOP |
+| Applies to | Check (exit 0 = OK) | On failure |
+|---|---|---|
+| phases 1+ | `test -f ../nest-config/dist/index.mjs && test -f ../nest-config/dist/index.d.ts && test -f ../nest-config/dist/testing/index.mjs` | rebuild deterministically: `pnpm --dir ../nest-config install && pnpm --dir ../nest-config build`; if the build itself fails, mark P1 ⛔ on the library build in both dashboards and STOP |
 
 Phase 00 is never blocked. No Docker/Testcontainers requirement exists anywhere in this
 plan (no datastores by design) — there is no launch-blocking runtime check.
 
 ## Model policy
 
-| Phase | Model   | Rationale                                                                                                                               |
-| ----- | ------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| 0     | sonnet  | mechanical toolchain scaffold on a fully specified checklist (spec §6, §17)                                                             |
-| 1     | inherit | first contact with the consumed library — reconciling spec §4 against the shipped `.d.ts`; invented APIs are the failure mode           |
-| 2     | inherit | first real library wiring (`forRootAsync`, six-namespace schema, legacy override) plus the masking surface — security-adjacent judgment |
-| 3     | inherit | security-sensitive: spawned probe processes, explicit-env isolation, the secret-never-echoed proof, closed HTTP surface                 |
-| 4     | sonnet  | demonstration modules on established wiring; contracts are CI-enforced by `@ts-expect-error` probes and negative e2e, not judgment      |
-| 5     | sonnet  | UI pages on an established API and a design system copied verbatim from `nest-auth-example`                                             |
-| 6     | inherit | hardening phase: 100% four-metric coverage, Stryker `break: 100`, equivalent-mutant protocol — gap analysis needs the strong tier       |
-| 7     | inherit | final audit phase: export-audit script over published `.d.ts`, public-readiness review                                                  |
+| Phase | Model | Rationale |
+|---|---|---|
+| 0 | sonnet | mechanical toolchain scaffold on a fully specified checklist (spec §6, §17) |
+| 1 | inherit | first contact with the consumed library — reconciling spec §4 against the shipped `.d.ts`; invented APIs are the failure mode |
+| 2 | inherit | first real library wiring (`forRootAsync`, six-namespace schema, legacy override) plus the masking surface — security-adjacent judgment |
+| 3 | inherit | security-sensitive: spawned probe processes, explicit-env isolation, the secret-never-echoed proof, closed HTTP surface |
+| 4 | sonnet | demonstration modules on established wiring; contracts are CI-enforced by `@ts-expect-error` probes and negative e2e, not judgment |
+| 5 | sonnet | UI pages on an established API and a design system copied verbatim from `nest-auth-example` |
+| 6 | inherit | hardening phase: 100% four-metric coverage, Stryker `break: 100`, equivalent-mutant protocol — gap analysis needs the strong tier |
+| 7 | inherit | final audit phase: export-audit script over published `.d.ts`, public-readiness review |
 
 Fix sub-agents always escalate to inherit when a phase stalls on review/CI findings.
 
@@ -58,17 +58,17 @@ install + journeys, Stryker mutation runs on two apps).
 
 ## Gates
 
-| Gate (local command)                                                                                                                                    | Active from |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| `pnpm lint && pnpm typecheck && pnpm format:check`                                                                                                      | phase 0     |
-| `pnpm --filter api test` (Jest, `maxWorkers: '50%'`; 100% four-metric coverage enforced from phase 6)                                                   | phase 2     |
-| `pnpm --filter api build`                                                                                                                               | phase 2     |
-| `pnpm --filter api test:e2e` (Jest + supertest; Boot Lab probes serialized)                                                                             | phase 3     |
-| `pnpm --filter web test` (Vitest, `maxWorkers: '50%'`; 100% on `lib/**` + `components/**`, vendored `components/ui/**` excluded, enforced from phase 6) | phase 5     |
-| `pnpm --filter web build`                                                                                                                               | phase 5     |
-| `pnpm --filter web test:e2e` (Playwright journeys)                                                                                                      | phase 6     |
-| Stryker mutation: api `break: 100`, web lib tier ≥ 90 (run locally by the phase-6 implementer; in CI a manually-triggered/nightly job, never per-PR)    | phase 6     |
-| `pnpm audit:exports` (export-audit script exits 0)                                                                                                      | phase 7     |
+| Gate (local command) | Active from |
+|---|---|
+| `pnpm lint && pnpm typecheck && pnpm format:check` | phase 0 |
+| `pnpm --filter api test` (Jest, `maxWorkers: '50%'`; 100% four-metric coverage enforced from phase 6) | phase 2 |
+| `pnpm --filter api build` | phase 2 |
+| `pnpm --filter api test:e2e` (Jest + supertest; Boot Lab probes serialized) | phase 3 |
+| `pnpm --filter web test` (Vitest, `maxWorkers: '50%'`; 100% on `lib/**` + `components/**`, vendored `components/ui/**` excluded, enforced from phase 6) | phase 5 |
+| `pnpm --filter web build` | phase 5 |
+| `pnpm --filter web test:e2e` (Playwright journeys) | phase 6 |
+| Stryker mutation: api `break: 100`, web lib tier ≥ 90 (run locally by the phase-6 implementer; in CI a manually-triggered/nightly job, never per-PR) | phase 6 |
+| `pnpm audit:exports` (export-audit script exits 0) | phase 7 |
 
 Test suites run **sequentially, one at a time** — never two suites concurrently, never
 parallel agents running tests (`NODE_OPTIONS=--max-old-space-size=4096` as a guard).
@@ -76,7 +76,7 @@ parallel agents running tests (`NODE_OPTIONS=--max-old-space-size=4096` as a gua
 **Expected-skip CI checks**: `codeql.yml` and `scorecard.yml` jobs are conditioned on
 the repository being public (`if: github.event.repository.private == false`) — they
 report as skipped while the repo is private and count as pass. Never deleted. See
-_Repository visibility_ under Custom conventions for the general rule.
+*Repository visibility* under Custom conventions for the general rule.
 
 ## Invariant greps
 
@@ -146,12 +146,12 @@ probe/type-probe test files, which the check excludes. Anywhere else it is a vio
 
 Per-phase review focus (for the phases the model policy marks security-sensitive):
 
-| Phase | Focus                                                                                                                                  |
-| ----- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| 2     | masking completeness on the tree endpoint; no `process.env` outside registration; legacy-override row correctness in `/config/mapping` |
-| 3     | spawn safety: explicit env (no inheritance), hard timeout, single-flight, scenario-id-only surface, planted-secret absence assertion   |
-| 6     | no threshold lowering, no coverage exclusions hiding gaps, no `istanbul ignore`                                                        |
-| 7     | README claims verifiable; export audit and coverage matrix agree; repo genuinely public-ready                                          |
+| Phase | Focus |
+|---|---|
+| 2 | masking completeness on the tree endpoint; no `process.env` outside registration; legacy-override row correctness in `/config/mapping` |
+| 3 | spawn safety: explicit env (no inheritance), hard timeout, single-flight, scenario-id-only surface, planted-secret absence assertion |
+| 6 | no threshold lowering, no coverage exclusions hiding gaps, no `istanbul ignore` |
+| 7 | README claims verifiable; export audit and coverage matrix agree; repo genuinely public-ready |
 
 ## Review bot
 
@@ -178,7 +178,7 @@ changes how the chain writes to `main`:
 - **`copilot-code-review`** (no bypass actors — applies to everyone, including org admins):
   - **A pull request is required for ALL changes to `main`** — the orchestrator's own
     doc/dashboard changes included. **Never push doc commits straight to `main`**; a direct
-    push is rejected with _"Changes must be made through a pull request."_
+    push is rejected with *"Changes must be made through a pull request."*
   - `required_approving_review_count: 0`, no code-owner review, no required status checks,
     no thread-resolution requirement — so a PR is **mergeable by its author** once the
     autopilot gate holds (the autopilot gate is deliberately stricter than the repo
@@ -207,7 +207,7 @@ likewise landed on `main` via its own `docs/planning-baseline` PR before Phase 0
 - **Repository visibility — build for public, gate on the condition**: the repo is
   **currently private and will be flipped to public** once Phase 07 lands. Every feature,
   workflow, badge, or link must be authored assuming the eventual public state, but any
-  capability that _requires_ public visibility must be **conditioned on the visibility
+  capability that *requires* public visibility must be **conditioned on the visibility
   status** (`if: github.event.repository.private == false` in CI, or the equivalent
   runtime/`gh` check elsewhere) so it lies dormant while private and **activates
   automatically at the flip — never a hardcoded assumption and never a manual edit at

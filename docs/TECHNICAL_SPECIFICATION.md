@@ -68,7 +68,7 @@
    application exists**: a misconfigured process refuses to boot and prints one aggregated,
    value-free report. A README cannot show a process that never started. The Boot Lab (§11) runs
    real, short-lived probe processes against curated broken environments and streams their exit
-   codes and captured reports to the dashboard, so a reader _sees_ fail-fast happen.
+   codes and captured reports to the dashboard, so a reader *sees* fail-fast happen.
 3. **Serve as the canonical integration reference** for any project adopting the library: the
    copy-paste-grade `defineEnv` schema, the `forRoot`/`forRootAsync` wiring, the pattern of feeding
    sibling `@bymax-one/*` libraries from `ConfigService` factories, and the test recipes built on
@@ -164,16 +164,16 @@ library's API; and AI agents executing the phased plan in `DEVELOPMENT_PLAN.md`.
 
 ## 4 · The Library Under Test: `@bymax-one/nest-config`
 
-| Property         | Value                                                                                      |
-| ---------------- | ------------------------------------------------------------------------------------------ |
-| Package          | `@bymax-one/nest-config`                                                                   |
-| Version targeted | `0.1.0` via the built sibling `file:` link (**npm publication deferred**, see §8.1)        |
-| Module type      | ESM (`"type": "module"`), dual ESM + CJS build (tsup)                                      |
-| Subpaths         | `.` (server: module + service + helpers) · `./testing` (test utilities)                    |
-| Runtime deps     | **none** (`dependencies: {}`)                                                              |
+| Property         | Value                                                                    |
+| ---------------- | ------------------------------------------------------------------------ |
+| Package          | `@bymax-one/nest-config`                                                 |
+| Version targeted | `0.1.0` via the built sibling `file:` link (**npm publication deferred**, see §8.1) |
+| Module type      | ESM (`"type": "module"`), dual ESM + CJS build (tsup)                    |
+| Subpaths         | `.` (server: module + service + helpers) · `./testing` (test utilities)  |
+| Runtime deps     | **none** (`dependencies: {}`)                                            |
 | Peer deps        | `@nestjs/common ^11`, `@nestjs/core ^11`, `reflect-metadata ^0.2`, `zod ^4` (all required) |
-| Node             | `>= 24`                                                                                    |
-| License          | MIT                                                                                        |
+| Node             | `>= 24`                                                                  |
+| License          | MIT                                                                      |
 
 ### 4.1 Public API inventory (server subpath `.`)
 
@@ -236,36 +236,36 @@ The example must touch every row of this inventory; §7 maps each to where it is
 
 ### 4.3 Known boundaries (demonstrated, not hidden)
 
-| Boundary                                    | How the example shows it honestly                                                                                                                                                |
-| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Boundary                                   | How the example shows it honestly                                                     |
+| ------------------------------------------ | -------------------------------------------------------------------------------------- |
 | Two-level path inference (`namespace.leaf`) | A deliberately deeper `nested.diagnostics.level` group validates fine but is accessed through `getAll()` typing, with an inline note that `get()` inference stops at two levels. |
-| Single source record, no precedence engine  | The `forRootAsync` demo composes `{ ...process.env, ...overlay }` explicitly and documents that precedence is the caller's spread order.                                         |
-| String-shaped sources only                  | The Boot Lab includes a scenario feeding a structured value the wrong way, showing the constraint and the correct serialization.                                                 |
-| Boot-time cost is schema-proportional       | The health endpoint reports the measured validation duration captured at boot.                                                                                                   |
+| Single source record, no precedence engine  | The `forRootAsync` demo composes `{ ...process.env, ...overlay }` explicitly and documents that precedence is the caller's spread order. |
+| String-shaped sources only                  | The Boot Lab includes a scenario feeding a structured value the wrong way, showing the constraint and the correct serialization. |
+| Boot-time cost is schema-proportional       | The health endpoint reports the measured validation duration captured at boot.        |
 
 ---
 
 ## 5 · Tech Stack
 
-| Layer               | Technology                              | Version   | Why                                                      |
-| ------------------- | --------------------------------------- | --------- | -------------------------------------------------------- |
-| Config library      | `@bymax-one/nest-config`                | `^0.1.0`  | the subject under demonstration                          |
-| API runtime         | NestJS                                  | `^11`     | the library's target framework                           |
-| Node                | Node.js                                 | `>= 24`   | library engine requirement                               |
-| Schema              | `zod`                                   | `^4`      | peer of the library; also DTO validation                 |
-| Frontend            | Next.js (App Router)                    | `^16`     | matches sibling examples                                 |
-| UI runtime          | React                                   | `^19`     |                                                          |
-| Styling             | Tailwind CSS                            | `^4`      | design-system tokens                                     |
-| Components          | shadcn/ui (`new-york`) + `lucide-react` | latest    | brand component recipes                                  |
-| Fonts               | `geist` (Sans + Mono)                   | `^1`      | design-system typography                                 |
-| Data fetching (web) | TanStack Query                          | `^5`      | server-state cache + revalidation                        |
-| Toasts (web)        | `sonner`                                | latest    | glass toaster                                            |
-| Package manager     | pnpm (workspaces)                       | `>= 10.8` | matches all Bymax repos                                  |
-| Language            | TypeScript (strict)                     | `^5.9`    | `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess` |
-| Lint/format         | ESLint 9 (flat) + Prettier              | `^9`/`^3` | shared Bymax config                                      |
-| Git hooks           | Husky + commitlint + lint-staged        | latest    | Conventional Commits, enforced locally                   |
-| API tests           | Jest + `@nestjs/testing` + `supertest`  | `^30`     | unit + e2e, including boot-failure harnesses             |
-| Web tests           | Vitest + Testing Library + Playwright   | latest    | unit + journey smoke                                     |
+| Layer               | Technology                               | Version   | Why                                             |
+| ------------------- | ---------------------------------------- | --------- | ------------------------------------------------ |
+| Config library      | `@bymax-one/nest-config`                 | `^0.1.0`  | the subject under demonstration                 |
+| API runtime         | NestJS                                   | `^11`     | the library's target framework                  |
+| Node                | Node.js                                  | `>= 24`   | library engine requirement                      |
+| Schema              | `zod`                                    | `^4`      | peer of the library; also DTO validation        |
+| Frontend            | Next.js (App Router)                     | `^16`     | matches sibling examples                        |
+| UI runtime          | React                                    | `^19`     |                                                 |
+| Styling             | Tailwind CSS                             | `^4`      | design-system tokens                            |
+| Components          | shadcn/ui (`new-york`) + `lucide-react`  | latest    | brand component recipes                         |
+| Fonts               | `geist` (Sans + Mono)                    | `^1`      | design-system typography                        |
+| Data fetching (web) | TanStack Query                           | `^5`      | server-state cache + revalidation               |
+| Toasts (web)        | `sonner`                                 | latest    | glass toaster                                   |
+| Package manager     | pnpm (workspaces)                        | `>= 10.8` | matches all Bymax repos                         |
+| Language            | TypeScript (strict)                      | `^5.9`    | `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess` |
+| Lint/format         | ESLint 9 (flat) + Prettier               | `^9`/`^3` | shared Bymax config                             |
+| Git hooks           | Husky + commitlint + lint-staged         | latest    | Conventional Commits, enforced locally          |
+| API tests           | Jest + `@nestjs/testing` + `supertest`   | `^30`     | unit + e2e, including boot-failure harnesses    |
+| Web tests           | Vitest + Testing Library + Playwright    | latest    | unit + journey smoke                            |
 
 **No Docker.** The library touches no external service; the example deliberately proves the
 zero-infrastructure story (spec G5).
@@ -341,43 +341,43 @@ The spine of the project. **Every** public export and every documented guarantee
 and tracked here; the `DEVELOPMENT_PLAN.md` phases and the README "What's inside" reference these
 rows. Status legend: ✅ planned-covered · ⛔ intentionally not exercised (with reason).
 
-| #   | Library surface / guarantee                                                  | Demonstrated by                                                                                                  | Status |
-| --- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ------ |
-| 1   | `defineEnv(shape)` two-level namespaces                                      | `config/env.schema.ts` (6 namespaces)                                                                            | ✅     |
-| 2   | `typeof envSchema.infer` type extraction                                     | `AppConfig` type used across the API                                                                             | ✅     |
-| 3   | Coercion convention (`z.coerce.number/boolean`)                              | `server.port`, `features.*` leaves; Access page renders runtime types                                            | ✅     |
-| 4   | Defaults (`.default(...)`)                                                   | `server.env`, `log.level`; Boot Lab "valid" scenario omits them                                                  | ✅     |
-| 5   | Deterministic mapping `namespace.leaf` → `NAMESPACE_LEAF`                    | Mapping Explorer endpoint + page                                                                                 | ✅     |
-| 6   | `.meta({ env })` legacy-name override                                        | `database.url` reads `DB_CONNECTION_STRING`; highlighted row in Mapping Explorer                                 | ✅     |
-| 7   | `BymaxConfigModule.forRoot` (sync)                                           | `scoped/` submodule with its own small schema                                                                    | ✅     |
-| 8   | `BymaxConfigModule.forRootAsync` (`useFactory` + `inject`)                   | `app.module.ts` primary wiring with secrets-overlay composition                                                  | ✅     |
-| 9   | `source` injectable (defaults to `process.env`)                              | overlay composition (§12.2) + Boot Lab scenarios (curated records)                                               | ✅     |
-| 10  | Single-source composition (`{ ...a, ...b }`, caller-owned)                   | `secrets-overlay.ts` + inline note; no precedence engine claimed                                                 | ✅     |
-| 11  | `isGlobal: true` default                                                     | feature modules inject `ConfigService` without importing the module                                              | ✅     |
-| 12  | `isGlobal: false` scoping                                                    | `scoped/` submodule: injection outside it fails, proven by an e2e assertion                                      | ✅     |
-| 13  | `ConfigService.get` dot-path inference (string/number/enum)                  | `access/` endpoints; compile-time probe with `@ts-expect-error` for a bad path                                   | ✅     |
-| 14  | `ConfigService.getAll()` frozen root                                         | Access page tree view; immutability probe                                                                        | ✅     |
-| 15  | `ConfigService.has(path)`                                                    | Access page; optional-leaf demo                                                                                  | ✅     |
-| 16  | `BYMAX_CONFIG` token (factory wiring)                                        | `downstream/` module receives options built from the frozen config                                               | ✅     |
-| 17  | `BYMAX_CONFIG_OPTIONS` token                                                 | `config-tree/` meta endpoint reports resolved options (schema name, strict flag)                                 | ✅     |
-| 18  | Deep-freeze immutability                                                     | mutation attempt endpoint returns the thrown `TypeError` proof                                                   | ✅     |
-| 19  | Validation runs once, at bootstrap                                           | health endpoint exposes boot-recorded validation duration + a counter proving no revalidation per request        | ✅     |
-| 20  | Fail-fast: process never binds a port on invalid env                         | Boot Lab probes: non-zero exit before any listen                                                                 | ✅     |
-| 21  | Aggregated report (all violations, one pass)                                 | Boot Lab "three broken variables" scenario shows 3 issues in one report                                          | ✅     |
-| 22  | **Values never echoed** in the report                                        | Boot Lab secret-bearing scenario: the report is scanned to prove the planted value is absent                     | ✅     |
-| 23  | `BymaxConfigValidationError` shape (`code`, `issues`)                        | module-compilation e2e harness asserts the structured error                                                      | ✅     |
-| 24  | Issue code `BYMAX_CONFIG_MISSING`                                            | Boot Lab scenario `missing-required`                                                                             | ✅     |
-| 25  | Issue code `BYMAX_CONFIG_INVALID`                                            | Boot Lab scenario `invalid-values`                                                                               | ✅     |
-| 26  | Issue code `BYMAX_CONFIG_UNKNOWN_KEY` (strict)                               | Boot Lab scenario `strict-unknown` + Strict page                                                                 | ✅     |
-| 27  | `strict: false` default (unknown keys tolerated)                             | Strict page contrast run                                                                                         | ✅     |
-| 28  | `onValidationError` hook (observability, non-suppressing)                    | probe scenario wires the hook to stderr JSON; capture shows hook output AND the failure still killed the process | ✅     |
-| 29  | Report lists resolved variable names (post-`meta` override)                  | `legacy-mapping` scenario: report says `DB_CONNECTION_STRING`, not `DATABASE_URL`                                | ✅     |
-| 30  | `./testing` `createTestConfig` (overrides, constraint-honoring placeholders) | api unit suites build configs for every service; cookbook page renders the recipes                               | ✅     |
-| 31  | `./testing` `configTestingModule`                                            | e2e-style `Test.createTestingModule` specs                                                                       | ✅     |
-| 32  | Dual ESM + CJS resolution of both subpaths                                   | typed import probes + a CJS `require` smoke in the test tier                                                     | ✅     |
-| 33  | Two-level inference boundary (deeper nesting)                                | `nested.diagnostics.*` group accessed via `getAll()`, documented inline                                          | ✅     |
-| 34  | String-shaped source constraint                                              | Boot Lab scenario feeding a non-serialized structure the wrong way, then the right way                           | ✅     |
-| 35  | Feeding sibling `@bymax-one/*` libs from config                              | `downstream/` module mimics the sibling `forRootAsync` factory pattern with `ConfigService` inject               | ✅     |
+| #  | Library surface / guarantee                                | Demonstrated by                                                                 | Status |
+| -- | ----------------------------------------------------------- | -------------------------------------------------------------------------------- | ------ |
+| 1  | `defineEnv(shape)` two-level namespaces                     | `config/env.schema.ts` (6 namespaces)                                           | ✅     |
+| 2  | `typeof envSchema.infer` type extraction                    | `AppConfig` type used across the API                                            | ✅     |
+| 3  | Coercion convention (`z.coerce.number/boolean`)             | `server.port`, `features.*` leaves; Access page renders runtime types            | ✅     |
+| 4  | Defaults (`.default(...)`)                                  | `server.env`, `log.level`; Boot Lab "valid" scenario omits them                  | ✅     |
+| 5  | Deterministic mapping `namespace.leaf` → `NAMESPACE_LEAF`   | Mapping Explorer endpoint + page                                                 | ✅     |
+| 6  | `.meta({ env })` legacy-name override                       | `database.url` reads `DB_CONNECTION_STRING`; highlighted row in Mapping Explorer | ✅     |
+| 7  | `BymaxConfigModule.forRoot` (sync)                          | `scoped/` submodule with its own small schema                                    | ✅     |
+| 8  | `BymaxConfigModule.forRootAsync` (`useFactory` + `inject`)  | `app.module.ts` primary wiring with secrets-overlay composition                  | ✅     |
+| 9  | `source` injectable (defaults to `process.env`)             | overlay composition (§12.2) + Boot Lab scenarios (curated records)               | ✅     |
+| 10 | Single-source composition (`{ ...a, ...b }`, caller-owned)  | `secrets-overlay.ts` + inline note; no precedence engine claimed                 | ✅     |
+| 11 | `isGlobal: true` default                                    | feature modules inject `ConfigService` without importing the module              | ✅     |
+| 12 | `isGlobal: false` scoping                                   | `scoped/` submodule: injection outside it fails, proven by an e2e assertion      | ✅     |
+| 13 | `ConfigService.get` dot-path inference (string/number/enum) | `access/` endpoints; compile-time probe with `@ts-expect-error` for a bad path   | ✅     |
+| 14 | `ConfigService.getAll()` frozen root                        | Access page tree view; immutability probe                                        | ✅     |
+| 15 | `ConfigService.has(path)`                                   | Access page; optional-leaf demo                                                  | ✅     |
+| 16 | `BYMAX_CONFIG` token (factory wiring)                       | `downstream/` module receives options built from the frozen config               | ✅     |
+| 17 | `BYMAX_CONFIG_OPTIONS` token                                | `config-tree/` meta endpoint reports resolved options (schema name, strict flag) | ✅     |
+| 18 | Deep-freeze immutability                                    | mutation attempt endpoint returns the thrown `TypeError` proof                    | ✅     |
+| 19 | Validation runs once, at bootstrap                          | health endpoint exposes boot-recorded validation duration + a counter proving no revalidation per request | ✅     |
+| 20 | Fail-fast: process never binds a port on invalid env        | Boot Lab probes: non-zero exit before any listen                                  | ✅     |
+| 21 | Aggregated report (all violations, one pass)                | Boot Lab "three broken variables" scenario shows 3 issues in one report          | ✅     |
+| 22 | **Values never echoed** in the report                      | Boot Lab secret-bearing scenario: the report is scanned to prove the planted value is absent | ✅     |
+| 23 | `BymaxConfigValidationError` shape (`code`, `issues`)       | module-compilation e2e harness asserts the structured error                      | ✅     |
+| 24 | Issue code `BYMAX_CONFIG_MISSING`                           | Boot Lab scenario `missing-required`                                             | ✅     |
+| 25 | Issue code `BYMAX_CONFIG_INVALID`                           | Boot Lab scenario `invalid-values`                                               | ✅     |
+| 26 | Issue code `BYMAX_CONFIG_UNKNOWN_KEY` (strict)              | Boot Lab scenario `strict-unknown` + Strict page                                 | ✅     |
+| 27 | `strict: false` default (unknown keys tolerated)            | Strict page contrast run                                                          | ✅     |
+| 28 | `onValidationError` hook (observability, non-suppressing)   | probe scenario wires the hook to stderr JSON; capture shows hook output AND the failure still killed the process | ✅     |
+| 29 | Report lists resolved variable names (post-`meta` override) | `legacy-mapping` scenario: report says `DB_CONNECTION_STRING`, not `DATABASE_URL` | ✅     |
+| 30 | `./testing` `createTestConfig` (overrides, constraint-honoring placeholders) | api unit suites build configs for every service; cookbook page renders the recipes | ✅     |
+| 31 | `./testing` `configTestingModule`                           | e2e-style `Test.createTestingModule` specs                                       | ✅     |
+| 32 | Dual ESM + CJS resolution of both subpaths                  | typed import probes + a CJS `require` smoke in the test tier                      | ✅     |
+| 33 | Two-level inference boundary (deeper nesting)               | `nested.diagnostics.*` group accessed via `getAll()`, documented inline           | ✅     |
+| 34 | String-shaped source constraint                             | Boot Lab scenario feeding a non-serialized structure the wrong way, then the right way | ✅     |
+| 35 | Feeding sibling `@bymax-one/*` libs from config             | `downstream/` module mimics the sibling `forRootAsync` factory pattern with `ConfigService` inject | ✅     |
 
 > The matrix is re-verified against the **published** package's declaration files during the
 > library-consumption phase; rows are corrected there if the shipped surface differs.
@@ -405,11 +405,11 @@ consumption path for this example.** The consumption contract:
 
 ### 8.2 Where each subpath lives
 
-| Subpath     | Consumer                    | Notes                                                                                                                                                                  |
-| ----------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.`         | `apps/api` (runtime)        | module, `ConfigService`, `defineEnv`, tokens, errors                                                                                                                   |
-| `./testing` | `apps/api` (test tier only) | `createTestConfig`, `configTestingModule`; never imported by runtime code                                                                                              |
-| any         | `apps/web`                  | **none**: the dashboard consumes the API over HTTP only. The library is server-side; keeping it out of the web bundle is itself the honest demonstration of its scope. |
+| Subpath      | Consumer                     | Notes                                                             |
+| ------------ | ---------------------------- | ------------------------------------------------------------------ |
+| `.`          | `apps/api` (runtime)         | module, `ConfigService`, `defineEnv`, tokens, errors               |
+| `./testing`  | `apps/api` (test tier only)  | `createTestConfig`, `configTestingModule`; never imported by runtime code |
+| any          | `apps/web`                   | **none**: the dashboard consumes the API over HTTP only. The library is server-side; keeping it out of the web bundle is itself the honest demonstration of its scope. |
 
 ### 8.3 Peers
 
@@ -423,25 +423,25 @@ copy: `@nestjs/common ^11`, `@nestjs/core ^11`, `reflect-metadata ^0.2`, `zod ^4
 The example's own environment is the primary demonstration corpus. `apps/api/.env.example`
 documents every variable with its mapped path:
 
-| Variable                  | Path                    | Type / constraint                           | Default       |
-| ------------------------- | ----------------------- | ------------------------------------------- | ------------- |
-| `SERVER_PORT`             | `server.port`           | int, 1..65535 (coerced)                     | `3001`        |
-| `SERVER_ENV`              | `server.env`            | enum `development test production`          | `development` |
-| `DB_CONNECTION_STRING`    | `database.url`          | url (**legacy name via `.meta({ env })`**)  | required      |
-| `DATABASE_POOL_MAX`       | `database.poolMax`      | int, positive (coerced)                     | `10`          |
-| `REDIS_URL`               | `redis.url`             | url                                         | required      |
-| `AUTH_JWT_SECRET`         | `auth.jwtSecret`        | string, min 32 (a **secret**: masked in UI) | required      |
+| Variable               | Path                      | Type / constraint                          | Default       |
+| ---------------------- | ------------------------- | ------------------------------------------- | ------------- |
+| `SERVER_PORT`          | `server.port`             | int, 1..65535 (coerced)                     | `3001`        |
+| `SERVER_ENV`           | `server.env`              | enum `development test production`          | `development` |
+| `DB_CONNECTION_STRING` | `database.url`            | url (**legacy name via `.meta({ env })`**)  | required      |
+| `DATABASE_POOL_MAX`    | `database.poolMax`        | int, positive (coerced)                     | `10`          |
+| `REDIS_URL`            | `redis.url`               | url                                         | required      |
+| `AUTH_JWT_SECRET`      | `auth.jwtSecret`          | string, min 32 (a **secret**: masked in UI) | required      |
 | `AUTH_ACCESS_TTL_SECONDS` | `auth.accessTtlSeconds` | int, positive (coerced)                     | `900`         |
-| `MAIL_FROM`               | `mail.from`             | email                                       | required      |
-| `MAIL_REPLY_TO`           | `mail.replyTo`          | email, optional                             | none          |
-| `FEATURES_BOOT_LAB`       | `features.bootLab`      | boolean (coerced)                           | `true`        |
-| `FEATURES_STRICT_DEMO`    | `features.strictDemo`   | boolean (coerced)                           | `true`        |
-| `LOG_LEVEL`               | `log.level`             | enum `trace debug info warn error`          | `info`        |
+| `MAIL_FROM`            | `mail.from`               | email                                       | required      |
+| `MAIL_REPLY_TO`        | `mail.replyTo`            | email, optional                             | none          |
+| `FEATURES_BOOT_LAB`    | `features.bootLab`        | boolean (coerced)                           | `true`        |
+| `FEATURES_STRICT_DEMO` | `features.strictDemo`     | boolean (coerced)                           | `true`        |
+| `LOG_LEVEL`            | `log.level`               | enum `trace debug info warn error`          | `info`        |
 
 Web: `NEXT_PUBLIC_API_URL` only.
 
 **Masking policy (honest distinction).** The library's guarantee is that **error reports** never
-contain values. Displaying the _valid, running_ configuration is the application's choice; the
+contain values. Displaying the *valid, running* configuration is the application's choice; the
 dashboard masks leaves the app marks as secrets (`auth.jwtSecret`) via its own `mask.ts`. The UI
 carries a note making this boundary explicit so readers do not attribute app-level masking to the
 library.
@@ -461,17 +461,17 @@ library.
 
 ### 10.2 Feature modules and REST surface
 
-| Module              | Routes                                                                                                                      | Demonstrates (matrix)              |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
-| `config-tree/`      | `GET /config/tree` (masked), `GET /config/meta` (strict flag, namespaces, leaf count, validation duration)                  | 14, 17, 19                         |
-| `mapping/`          | `GET /config/mapping` (path, variable, coerced type, default, override flag)                                                | 5, 6, 29                           |
-| `access/`           | `GET /access/get?path=`, `GET /access/has?path=`, `GET /access/all`, `POST /access/mutate` (returns the caught `TypeError`) | 13, 14, 15, 18                     |
-| `downstream/`       | `GET /downstream/options` (options a sibling lib would receive)                                                             | 16, 35                             |
-| `scoped/`           | `GET /scoped/info` (+ an e2e proving outside-injection fails)                                                               | 7, 12                              |
-| `strict-demo/`      | `GET /strict/scenarios` (metadata consumed by the Strict page)                                                              | 26, 27                             |
-| `boot-lab/`         | `GET /boot-lab/scenarios`, `POST /boot-lab/run` (spawn + capture), `GET /boot-lab/runs/:id`                                 | 20, 21, 22, 24, 25, 26, 28, 29, 34 |
-| `testing-cookbook/` | `GET /cookbook/recipes` (sourced from the real spec files)                                                                  | 30, 31                             |
-| `health/`           | `GET /health`                                                                                                               | 19                                 |
+| Module              | Routes                                                                      | Demonstrates (matrix)      |
+| ------------------- | ---------------------------------------------------------------------------- | --------------------------- |
+| `config-tree/`      | `GET /config/tree` (masked), `GET /config/meta` (strict flag, namespaces, leaf count, validation duration) | 14, 17, 19 |
+| `mapping/`          | `GET /config/mapping` (path, variable, coerced type, default, override flag) | 5, 6, 29                    |
+| `access/`           | `GET /access/get?path=`, `GET /access/has?path=`, `GET /access/all`, `POST /access/mutate` (returns the caught `TypeError`) | 13, 14, 15, 18 |
+| `downstream/`       | `GET /downstream/options` (options a sibling lib would receive)              | 16, 35                      |
+| `scoped/`           | `GET /scoped/info` (+ an e2e proving outside-injection fails)                | 7, 12                       |
+| `strict-demo/`      | `GET /strict/scenarios` (metadata consumed by the Strict page)               | 26, 27                      |
+| `boot-lab/`         | `GET /boot-lab/scenarios`, `POST /boot-lab/run` (spawn + capture), `GET /boot-lab/runs/:id` | 20, 21, 22, 24, 25, 26, 28, 29, 34 |
+| `testing-cookbook/` | `GET /cookbook/recipes` (sourced from the real spec files)                   | 30, 31                      |
+| `health/`           | `GET /health`                                                                | 19                          |
 
 Controllers are documented with JSDoc; DTOs are Zod (no class-validator, no Swagger, matching the
 sibling convention).
@@ -550,14 +550,14 @@ readers copy proven code, not prose.
 
 ## 13 · Frontend Design: `apps/web`
 
-| Page              | Route       | Content                                                                                                                                                                                                        |
-| ----------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Overview          | `/`         | health strip (API status, validation duration, namespaces, leaf count, strict flag), masked config tree, environment table                                                                                     |
-| Boot Lab          | `/boot-lab` | scenario cards (expected codes as badges), Run action, live result panel: exit code, duration, captured report rendered verbatim in a terminal-styled block, "value absent" proof chip for the secret scenario |
-| Mapping Explorer  | `/mapping`  | table of path → variable → type → default → override flag; legacy-override rows highlighted; copy-as-`.env` action                                                                                             |
-| Access Playground | `/access`   | path picker (from `/config/mapping`), `get`/`has` runners with inferred-type chips, `getAll` tree, the immutability probe with the caught `TypeError`                                                          |
-| Strict Mode       | `/strict`   | side-by-side run of the same env with `strict: false` vs `strict: true` (via Boot Lab scenarios), unknown-key issue highlighted                                                                                |
-| Testing Cookbook  | `/testing`  | the three recipes rendered from source with file links                                                                                                                                                         |
+| Page              | Route        | Content                                                                                     |
+| ----------------- | ------------ | -------------------------------------------------------------------------------------------- |
+| Overview          | `/`          | health strip (API status, validation duration, namespaces, leaf count, strict flag), masked config tree, environment table |
+| Boot Lab          | `/boot-lab`  | scenario cards (expected codes as badges), Run action, live result panel: exit code, duration, captured report rendered verbatim in a terminal-styled block, "value absent" proof chip for the secret scenario |
+| Mapping Explorer  | `/mapping`   | table of path → variable → type → default → override flag; legacy-override rows highlighted; copy-as-`.env` action |
+| Access Playground | `/access`    | path picker (from `/config/mapping`), `get`/`has` runners with inferred-type chips, `getAll` tree, the immutability probe with the caught `TypeError` |
+| Strict Mode       | `/strict`    | side-by-side run of the same env with `strict: false` vs `strict: true` (via Boot Lab scenarios), unknown-key issue highlighted |
+| Testing Cookbook  | `/testing`   | the three recipes rendered from source with file links                                       |
 
 Frontend consumes the API only (no library import, §8.2). TanStack Query for data; no WebSocket
 (nothing in this library is push-shaped; polling the Boot Lab run endpoint is sufficient and
@@ -595,14 +595,14 @@ differs only in brand wordmark, nav labels, and page content.
 Full library-grade bar, matching the sibling reference apps (this repo is copied as a template, so
 it holds the same rigor):
 
-| Tier         | Tool                                          | Scope / threshold                                                                                                                                            |
-| ------------ | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| API unit     | Jest                                          | every service/controller/pipe/util; **100%** on all four metrics; every `it()` carries a scenario comment; configs built with `createTestConfig` (matrix 30) |
-| API e2e      | Jest + supertest                              | every route; the module-compilation failure harness (matrix 23); the spawn-based Boot Lab scenarios; the isGlobal:false negative proof (matrix 12)           |
-| Type-level   | `tsc` + `@ts-expect-error` probes             | dot-path inference contract (matrix 13), subpath resolution (matrix 32)                                                                                      |
-| Web unit     | Vitest + Testing Library                      | `lib/**`, `components/**` (pure logic + presentational), **100%** with vendored `components/ui/**` excluded                                                  |
-| Web journeys | Playwright                                    | shell renders, Overview populated, a Boot Lab run round-trips, mapping table renders                                                                         |
-| Mutation     | Stryker (api `break: 100`, web lib-tier ≥ 90) | pre-release hardening phase, not per PR                                                                                                                      |
+| Tier            | Tool                                        | Scope / threshold                                                     |
+| --------------- | ------------------------------------------- | ---------------------------------------------------------------------- |
+| API unit        | Jest                                        | every service/controller/pipe/util; **100%** on all four metrics; every `it()` carries a scenario comment; configs built with `createTestConfig` (matrix 30) |
+| API e2e         | Jest + supertest                            | every route; the module-compilation failure harness (matrix 23); the spawn-based Boot Lab scenarios; the isGlobal:false negative proof (matrix 12) |
+| Type-level      | `tsc` + `@ts-expect-error` probes            | dot-path inference contract (matrix 13), subpath resolution (matrix 32) |
+| Web unit        | Vitest + Testing Library                    | `lib/**`, `components/**` (pure logic + presentational), **100%** with vendored `components/ui/**` excluded |
+| Web journeys    | Playwright                                  | shell renders, Overview populated, a Boot Lab run round-trips, mapping table renders |
+| Mutation        | Stryker (api `break: 100`, web lib-tier ≥ 90) | pre-release hardening phase, not per PR                               |
 
 Test execution is **sequential with bounded workers** (`maxWorkers: '50%'`, one suite at a time);
 Boot Lab e2e serializes probe spawns.
@@ -611,18 +611,18 @@ Boot Lab e2e serializes probe spawns.
 
 ## 17 · Tooling & Conventions
 
-| Concern         | Convention                                                                                                                                                                                                                                                                                                       |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Package manager | `pnpm` (pinned via `packageManager`), workspaces `apps/*`                                                                                                                                                                                                                                                        |
-| Runtime         | Node `>= 24` (`.nvmrc`, `engines`, CI `node-version: 24`)                                                                                                                                                                                                                                                        |
-| Language        | TypeScript 5.9 strict, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, ESM everywhere                                                                                                                                                                                                                  |
-| Lint/format     | ESLint 9 flat (typeChecked) + Prettier; zero warnings; no suppression comments                                                                                                                                                                                                                                   |
-| Commits         | Conventional Commits via husky + commitlint; `.gitmessage` with scopes; **no AI-attribution trailers of any kind**                                                                                                                                                                                               |
-| Branching       | one branch per phase: `git switch -c feat/phase-NN-<slug>`; one PR per phase; GitHub Copilot review requested on every PR and all findings addressed before merge                                                                                                                                                |
+| Concern         | Convention                                                                                     |
+| --------------- | ----------------------------------------------------------------------------------------------- |
+| Package manager | `pnpm` (pinned via `packageManager`), workspaces `apps/*`                                       |
+| Runtime         | Node `>= 24` (`.nvmrc`, `engines`, CI `node-version: 24`)                                       |
+| Language        | TypeScript 5.9 strict, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, ESM everywhere |
+| Lint/format     | ESLint 9 flat (typeChecked) + Prettier; zero warnings; no suppression comments                  |
+| Commits         | Conventional Commits via husky + commitlint; `.gitmessage` with scopes; **no AI-attribution trailers of any kind** |
+| Branching       | one branch per phase: `git switch -c feat/phase-NN-<slug>`; one PR per phase; GitHub Copilot review requested on every PR and all findings addressed before merge |
 | CI              | `ci.yml` from the first commit (lint, typecheck, format, then tests/build as apps land). `codeql.yml` and `scorecard.yml` exist from day one but their jobs are **conditioned on the repository being public** (`if: github.event.repository.private == false`), activating automatically at the visibility flip |
-| API docs        | No Swagger: JSDoc on controllers, Zod DTOs (sibling convention)                                                                                                                                                                                                                                                  |
-| Comments        | English only, timeless (no plan/phase references in committed code or config)                                                                                                                                                                                                                                    |
-| Sizing          | functions ≤ 50 lines, files ≤ 800; `@fileoverview` + `@layer` header per file                                                                                                                                                                                                                                    |
+| API docs        | No Swagger: JSDoc on controllers, Zod DTOs (sibling convention)                                 |
+| Comments        | English only, timeless (no plan/phase references in committed code or config)                  |
+| Sizing          | functions ≤ 50 lines, files ≤ 800; `@fileoverview` + `@layer` header per file                   |
 
 ---
 
@@ -642,13 +642,13 @@ Boot Lab e2e serializes probe spawns.
 
 ## 19 · What This Project Intentionally Excludes
 
-| Excluded                                    | Reason                                                                                   |
-| ------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `.env` file loaders (dotenv)                | The library excludes them by design; the example proves Node's `--env-file` path instead |
-| Live database/Redis connections             | Connection strings are validated facts, not services to operate (G5)                     |
-| Authentication on the dashboard             | `nest-auth`'s domain; localhost reference app                                            |
-| Remote/dynamic config, feature-flag engines | Out of the library's scope; excluded to avoid implying otherwise                         |
-| WebSocket push                              | Nothing in this library is event-shaped; polling is the honest transport                 |
+| Excluded                              | Reason                                                                       |
+| ------------------------------------- | ------------------------------------------------------------------------------ |
+| `.env` file loaders (dotenv)          | The library excludes them by design; the example proves Node's `--env-file` path instead |
+| Live database/Redis connections       | Connection strings are validated facts, not services to operate (G5)          |
+| Authentication on the dashboard       | `nest-auth`'s domain; localhost reference app                                  |
+| Remote/dynamic config, feature-flag engines | Out of the library's scope; excluded to avoid implying otherwise         |
+| WebSocket push                        | Nothing in this library is event-shaped; polling is the honest transport      |
 
 ---
 

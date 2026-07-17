@@ -31,13 +31,13 @@ here.
 
 ## Task index
 
-| ID  | Task                                                    | Status | Priority | Size | Depends on |
-| --- | ------------------------------------------------------- | ------ | -------- | ---- | ---------- |
-| 2.1 | Branch + env schema + forRootAsync wiring + booting app | 📋     | P0       | M    | Phase 01   |
-| 2.2 | Config tree endpoint with app-policy masking            | 📋     | P0       | M    | 2.1        |
-| 2.3 | Mapping explorer endpoint + health                      | 📋     | P0       | M    | 2.1        |
-| 2.4 | `.env.example` + CI test/build jobs + module tests      | 📋     | P0       | M    | 2.2, 2.3   |
-| 2.5 | Phase close: audit, dashboards, PR with Copilot review  | 📋     | P0       | S    | 2.1..2.4   |
+| ID  | Task                                                          | Status | Priority | Size | Depends on |
+| --- | -------------------------------------------------------------- | ------ | -------- | ---- | ---------- |
+| 2.1 | Branch + env schema + forRootAsync wiring + booting app         | 📋     | P0       | M    | Phase 01   |
+| 2.2 | Config tree endpoint with app-policy masking                    | 📋     | P0       | M    | 2.1        |
+| 2.3 | Mapping explorer endpoint + health                              | 📋     | P0       | M    | 2.1        |
+| 2.4 | `.env.example` + CI test/build jobs + module tests              | 📋     | P0       | M    | 2.2, 2.3   |
+| 2.5 | Phase close: audit, dashboards, PR with Copilot review          | 📋     | P0       | S    | 2.1..2.4   |
 
 ## Tasks
 
@@ -63,7 +63,7 @@ validation duration and boots.
       and exports `AppConfig`.
 - [ ] `src/config/secrets-overlay.ts` returns an in-process record; `app.module.ts` registers
       `BymaxConfigModule.forRootAsync` with `{ schema, source: { ...process.env, ...overlay },
-onValidationError }` and an explanatory JSDoc on caller-owned precedence.
+      onValidationError }` and an explanatory JSDoc on caller-owned precedence.
 - [ ] `src/main.ts` measures time from process start to app init and exposes it to the health
       module via a provider; shutdown hooks enabled.
 - [ ] With a complete local env the app boots; with `LOG_LEVEL=bogus` it exits before binding a
@@ -76,7 +76,7 @@ onValidationError }` and an explanatory JSDoc on caller-owned precedence.
 
 #### Agent prompt
 
-```
+````
 You are a senior NestJS engineer writing the canonical consumer wiring for a config library.
 
 PROJECT: nest-config-example. Library: @bymax-one/nest-config (defineEnv two-level schemas,
@@ -131,7 +131,7 @@ Completion Protocol:
 2. Plan §1 P2 row 🔄 + tasks/README mirror.
 3. Completion log: `- 2.1 ✅ <date> <summary>`.
 4. Commit: `feat(api): config schema, overlay composition and forRootAsync wiring (2.1)`.
-```
+````
 
 ---
 
@@ -165,7 +165,7 @@ duration from boot stats).
 
 #### Agent prompt
 
-```
+````
 You are a senior NestJS engineer exposing a read-only configuration surface.
 
 PROJECT: nest-config-example.
@@ -212,7 +212,7 @@ Completion Protocol:
 2. Plan §1 + tasks/README mirrors.
 3. Completion log: `- 2.2 ✅ <date> <summary>`.
 4. Commit: `feat(api): masked config tree and meta endpoints (2.2)`.
-```
+````
 
 ---
 
@@ -245,7 +245,7 @@ boot-recorded validation duration and a request counter proving no per-request r
 
 #### Agent prompt
 
-```
+````
 You are a senior NestJS engineer deriving introspection endpoints from a Zod schema.
 
 PROJECT: nest-config-example.
@@ -292,7 +292,7 @@ Completion Protocol:
 2. Plan §1 + tasks/README mirrors.
 3. Completion log: `- 2.3 ✅ <date> <summary>`.
 4. Commit: `feat(api): schema-derived mapping explorer and health endpoints (2.3)`.
-```
+````
 
 ---
 
@@ -327,7 +327,7 @@ endpoints.
 
 #### Agent prompt
 
-```
+````
 You are a senior engineer expanding CI and writing the first end-to-end smoke.
 
 PROJECT: nest-config-example.
@@ -374,7 +374,7 @@ Completion Protocol:
 2. Plan §1 + tasks/README mirrors.
 3. Completion log: `- 2.4 ✅ <date> <summary>`.
 4. Commit: `test(api): env example, ci test/build jobs and boot e2e smoke (2.4)`.
-```
+````
 
 ---
 
@@ -406,7 +406,7 @@ Standard phase close, including the manual fail-fast Definition-of-done check re
 
 #### Agent prompt
 
-```
+````
 You are the phase-close auditor.
 
 PROJECT: nest-config-example.
@@ -447,7 +447,7 @@ Verification:
 Completion Protocol:
 1. Status ✅ here; Progress 5/5; Completion log for 2.5.
 2. Plan §1: P2 ✅, Active phase P3.
-```
+````
 
 ## Completion log
 

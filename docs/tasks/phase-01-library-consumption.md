@@ -34,12 +34,12 @@ server-side by design, and keeping it out of the web bundle is part of the demon
 
 ## Task index
 
-| ID  | Task                                                         | Status | Priority | Size | Depends on |
+| ID  | Task                                                        | Status | Priority | Size | Depends on |
 | --- | ------------------------------------------------------------ | ------ | -------- | ---- | ---------- |
-| 1.1 | Branch + gate check + workspace stubs + dependency wiring    | 📋     | P0       | S    | Phase 00   |
-| 1.2 | Subpath resolution probes (ESM `.` + `./testing`, CJS smoke) | 📋     | P0       | S    | 1.1        |
-| 1.3 | Spec reconciliation against the shipped declarations         | 📋     | P0       | S    | 1.2        |
-| 1.4 | Phase close: audit, dashboards, PR with Copilot review       | 📋     | P0       | S    | 1.1..1.3   |
+| 1.1 | Branch + gate check + workspace stubs + dependency wiring     | 📋     | P0       | S    | Phase 00   |
+| 1.2 | Subpath resolution probes (ESM `.` + `./testing`, CJS smoke)  | 📋     | P0       | S    | 1.1        |
+| 1.3 | Spec reconciliation against the shipped declarations          | 📋     | P0       | S    | 1.2        |
+| 1.4 | Phase close: audit, dashboards, PR with Copilot review        | 📋     | P0       | S    | 1.1..1.3   |
 
 ## Tasks
 
@@ -170,7 +170,7 @@ code, the testing subpath from a test file, and a CJS `require` smoke for the du
 
 #### Agent prompt
 
-```
+````
 You are a senior TypeScript engineer proving a package's published export map end to end.
 
 PROJECT: nest-config-example. The library @bymax-one/nest-config ships dual ESM+CJS with subpaths
@@ -217,7 +217,7 @@ Completion Protocol:
 2. Plan §1 + tasks/README mirrors.
 3. Completion log: `- 1.2 ✅ <date> <summary>`.
 4. Commit: `test(api): add dual-subpath and cjs resolution probes (1.2)`.
-```
+````
 
 ---
 
@@ -249,7 +249,7 @@ This is the drift firewall for every later phase.
 
 #### Agent prompt
 
-```
+````
 You are a meticulous API auditor reconciling documentation against a shipped package.
 
 PROJECT: nest-config-example.
@@ -291,7 +291,7 @@ Completion Protocol:
 2. Plan §1 + tasks/README mirrors.
 3. Completion log: `- 1.3 ✅ <date> <summary>`.
 4. Commit: `docs(api): reconcile spec against shipped library surface (1.3)`.
-```
+````
 
 ---
 
@@ -320,7 +320,7 @@ Copilot review, address findings, merge on green.
 
 #### Agent prompt
 
-```
+````
 You are the phase-close auditor.
 
 PROJECT: nest-config-example.
@@ -361,7 +361,7 @@ Verification:
 Completion Protocol:
 1. Status ✅ here; Progress 4/4; Completion log line for 1.4.
 2. Plan §1: P1 ✅, recompute totals, Active phase P2.
-```
+````
 
 ## Completion log
 
