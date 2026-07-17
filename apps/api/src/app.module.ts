@@ -10,12 +10,16 @@
 import { BymaxConfigModule } from '@bymax-one/nest-config'
 import { Module } from '@nestjs/common'
 
+import { AccessModule } from './access/access.module.js'
 import { BootLabModule } from './boot-lab/boot-lab.module.js'
 import { BootStatsModule } from './common/boot-stats.module.js'
 import { buildConfigModuleOptions } from './config/config.options.js'
 import { ConfigTreeModule } from './config-tree/config-tree.module.js'
+import { DownstreamModule } from './downstream/downstream.module.js'
 import { HealthModule } from './health/health.module.js'
 import { MappingModule } from './mapping/mapping.module.js'
+import { ScopedModule } from './scoped/scoped.module.js'
+import { StrictDemoModule } from './strict-demo/strict-demo.module.js'
 
 /**
  * Root module wiring the validated configuration into the DI container.
@@ -32,6 +36,10 @@ import { MappingModule } from './mapping/mapping.module.js'
     BymaxConfigModule.forRootAsync({ useFactory: buildConfigModuleOptions }),
     ConfigTreeModule,
     MappingModule,
+    AccessModule,
+    DownstreamModule,
+    ScopedModule,
+    StrictDemoModule,
     HealthModule,
     BootLabModule,
   ],

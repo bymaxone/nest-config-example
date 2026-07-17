@@ -10,11 +10,15 @@ import { BymaxConfigModule } from '@bymax-one/nest-config'
 import type { INestApplication } from '@nestjs/common'
 import { Test } from '@nestjs/testing'
 
+import { AccessModule } from '../../src/access/access.module.js'
 import { BootStatsModule } from '../../src/common/boot-stats.module.js'
 import { envSchema } from '../../src/config/env.schema.js'
 import { ConfigTreeModule } from '../../src/config-tree/config-tree.module.js'
+import { DownstreamModule } from '../../src/downstream/downstream.module.js'
 import { HealthModule } from '../../src/health/health.module.js'
 import { MappingModule } from '../../src/mapping/mapping.module.js'
+import { ScopedModule } from '../../src/scoped/scoped.module.js'
+import { StrictDemoModule } from '../../src/strict-demo/strict-demo.module.js'
 
 /** The connection string the e2e boot validates against (never dialed). */
 export const E2E_DB_URL = 'postgres://localhost:5432/example'
@@ -48,6 +52,10 @@ export async function createTestApp(): Promise<INestApplication> {
       }),
       ConfigTreeModule,
       MappingModule,
+      AccessModule,
+      DownstreamModule,
+      ScopedModule,
+      StrictDemoModule,
       HealthModule,
     ],
   }).compile()

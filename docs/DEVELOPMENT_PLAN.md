@@ -16,8 +16,8 @@
 
 ## 1. Progress dashboard
 
-> **Progress:** 4 / 8 phases complete (50%) · 19 / 38 tasks
-> **Active phase:** P4 (access-composition)
+> **Progress:** 5 / 8 phases complete (63%) · 24 / 38 tasks
+> **Active phase:** P5 (web-dashboard)
 > **Blockers:** none — the interim built-`file:`-link route was chosen on 2026-07-17 (see below)
 
 | ID | Phase                          | Tasks file                          | Status | Progress | Size | Last updated |
@@ -26,7 +26,7 @@
 | P1 | library-consumption            | `phase-01-library-consumption.md`   | ✅     | 4/4      | S    | 2026-07-17   |
 | P2 | api-config-wiring              | `phase-02-api-config-wiring.md`     | ✅     | 5/5      | L    | 2026-07-17   |
 | P3 | boot-lab                       | `phase-03-boot-lab.md`              | ✅     | 5/5      | L    | 2026-07-17   |
-| P4 | access-composition             | `phase-04-access-composition.md`    | 📋     | 0/5      | M    | 2026-07-06   |
+| P4 | access-composition             | `phase-04-access-composition.md`    | ✅     | 5/5      | M    | 2026-07-17   |
 | P5 | web-dashboard                  | `phase-05-web-dashboard.md`         | 📋     | 0/6      | L    | 2026-07-06   |
 | P6 | testing-hardening              | `phase-06-testing-hardening.md`     | 📋     | 0/5      | XL   | 2026-07-06   |
 | P7 | docs-readme-audit              | `phase-07-docs-readme-audit.md`     | 📋     | 0/3      | M    | 2026-07-06   |
