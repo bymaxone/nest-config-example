@@ -13,10 +13,12 @@ server-side by design); keeping it out of the bundle is part of the demonstratio
 
 ## Rules-of-phase
 
-1. Design parity is an acceptance criterion: `globals.css`, `tailwind.config.ts`,
-   `components.json`, and `postcss.config.mjs` are copied from a sibling example's `apps/web` and
-   kept byte-identical wherever possible; [`../design_system.html`](../design_system.html) is the
-   source of truth.
+1. Design parity is an acceptance criterion, and the canonical UI reference is
+   **`nest-auth-example`** (`../nest-auth-example/apps/web`): `globals.css`, `tailwind.config.ts`,
+   `components.json`, `postcss.config.mjs`, and the entire `components/ui/**` shadcn set are copied
+   **verbatim, byte-identical** from it; the components must be identical, differing only in the
+   `nest-config-example` wordmark, nav labels, and page content.
+   [`../design_system.html`](../design_system.html) is the token source of truth and must agree.
 2. No `@bymax-one/nest-config` import anywhere under `apps/web` (CI-checkable with a grep).
 3. All server state via TanStack Query; polling only (no WebSocket; nothing here is push-shaped).
 4. Every page ships with its unit specs for logic-bearing pieces; journeys land in Phase 06.
@@ -24,7 +26,7 @@ server-side by design); keeping it out of the bundle is part of the demonstratio
 ## Reference docs
 
 - Spec §13 (page-by-page content), §14 (design system acceptance).
-- Plan §5 Phase 05; sibling `apps/web` of `nest-cache-example` for the shell recipe.
+- Plan §5 Phase 05; sibling `apps/web` of `nest-auth-example` for the shell recipe (canonical UI reference).
 
 ## Task index
 
@@ -57,7 +59,7 @@ glass surfaces, orange accent) and the `nest-config-example` wordmark.
 - [ ] Branch `feat/phase-05-web-dashboard` created with `git switch -c`.
 - [ ] Next.js 16 App Router app with `layout.tsx` (Geist Sans/Mono, forced `dark`), `providers.tsx`
       (TanStack Query + Sonner), `globals.css`/`tailwind.config.ts`/`components.json`/
-      `postcss.config.mjs` copied from a sibling and unmodified where possible.
+      `postcss.config.mjs` copied byte-identical from `../nest-auth-example/apps/web`.
 - [ ] Shell components (`components/layout/`): topbar with wordmark + API status chip; sidebar
       groups `Observe` (Overview, Mapping), `Failure Lab` (Boot Lab, Strict Mode), `Playground`
       (Access), `Reference` (Testing Cookbook).
@@ -83,14 +85,15 @@ CURRENT PHASE: 5 (web-dashboard) - Task 5.1 of 6 (FIRST)
 
 PRECONDITIONS
 - Phase 02 merged (API exists); apps/web is a stub package from Phase 01.
-- A sibling reference exists at ../nest-cache-example/apps/web (read-only source for the design
-  files) and docs/design_system.html is in this repo.
+- The canonical UI reference exists at ../nest-auth-example/apps/web (read-only source for the
+  design system and components) and docs/design_system.html is in this repo.
 
 REQUIRED READING (only these):
 - docs/TECHNICAL_SPECIFICATION.md §13 (pages), §14 (design system)
 - docs/design_system.html (tokens and component recipes)
-- The sibling's apps/web: globals.css, tailwind.config.ts, components.json, postcss.config.mjs,
-  app/layout.tsx, components/layout/* (copy source, adapt only names)
+- ../nest-auth-example/apps/web: globals.css, tailwind.config.ts, components.json,
+  postcss.config.mjs, the entire components/ui/**, app/layout.tsx, components/layout/*
+  (copy source VERBATIM; adapt only the wordmark, nav labels, and page content)
 
 TASK
 Turn apps/web into the designed Next.js 16 shell (no data pages yet beyond placeholders).
@@ -100,8 +103,9 @@ DELIVERABLES
 1. Branch: `git switch -c feat/phase-05-web-dashboard`.
 2. apps/web package.json completed: next ^16, react ^19, tailwindcss ^4, @tanstack/react-query ^5,
    lucide-react, sonner, geist, shadcn deps; scripts dev/build/lint/typecheck/test.
-3. Design files copied VERBATIM from the sibling (byte-identical unless a name must change):
-   globals.css, tailwind.config.ts, components.json, postcss.config.mjs.
+3. Design files copied VERBATIM from ../nest-auth-example/apps/web (byte-identical unless a name
+   must change): globals.css, tailwind.config.ts, components.json, postcss.config.mjs, and the
+   entire components/ui/** shadcn set.
 4. app/layout.tsx (forced dark, Geist fonts, metadata title nest-config-example), providers.tsx
    (QueryClientProvider + Toaster), app/page.tsx placeholder Overview.
 5. components/layout/: Topbar (64px, wordmark nest-config-example, ApiStatusChip polling /health),
@@ -452,8 +456,8 @@ Standard phase close including the design-parity acceptance check.
 
 #### Acceptance criteria
 
-- [ ] All tasks ✅; a screenshot pair (this dashboard beside a sibling) attached to the PR proving
-      chrome parity; the no-library-import grep is clean.
+- [ ] All tasks ✅; a screenshot pair (this dashboard beside `nest-auth-example`) attached to the
+      PR proving chrome parity; the no-library-import grep is clean.
 - [ ] Dashboards synced; PR opened; Copilot review requested and findings addressed; CI green;
       squash-merged with branch deletion.
 

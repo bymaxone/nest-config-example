@@ -24,8 +24,8 @@ threshold reductions.
 
 ## Reference docs
 
-- Spec §16 (tiers and thresholds); plan §5 Phase 06; sibling `nest-cache-example` Stryker configs
-  as prior art.
+- Spec §16 (tiers and thresholds); plan §5 Phase 06; sibling `nest-auth-example` Stryker configs
+  as prior art (canonical sibling reference).
 
 ## Task index
 
@@ -309,8 +309,8 @@ PRECONDITIONS
 
 REQUIRED READING (only these):
 - docs/TECHNICAL_SPECIFICATION.md §16 mutation row
-- ../nest-cache-example/apps/api/stryker.config.json and apps/web/stryker.config.json (prior art,
-  read-only)
+- ../nest-auth-example/apps/api/stryker.config.json and apps/web/stryker.config.json (prior art,
+  read-only; nest-auth-example is this project's canonical sibling reference)
 
 TASK
 Configure Stryker for both apps, run the baseline, harden to the thresholds, document.

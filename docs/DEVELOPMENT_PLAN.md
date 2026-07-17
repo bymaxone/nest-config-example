@@ -5,8 +5,9 @@
 > **Source of truth:** [`TECHNICAL_SPECIFICATION.md`](TECHNICAL_SPECIFICATION.md) (the product
 > blueprint). This file is the execution roadmap that decomposes it; per-phase task files live in
 > [`docs/tasks/`](tasks/).
-> **Targeted library version:** `@bymax-one/nest-config@^0.1.0` (**not yet published**; see the
-> external precondition below).
+> **Targeted library version:** `@bymax-one/nest-config@0.1.0`, consumed via the documented
+> interim built-`file:`-link to the sibling checkout (**npm publication deferred by decision of
+> 2026-07-17**; see the external precondition below).
 > **Document version:** 1.0.0 · 2026-07-06 · authored before implementation.
 
 **Status legend (one legend everywhere):** 📋 ToDo · 🔄 In Progress · 👀 Review · ✅ Done · ⛔ Blocked · 🟡 Partial
@@ -17,7 +18,7 @@
 
 > **Progress:** 0 / 8 phases complete (0%) · 0 / 38 tasks
 > **Active phase:** none (plan awaiting kickoff)
-> **Blockers:** Phase 01 is externally gated on the library being published (see below)
+> **Blockers:** none — the interim built-`file:`-link route was chosen on 2026-07-17 (see below)
 
 | ID | Phase                          | Tasks file                          | Status | Progress | Size | Last updated |
 | -- | ------------------------------ | ----------------------------------- | ------ | -------- | ---- | ------------ |
@@ -32,11 +33,14 @@
 
 ### External precondition (not a phase of this plan)
 
-`@bymax-one/nest-config` is developed in its own repository. **Phase 01 must not start until
-`npm view @bymax-one/nest-config version` succeeds.** While it fails, Phase 01 (and transitively
-P2..P7) carries ⛔ with the missing package named in this dashboard's Blockers line; Phase 00 is
-never blocked. An interim `file:` link to a **built** sibling checkout may unblock development
-ahead of publish (spec §8.1), in which case the switch to `^0.1.0` is tracked as an explicit task.
+`@bymax-one/nest-config` is developed in its own repository. **Decision (2026-07-17): npm
+publication is deferred; the documented interim route (spec §8.1) is in effect** — `apps/api`
+consumes a `file:` link to the **built** sibling checkout (`file:../../../nest-config`, v0.1.0).
+Phase 01's gate is therefore that the sibling build artifacts exist
+(`../nest-config/dist/index.mjs`, `../nest-config/dist/index.d.ts`,
+`../nest-config/dist/testing/index.mjs`), rebuildable with
+`pnpm --dir ../nest-config build`. No phase is blocked on publication; the switch to npm `^0.1.0`
+is a tracked follow-up when the package publishes. Phase 00 is never blocked.
 
 ---
 
@@ -45,11 +49,11 @@ ahead of publish (spec §8.1), in which case the switch to `^0.1.0` is tracked a
 ```
 P0 ──► P1 ──► P2 ──┬──► P3 ──┐
                    └──► P4 ──┼──► P5 ──► P6 ──► P7
-(npm: @bymax-one/nest-config) ──► P1
+(built @bymax-one/nest-config, file: link) ──► P1
 ```
 
 Reading: the toolchain (P0) precedes everything and is never blocked. Library consumption (P1)
-gates all product phases and is externally gated itself. The API's own config wiring (P2) is the
+gates all product phases and is itself gated on the built sibling checkout. The API's own config wiring (P2) is the
 foundation both feature tracks build on: the Boot Lab (P3) and the access/composition surface (P4)
 are independent of each other. The dashboard (P5) needs both tracks' endpoints. The consolidated
 quality bar (P6) needs the finished apps; docs and the export audit (P7) land last.
@@ -107,11 +111,11 @@ quality bar (P6) needs the finished apps; docs and the export audit (P7) land la
 - **References:** spec §6, §17.
 - **External gate:** none.
 
-### Phase 01 · library-consumption (S) ⛔ externally gated
+### Phase 01 · library-consumption (S)
 
 - **Goal:** `apps/api` consumes `@bymax-one/nest-config` as an external package and both subpaths
   resolve; the API surface assumed by the spec is reconciled against the shipped declarations.
-- **Scope (in):** verify `npm view @bymax-one/nest-config version` (the gate); minimal `apps/api`
+- **Scope (in):** verify the built sibling checkout (the gate); minimal `apps/api`
   and `apps/web` workspace stubs so dependency wiring has a home; declare the dependency + the four
   required peers in `apps/api`; typed import probes for `.` and `./testing` (test tier); a CJS
   `require` smoke; **spec reconciliation task**: diff spec §4/§7 against the published `.d.ts` +
@@ -119,8 +123,10 @@ quality bar (P6) needs the finished apps; docs and the export audit (P7) land la
 - **Definition of done:** `pnpm typecheck` resolves both subpaths; probes compile; matrix rows
   32 verified; any spec drift corrected in the same PR.
 - **References:** spec §4, §7, §8.
-- **External gate:** `npm view @bymax-one/nest-config version` succeeds (or the documented interim
-  `file:` link to a built checkout, with the semver switch tracked).
+- **External gate:** the sibling build artifacts exist (`../nest-config/dist/index.mjs`,
+  `../nest-config/dist/index.d.ts`, `../nest-config/dist/testing/index.mjs`) — the interim `file:`
+  route chosen on 2026-07-17;
+  the semver switch to npm `^0.1.0` is tracked for when the package publishes.
 
 ### Phase 02 · api-config-wiring (L)
 
@@ -165,14 +171,15 @@ quality bar (P6) needs the finished apps; docs and the export audit (P7) land la
 
 - **Goal:** the Next.js 16 dashboard, visually identical to the sibling examples, covering all six
   pages.
-- **Scope (in):** `apps/web` skeleton with the design system copied verbatim from a sibling
-  (`globals.css`, `tailwind.config.ts`, `components.json`, forced dark, Geist, shell with topbar +
-  grouped sidebar, wordmark `nest-config-example`); typed `lib/api-client.ts`; pages: Overview,
-  Boot Lab, Mapping Explorer, Access Playground, Strict Mode, Testing Cookbook; CI gains web
-  build/test jobs.
+- **Scope (in):** `apps/web` skeleton with the design system copied verbatim from
+  `nest-auth-example` (the canonical UI reference: `globals.css`, `tailwind.config.ts`,
+  `components.json`, `postcss.config.mjs`, the entire `components/ui/**` set, forced dark, Geist,
+  shell with topbar + grouped sidebar, wordmark `nest-config-example`); typed `lib/api-client.ts`;
+  pages: Overview, Boot Lab, Mapping Explorer, Access Playground, Strict Mode, Testing Cookbook;
+  CI gains web build/test jobs.
 - **Definition of done:** `pnpm --filter web build` green; every page renders live data from the
-  API; a Boot Lab run round-trips from the browser; screenshot chrome is indistinguishable from a
-  sibling app.
+  API; a Boot Lab run round-trips from the browser; screenshot chrome is indistinguishable from
+  `nest-auth-example`.
 - **References:** spec §13, §14; UI for matrix rows listed per page.
 
 ### Phase 06 · testing-hardening (XL)
@@ -212,7 +219,8 @@ When any phase or task changes state:
 2. Update this file's §1 dashboard row (Status, Progress, Last updated) and recompute the overall
    progress line (phases + tasks).
 3. Set **Active phase** and **Blockers** in §1; an externally gated phase shows ⛔ with the exact
-   failing check (`npm view @bymax-one/nest-config version`), never a vague note.
+   failing check (the sibling build-artifact test, e.g. `test -f ../nest-config/dist/index.mjs`),
+   never a vague note.
 4. Mirror the row in `docs/tasks/README.md` (this file remains canonical).
 5. Commit `docs(plan): update P<N> status to <emoji>` (Conventional, English, no attribution
    trailers).

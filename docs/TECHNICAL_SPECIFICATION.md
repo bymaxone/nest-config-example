@@ -17,16 +17,16 @@
 > `DEVELOPMENT_PLAN.md` and the per-phase `docs/tasks/phase-NN-*.md` files derive from. It describes
 > the intended end-state so that planning, task scaffolding, and review all share one contract. The
 > API surface it prescribes mirrors the library's own technical specification; before implementation
-> begins, every symbol referenced here must be re-verified against the published package's type
-> declarations and README.
+> begins, every symbol referenced here must be re-verified against the consumed build's shipped
+> `.d.ts` declarations and README (the `file:`-linked `../nest-config` today; the npm package once
+> published).
 
-> ⚠️ **Library status.** `@bymax-one/nest-config` is **under active development in its own
-> repository and is not yet published to npm**. This example's documentation and repository
-> foundation can be built now, but the first phase that installs the package is **externally
-> blocked** until `npm view @bymax-one/nest-config version` succeeds (see
-> [§8 Library Consumption](#8--library-consumption) and the plan's blocked-phase protocol). Any API
-> drift between this spec and the published package is reconciled in this document, never papered
-> over.
+> ⚠️ **Library status.** `@bymax-one/nest-config` v0.1.0 is **complete in its own repository;
+> npm publication is deferred by decision of 2026-07-17**. This example consumes the **built**
+> sibling checkout through a `file:` link (see
+> [§8 Library Consumption](#8--library-consumption)); no phase is blocked on publication. Any API
+> drift between this spec and the shipped declaration files is reconciled in this document, never
+> papered over.
 
 ---
 
@@ -167,7 +167,7 @@ library's API; and AI agents executing the phased plan in `DEVELOPMENT_PLAN.md`.
 | Property         | Value                                                                    |
 | ---------------- | ------------------------------------------------------------------------ |
 | Package          | `@bymax-one/nest-config`                                                 |
-| Version targeted | `^0.1.0` (first public release; **not yet published**, see §8)           |
+| Version targeted | `0.1.0` via the built sibling `file:` link (**npm publication deferred**, see §8.1) |
 | Module type      | ESM (`"type": "module"`), dual ESM + CJS build (tsup)                    |
 | Subpaths         | `.` (server: module + service + helpers) · `./testing` (test utilities)  |
 | Runtime deps     | **none** (`dependencies: {}`)                                            |
@@ -388,18 +388,20 @@ rows. Status legend: ✅ planned-covered · ⛔ intentionally not exercised (wit
 
 ### 8.1 The external precondition
 
-`@bymax-one/nest-config` is developed in its own repository and **has not been published**. The
-consumption contract for this example:
+`@bymax-one/nest-config` is developed in its own repository and **has not been published**.
+**Decision (2026-07-17): npm publication is deferred and the interim route below is the operative
+consumption path for this example.** The consumption contract:
 
-1. **Canonical gate:** the phase that first declares the dependency is ⛔ **Blocked** until
-   `npm view @bymax-one/nest-config version` succeeds. The plan encodes this verbatim; agents must
-   verify with that command, never assume.
-2. **Published range:** once available, the dependency is `"@bymax-one/nest-config": "^0.1.0"`.
-3. **Interim option (explicitly second-class):** if a built sibling checkout exists locally, a
-   `file:` link to it may be used to unblock development ahead of publish, exactly as
-   `nest-cache-example` did before its library shipped. The link must resolve through the built
-   `dist/` + `exports` map (never the library's `src/`), and the switch to the semver range is a
-   tracked task, not an afterthought.
+1. **Operative gate:** the phase that first declares the dependency requires the **built** sibling
+   checkout: `../nest-config/dist/index.mjs`, `../nest-config/dist/index.d.ts`, and
+   `../nest-config/dist/testing/index.mjs` exist (rebuild with `pnpm --dir ../nest-config build`).
+   Agents must verify these files, never assume.
+2. **Interim route (operative):** `apps/api` declares a `file:` link to the built sibling checkout
+   (`file:../../../nest-config`), exactly as `nest-cache-example` did before its library shipped.
+   The link must resolve through the built `dist/` + `exports` map (never the library's `src/`).
+3. **Published range (deferred follow-up):** when the package publishes, the dependency switches
+   to `"@bymax-one/nest-config": "^0.1.0"` — a tracked task, not an afterthought. Until then,
+   `npm view @bymax-one/nest-config version` is expected to fail and blocks nothing.
 
 ### 8.2 Where each subpath lives
 
@@ -568,9 +570,10 @@ honest).
 `apps/web` reuses the shared Bymax design system **verbatim**: [`design_system.html`](design_system.html)
 is the source of truth (tokens, Geist typography, forced dark theme, glass surfaces, orange accent,
 shadcn `new-york` recipes, 64px topbar + 250px grouped sidebar shell). `globals.css`,
-`tailwind.config.ts`, `components.json`, and `postcss.config.mjs` are copied from a sibling
-example's `apps/web` and left byte-identical wherever possible. Acceptance: a screenshot of this
-dashboard beside `nest-cache-example` differs only in brand wordmark, nav labels, and page content.
+`tailwind.config.ts`, `components.json`, `postcss.config.mjs`, and the entire `components/ui/**`
+shadcn set are copied byte-identical from `nest-auth-example`'s `apps/web` (this project's
+canonical UI reference). Acceptance: a screenshot of this dashboard beside `nest-auth-example`
+differs only in brand wordmark, nav labels, and page content.
 
 ---
 
