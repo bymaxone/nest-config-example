@@ -1,6 +1,5 @@
 pnpm-lock.yaml
-# Planning and reference docs are authored by hand (intentional table layouts and
-# four-backtick agent-prompt fences); Prettier must not reformat them.
+# Hand-authored reference docs; not reformatted by Prettier.
 docs/
 dist
 .next
