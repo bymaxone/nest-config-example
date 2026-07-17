@@ -4,7 +4,7 @@
  * `forRootAsync` registration: the caller supplies a factory that receives the
  * host's `ConfigService` and returns the library's own plain options object,
  * which the module then registers under a Symbol token for explicit
- * `@Inject`. The library itself never touches `process.env`.
+ * `@Inject`. The library itself never touches the raw process environment.
  * @layer Module
  */
 

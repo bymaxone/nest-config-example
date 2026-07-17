@@ -14,8 +14,8 @@ import { FAKE_LIB_OPTIONS } from './fake-lib.tokens.js'
  * A miniature stand-in for a sibling `@bymax-one/*` library's own service.
  *
  * It receives its options exclusively through explicit `@Inject`, never by
- * reading `process.env` or importing the host's config schema, which is
- * exactly the contract every sibling library is expected to honor.
+ * reading the raw process environment or importing the host's config schema,
+ * which is exactly the contract every sibling library is expected to honor.
  */
 @Injectable()
 export class FakeLibService {

@@ -1,8 +1,9 @@
 /**
  * @fileoverview Injection tokens and the options contract for `FakeLibModule`,
  * a miniature stand-in for how sibling `@bymax-one/*` libraries (`nest-logger`,
- * `nest-cache`) receive their configuration: never `process.env`, always a
- * plain options object the host builds from its own validated `ConfigService`.
+ * `nest-cache`) receive their configuration: never the raw process environment,
+ * always a plain options object the host builds from its own validated
+ * `ConfigService`.
  * @layer Constants
  */
 

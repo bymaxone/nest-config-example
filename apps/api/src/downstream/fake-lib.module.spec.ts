@@ -4,8 +4,8 @@
  * Layer: unit.
  * Goal: prove `forRootAsync` resolves its factory with the injected
  * `ConfigService`, so `FakeLibService` receives coerced, validated values
- * (numbers are numbers, not the string-shaped source), never raw
- * `process.env` reads.
+ * (numbers are numbers, not the string-shaped source), never a raw read of
+ * the process environment.
  * Mocks: none; `BymaxConfigModule.forRootAsync` registers the production
  * config module globally with a synthesized source (the same registration
  * style `app.module.ts` uses in production), so `ConfigService` resolves into
@@ -36,7 +36,8 @@ describe('FakeLibModule.forRootAsync', () => {
     /**
      * Factory-injection scenario. The factory must receive a real
      * `ConfigService` and the resulting options must carry the validated,
-     * coerced leaf values, proving the factory never touches `process.env`.
+     * coerced leaf values, proving the factory never touches the raw process
+     * environment.
      */
     const moduleRef = await Test.createTestingModule({
       imports: [
