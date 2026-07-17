@@ -24,11 +24,11 @@ ready for the visibility change to public (the gated workflows activate on their
 
 ## Task index
 
-| ID  | Task                                                    | Status | Priority | Size | Depends on |
-| --- | --------------------------------------------------------- | ------ | -------- | ---- | ---------- |
-| 7.1 | Branch + export-audit script + matrix reconciliation       | 📋     | P0       | M    | Phase 06   |
-| 7.2 | README, CHANGELOG and doc polish                            | 📋     | P0       | M    | 7.1        |
-| 7.3 | Phase close: audit, dashboards, PR with Copilot review     | 📋     | P0       | S    | 7.1, 7.2   |
+| ID  | Task                                                   | Status | Priority | Size | Depends on |
+| --- | ------------------------------------------------------ | ------ | -------- | ---- | ---------- |
+| 7.1 | Branch + export-audit script + matrix reconciliation   | 📋     | P0       | M    | Phase 06   |
+| 7.2 | README, CHANGELOG and doc polish                       | 📋     | P0       | M    | 7.1        |
+| 7.3 | Phase close: audit, dashboards, PR with Copilot review | 📋     | P0       | S    | 7.1, 7.2   |
 
 ## Tasks
 
@@ -63,7 +63,7 @@ in CI; reconcile the §7 matrix to the audit's truth.
 
 #### Agent prompt
 
-````
+```
 You are a senior tooling engineer writing a zero-dependency export-usage audit.
 
 PROJECT: nest-config-example.
@@ -106,7 +106,7 @@ Completion Protocol:
 2. Plan §1 P7 row 🔄 + tasks/README mirror.
 3. Completion log: `- 7.1 ✅ <date> <summary>`.
 4. Commit: `chore(repo): library export-usage audit wired to ci (7.1)`.
-````
+```
 
 ---
 
@@ -140,7 +140,7 @@ consistency.
 
 #### Agent prompt
 
-````
+```
 You are a senior technical writer shipping a reference repository's public documentation.
 
 PROJECT: nest-config-example.
@@ -185,7 +185,7 @@ Completion Protocol:
 2. Plan §1 + tasks/README mirrors.
 3. Completion log: `- 7.2 ✅ <date> <summary>`.
 4. Commit: `docs(repo): final readme, changelog and agent guides (7.2)`.
-````
+```
 
 ---
 
@@ -216,7 +216,7 @@ ready-to-go-public statement.
 
 #### Agent prompt
 
-````
+```
 You are the final phase-close auditor.
 
 PROJECT: nest-config-example.
@@ -254,7 +254,7 @@ Verification:
 Completion Protocol:
 1. Status ✅ here; Progress 3/3; Completion log for 7.3.
 2. Plan §1: 100%; report completion.
-````
+```
 
 ## Completion log
 

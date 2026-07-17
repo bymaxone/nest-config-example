@@ -1,0 +1,5 @@
+pnpm-lock.yaml
+docs/design_system.html
+dist
+.next
+coverage

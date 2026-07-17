@@ -30,13 +30,13 @@ the report really is the library's, and the planted secret really is proven abse
 
 ## Task index
 
-| ID  | Task                                                         | Status | Priority | Size | Depends on |
-| --- | ------------------------------------------------------------- | ------ | -------- | ---- | ---------- |
-| 3.1 | Branch + probe binary + scenario registry                      | 📋     | P0       | M    | Phase 02   |
-| 3.2 | Probe runner: spawn, timeout, single-flight, run store          | 📋     | P0       | M    | 3.1        |
-| 3.3 | Boot Lab HTTP surface + report extraction + proofs             | 📋     | P0       | M    | 3.2        |
-| 3.4 | Scenario e2e + module-compilation failure harness              | 📋     | P0       | M    | 3.3        |
-| 3.5 | Phase close: audit, dashboards, PR with Copilot review         | 📋     | P0       | S    | 3.1..3.4   |
+| ID  | Task                                                   | Status | Priority | Size | Depends on |
+| --- | ------------------------------------------------------ | ------ | -------- | ---- | ---------- |
+| 3.1 | Branch + probe binary + scenario registry              | 📋     | P0       | M    | Phase 02   |
+| 3.2 | Probe runner: spawn, timeout, single-flight, run store | 📋     | P0       | M    | 3.1        |
+| 3.3 | Boot Lab HTTP surface + report extraction + proofs     | 📋     | P0       | M    | 3.2        |
+| 3.4 | Scenario e2e + module-compilation failure harness      | 📋     | P0       | M    | 3.3        |
+| 3.5 | Phase close: audit, dashboards, PR with Copilot review | 📋     | P0       | S    | 3.1..3.4   |
 
 ## Tasks
 
@@ -75,7 +75,7 @@ schema) and the typed scenario registry covering all eight spec §11.2 cases.
 
 #### Agent prompt
 
-````
+```
 You are a senior NestJS engineer building a controlled boot-failure probe.
 
 PROJECT: nest-config-example. Library: @bymax-one/nest-config. Its module aborts NestFactory
@@ -129,7 +129,7 @@ Completion Protocol:
 2. Plan §1 P3 row 🔄 + tasks/README mirror.
 3. Completion log: `- 3.1 ✅ <date> <summary>`.
 4. Commit: `feat(probes): boot probe binary and scenario registry (3.1)`.
-````
+```
 
 ---
 
@@ -164,7 +164,7 @@ single-flight rule, classifies outcomes, and stores runs in a bounded ring buffe
 
 #### Agent prompt
 
-````
+```
 You are a senior Node engineer running controlled child processes safely.
 
 PROJECT: nest-config-example.
@@ -212,7 +212,7 @@ Completion Protocol:
 2. Plan §1 + tasks/README mirrors.
 3. Completion log: `- 3.2 ✅ <date> <summary>`.
 4. Commit: `feat(api): probe runner with timeout, single-flight and run store (3.2)`.
-````
+```
 
 ---
 
@@ -248,7 +248,7 @@ report extractor that isolates the aggregated report from stderr, and the machin
 
 #### Agent prompt
 
-````
+```
 You are a senior NestJS engineer exposing a controlled demonstration surface.
 
 PROJECT: nest-config-example.
@@ -295,7 +295,7 @@ Completion Protocol:
 2. Plan §1 + tasks/README mirrors.
 3. Completion log: `- 3.3 ✅ <date> <summary>`.
 4. Commit: `feat(api): boot lab endpoints, report extraction and proofs (3.3)`.
-````
+```
 
 ---
 
@@ -329,7 +329,7 @@ row 23), so the demonstration cannot silently rot.
 
 #### Agent prompt
 
-````
+```
 You are a senior test engineer proving boot-failure behavior continuously.
 
 PROJECT: nest-config-example.
@@ -375,7 +375,7 @@ Completion Protocol:
 2. Plan §1 + tasks/README mirrors.
 3. Completion log: `- 3.4 ✅ <date> <summary>`.
 4. Commit: `test(api): scenario-driven boot e2e and validation-error harness (3.4)`.
-````
+```
 
 ---
 
@@ -404,7 +404,7 @@ Standard phase close for the Boot Lab.
 
 #### Agent prompt
 
-````
+```
 You are the phase-close auditor.
 
 PROJECT: nest-config-example.
@@ -441,7 +441,7 @@ Verification:
 Completion Protocol:
 1. Status ✅ here; Progress 5/5; Completion log for 3.5.
 2. Plan §1: P3 ✅, Active phase P4.
-````
+```
 
 ## Completion log
 

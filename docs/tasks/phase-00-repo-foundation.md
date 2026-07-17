@@ -1,6 +1,6 @@
 # Phase 0: repo-foundation
 
-> **Status**: 🔄 In Progress · **Progress**: 1 / 5 tasks · **Last updated**: 2026-07-17
+> **Status**: 🔄 In Progress · **Progress**: 2 / 5 tasks · **Last updated**: 2026-07-17
 > **Source roadmap**: [`../DEVELOPMENT_PLAN.md`](../DEVELOPMENT_PLAN.md) §5 (Phase 00)
 > **Source spec**: [`../TECHNICAL_SPECIFICATION.md`](../TECHNICAL_SPECIFICATION.md) §6, §17
 
@@ -29,13 +29,13 @@ needs them).
 
 ## Task index
 
-| ID  | Task                                                     | Status | Priority | Size | Depends on |
-| --- | -------------------------------------------------------- | ------ | -------- | ---- | ---------- |
-| 0.1 | Branch + root workspace and TypeScript toolchain          | ✅     | P0       | S    | none       |
-| 0.2 | Lint, format, and commit governance                       | 📋     | P0       | S    | 0.1        |
-| 0.3 | Community files and repo hygiene                          | 📋     | P1       | S    | 0.1        |
-| 0.4 | CI workflows: `ci.yml` day one + public-gated security    | 📋     | P0       | M    | 0.2        |
-| 0.5 | Phase close: audit, dashboards, PR with Copilot review    | 📋     | P0       | S    | 0.1..0.4   |
+| ID  | Task                                                   | Status | Priority | Size | Depends on |
+| --- | ------------------------------------------------------ | ------ | -------- | ---- | ---------- |
+| 0.1 | Branch + root workspace and TypeScript toolchain       | ✅     | P0       | S    | none       |
+| 0.2 | Lint, format, and commit governance                    | ✅     | P0       | S    | 0.1        |
+| 0.3 | Community files and repo hygiene                       | 📋     | P1       | S    | 0.1        |
+| 0.4 | CI workflows: `ci.yml` day one + public-gated security | 📋     | P0       | M    | 0.2        |
+| 0.5 | Phase close: audit, dashboards, PR with Copilot review | 📋     | P0       | S    | 0.1..0.4   |
 
 ## Tasks
 
@@ -69,7 +69,7 @@ Node/TS pinning. This is the skeleton every later phase builds on.
 
 #### Agent prompt
 
-````
+```
 You are a senior TypeScript platform engineer bootstrapping a reference-app monorepo.
 
 PROJECT: nest-config-example, the reference application for @bymax-one/nest-config (typed,
@@ -120,13 +120,13 @@ Completion Protocol:
 3. Update the P0 row in docs/DEVELOPMENT_PLAN.md §1 and mirror docs/tasks/README.md.
 4. Append `- 0.1 ✅ <date> <summary>` to the Completion log.
 5. Commit: `chore(repo): scaffold pnpm workspace and typescript toolchain (0.1)`.
-````
+```
 
 ---
 
 ### Task 0.2: Lint, format, and commit governance
 
-- **Status**: 📋 ToDo
+- **Status**: ✅ Done
 - **Priority**: P0
 - **Size**: S
 - **Depends on**: 0.1
@@ -138,16 +138,16 @@ message template, so every subsequent commit in the repo is governed.
 
 #### Acceptance criteria
 
-- [ ] `eslint.config.mjs`: flat, typeChecked rules scoped to `**/*.ts`/`**/*.tsx`, ignores for
+- [x] `eslint.config.mjs`: flat, typeChecked rules scoped to `**/*.ts`/`**/*.tsx`, ignores for
       `dist`/`.next`/`coverage`/`docs/design_system.html`; zero-warning policy.
-- [ ] `.prettierrc.mjs` (printWidth 100, singleQuote, trailingComma all) + `.prettierignore`
+- [x] `.prettierrc.mjs` (printWidth 100, singleQuote, trailingComma all) + `.prettierignore`
       (includes `pnpm-lock.yaml` and `docs/design_system.html`).
-- [ ] `commitlint.config.mjs` (config-conventional), `lint-staged.config.mjs`
+- [x] `commitlint.config.mjs` (config-conventional), `lint-staged.config.mjs`
       (eslint --fix + prettier --write on staged), `.husky/pre-commit` + `.husky/commit-msg`,
       root `prepare: husky` script; `.gitmessage` with this repo's scopes
       (repo, api, web, probes, ci, docs) and `git config commit.template .gitmessage` documented
       in CONTRIBUTING (task 0.3 writes it).
-- [ ] A test commit with a non-conventional message is rejected by the hook.
+- [x] A test commit with a non-conventional message is rejected by the hook.
 
 #### Files to create / modify
 
@@ -157,7 +157,7 @@ message template, so every subsequent commit in the repo is governed.
 
 #### Agent prompt
 
-````
+```
 You are a senior TypeScript platform engineer wiring lint/format/commit governance.
 
 PROJECT: nest-config-example (see docs/TECHNICAL_SPECIFICATION.md §17 for conventions).
@@ -206,7 +206,7 @@ Completion Protocol:
 2. Update plan §1 row + tasks/README.md mirror.
 3. Append `- 0.2 ✅ <date> <summary>` to the Completion log.
 4. Commit: `chore(repo): add lint, format and commit governance (0.2)`.
-````
+```
 
 ---
 
@@ -241,7 +241,7 @@ editor config. Written as if the repo were public today (it will be).
 
 #### Agent prompt
 
-````
+```
 You are a senior open-source maintainer preparing a repository's community baseline.
 
 PROJECT: nest-config-example, reference app for @bymax-one/nest-config. The repo is private today
@@ -295,7 +295,7 @@ Completion Protocol:
 2. Update plan §1 row + tasks/README.md mirror.
 3. Append `- 0.3 ✅ <date> <summary>` to the Completion log.
 4. Commit: `docs(repo): add community files and repo hygiene (0.3)`.
-````
+```
 
 ---
 
@@ -329,7 +329,7 @@ security workflows that ship now and activate automatically when the repository 
 
 #### Agent prompt
 
-````
+```
 You are a senior CI engineer wiring GitHub Actions for a pnpm monorepo.
 
 PROJECT: nest-config-example. Private repo TODAY, public LATER: security workflows must exist now
@@ -380,7 +380,7 @@ Completion Protocol:
 2. Update plan §1 row + tasks/README.md mirror.
 3. Append `- 0.4 ✅ <date> <summary>` to the Completion log.
 4. Commit: `ci(repo): add day-one ci and public-gated security workflows (0.4)`.
-````
+```
 
 ---
 
@@ -410,7 +410,7 @@ request the GitHub Copilot review, address findings, merge on green.
 
 #### Agent prompt
 
-````
+```
 You are the phase-close auditor for a reference-app repository.
 
 PROJECT: nest-config-example.
@@ -459,9 +459,11 @@ Completion Protocol:
    if the sibling build artifacts are missing (`../nest-config/dist/index.mjs`,
    `../nest-config/dist/index.d.ts`, `../nest-config/dist/testing/index.mjs`) and
    `pnpm --dir ../nest-config build` cannot produce them, mark P1 ⛔ and record the blocker).
-````
+```
 
 ## Completion log
 
 <!-- Append-only: - N.M ✅ YYYY-MM-DD <one-line summary> -->
+
 - 0.1 ✅ 2026-07-17 Root pnpm workspace scaffolded: package.json, pnpm-workspace.yaml, .nvmrc, .npmrc, tsconfig.base.json, .gitignore; pnpm install and all fan-out scripts exit 0 with zero packages.
+- 0.2 ✅ 2026-07-17 ESLint 9 flat config, Prettier, husky pre-commit/commit-msg, commitlint, lint-staged, and .gitmessage wired; hook rejects a non-conventional commit message and accepts a valid one.

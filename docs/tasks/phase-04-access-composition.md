@@ -29,13 +29,13 @@ Code-parallel with Phase 03 by design (disjoint modules); executed in numeric or
 
 ## Task index
 
-| ID  | Task                                                        | Status | Priority | Size | Depends on |
-| --- | ------------------------------------------------------------ | ------ | -------- | ---- | ---------- |
-| 4.1 | Branch + typed access endpoints + inference probes            | 📋     | P0       | M    | Phase 02   |
-| 4.2 | Immutability probe endpoint                                   | 📋     | P0       | S    | 4.1        |
-| 4.3 | Downstream factory wiring (`BYMAX_CONFIG` pattern)            | 📋     | P0       | M    | 4.1        |
-| 4.4 | Scoped module (`forRoot`, `isGlobal: false`) + strict metadata | 📋    | P0       | M    | 4.1        |
-| 4.5 | Phase close: audit, dashboards, PR with Copilot review        | 📋     | P0       | S    | 4.1..4.4   |
+| ID  | Task                                                           | Status | Priority | Size | Depends on |
+| --- | -------------------------------------------------------------- | ------ | -------- | ---- | ---------- |
+| 4.1 | Branch + typed access endpoints + inference probes             | 📋     | P0       | M    | Phase 02   |
+| 4.2 | Immutability probe endpoint                                    | 📋     | P0       | S    | 4.1        |
+| 4.3 | Downstream factory wiring (`BYMAX_CONFIG` pattern)             | 📋     | P0       | M    | 4.1        |
+| 4.4 | Scoped module (`forRoot`, `isGlobal: false`) + strict metadata | 📋     | P0       | M    | 4.1        |
+| 4.5 | Phase close: audit, dashboards, PR with Copilot review         | 📋     | P0       | S    | 4.1..4.4   |
 
 ## Tasks
 
@@ -69,7 +69,7 @@ dot-path inference contract (valid paths infer, invalid paths are compile errors
 
 #### Agent prompt
 
-````
+```
 You are a senior TypeScript engineer demonstrating compile-time typed configuration access.
 
 PROJECT: nest-config-example. Library: @bymax-one/nest-config; ConfigService<T>.get has two-level
@@ -118,7 +118,7 @@ Completion Protocol:
 2. Plan §1 P4 row 🔄 + tasks/README mirror.
 3. Completion log: `- 4.1 ✅ <date> <summary>`.
 4. Commit: `feat(api): typed access endpoints and inference probes (4.1)`.
-````
+```
 
 ---
 
@@ -148,7 +148,7 @@ caught `TypeError` message plus proof the value is unchanged (matrix row 18).
 
 #### Agent prompt
 
-````
+```
 You are a senior TypeScript engineer proving deep-freeze semantics observably.
 
 PROJECT: nest-config-example.
@@ -191,7 +191,7 @@ Completion Protocol:
 2. Plan §1 + tasks/README mirrors.
 3. Completion log: `- 4.2 ✅ <date> <summary>`.
 4. Commit: `feat(api): immutability mutation probe (4.2)`.
-````
+```
 
 ---
 
@@ -224,7 +224,7 @@ injection example, exposed via `GET /downstream/options` (matrix rows 16, 35).
 
 #### Agent prompt
 
-````
+```
 You are a senior NestJS engineer documenting the ecosystem's config-consumption pattern.
 
 PROJECT: nest-config-example. The @bymax-one family contract: sibling libraries never read
@@ -273,7 +273,7 @@ Completion Protocol:
 2. Plan §1 + tasks/README mirrors.
 3. Completion log: `- 4.3 ✅ <date> <summary>`.
 4. Commit: `feat(api): downstream factory wiring demonstration (4.3)`.
-````
+```
 
 ---
 
@@ -307,7 +307,7 @@ the `strict-demo/` metadata endpoint feeding the Strict page (matrix rows 7, 12,
 
 #### Agent prompt
 
-````
+```
 You are a senior NestJS engineer demonstrating module scoping honestly.
 
 PROJECT: nest-config-example.
@@ -355,7 +355,7 @@ Completion Protocol:
 2. Plan §1 + tasks/README mirrors.
 3. Completion log: `- 4.4 ✅ <date> <summary>`.
 4. Commit: `feat(api): scoped registration demo and strict metadata (4.4)`.
-````
+```
 
 ---
 
@@ -384,7 +384,7 @@ Standard phase close.
 
 #### Agent prompt
 
-````
+```
 You are the phase-close auditor.
 
 PROJECT: nest-config-example.
@@ -420,7 +420,7 @@ Verification:
 Completion Protocol:
 1. Status ✅ here; Progress 5/5; Completion log for 4.5.
 2. Plan §1: P4 ✅, Active phase P5.
-````
+```
 
 ## Completion log
 

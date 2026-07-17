@@ -30,14 +30,14 @@ server-side by design); keeping it out of the bundle is part of the demonstratio
 
 ## Task index
 
-| ID  | Task                                                    | Status | Priority | Size | Depends on |
-| --- | -------------------------------------------------------- | ------ | -------- | ---- | ---------- |
-| 5.1 | Branch + Next.js skeleton + design system + shell         | 📋     | P0       | L    | Phase 02   |
-| 5.2 | Typed API client + Overview page                          | 📋     | P0       | M    | 5.1        |
-| 5.3 | Boot Lab page                                             | 📋     | P0       | M    | 5.1, Phase 03 |
-| 5.4 | Mapping Explorer + Access Playground pages                | 📋     | P0       | M    | 5.2, Phase 04 |
-| 5.5 | Strict Mode + Testing Cookbook pages + CI web jobs        | 📋     | P1       | M    | 5.3, 5.4   |
-| 5.6 | Phase close: audit, dashboards, PR with Copilot review    | 📋     | P0       | S    | 5.1..5.5   |
+| ID  | Task                                                   | Status | Priority | Size | Depends on    |
+| --- | ------------------------------------------------------ | ------ | -------- | ---- | ------------- |
+| 5.1 | Branch + Next.js skeleton + design system + shell      | 📋     | P0       | L    | Phase 02      |
+| 5.2 | Typed API client + Overview page                       | 📋     | P0       | M    | 5.1           |
+| 5.3 | Boot Lab page                                          | 📋     | P0       | M    | 5.1, Phase 03 |
+| 5.4 | Mapping Explorer + Access Playground pages             | 📋     | P0       | M    | 5.2, Phase 04 |
+| 5.5 | Strict Mode + Testing Cookbook pages + CI web jobs     | 📋     | P1       | M    | 5.3, 5.4      |
+| 5.6 | Phase close: audit, dashboards, PR with Copilot review | 📋     | P0       | S    | 5.1..5.5      |
 
 ## Tasks
 
@@ -75,7 +75,7 @@ glass surfaces, orange accent) and the `nest-config-example` wordmark.
 
 #### Agent prompt
 
-````
+```
 You are a senior frontend engineer applying an existing design system to a new dashboard.
 
 PROJECT: nest-config-example. The dashboard must be visually indistinguishable from the sibling
@@ -128,7 +128,7 @@ Completion Protocol:
 2. Plan §1 P5 row 🔄 + tasks/README mirror.
 3. Completion log: `- 5.1 ✅ <date> <summary>`.
 4. Commit: `feat(web): nextjs skeleton with shared design system shell (5.1)`.
-````
+```
 
 ---
 
@@ -161,7 +161,7 @@ page: health strip, masked config tree, environment table.
 
 #### Agent prompt
 
-````
+```
 You are a senior frontend engineer building a typed data layer and an overview page.
 
 PROJECT: nest-config-example.
@@ -207,7 +207,7 @@ Completion Protocol:
 2. Plan §1 + tasks/README mirrors.
 3. Completion log: `- 5.2 ✅ <date> <summary>`.
 4. Commit: `feat(web): typed api client and overview page (5.2)`.
-````
+```
 
 ---
 
@@ -240,7 +240,7 @@ captured report rendered verbatim in a terminal-styled block with the proof chip
 
 #### Agent prompt
 
-````
+```
 You are a senior frontend engineer rendering process-level failure demonstrations.
 
 PROJECT: nest-config-example.
@@ -285,7 +285,7 @@ Completion Protocol:
 2. Plan §1 + tasks/README mirrors.
 3. Completion log: `- 5.3 ✅ <date> <summary>`.
 4. Commit: `feat(web): boot lab page with verbatim report rendering (5.3)`.
-````
+```
 
 ---
 
@@ -317,7 +317,7 @@ typed-access playground with the immutability probe.
 
 #### Agent prompt
 
-````
+```
 You are a senior frontend engineer building data-dense reference pages.
 
 PROJECT: nest-config-example.
@@ -361,7 +361,7 @@ Completion Protocol:
 2. Plan §1 + tasks/README mirrors.
 3. Completion log: `- 5.4 ✅ <date> <summary>`.
 4. Commit: `feat(web): mapping explorer and access playground (5.4)`.
-````
+```
 
 ---
 
@@ -395,7 +395,7 @@ jobs.
 
 #### Agent prompt
 
-````
+```
 You are a senior frontend engineer completing a dashboard's page set and its CI.
 
 PROJECT: nest-config-example.
@@ -439,7 +439,7 @@ Completion Protocol:
 2. Plan §1 + tasks/README mirrors.
 3. Completion log: `- 5.5 ✅ <date> <summary>`.
 4. Commit: `feat(web): strict contrast and testing cookbook pages with web ci (5.5)`.
-````
+```
 
 ---
 
@@ -467,7 +467,7 @@ Standard phase close including the design-parity acceptance check.
 
 #### Agent prompt
 
-````
+```
 You are the phase-close auditor.
 
 PROJECT: nest-config-example.
@@ -504,7 +504,7 @@ Verification:
 Completion Protocol:
 1. Status ✅ here; Progress 6/6; Completion log for 5.6.
 2. Plan §1: P5 ✅, Active phase P6.
-````
+```
 
 ## Completion log
 

@@ -1,0 +1,26 @@
+# <type>(<scope>): <subject>  <- keep the header under 100 chars
+#
+# Types: feat | fix | refactor | test | docs | chore | ci | perf | style | build | revert
+#
+# Scopes for this project:
+#   repo    -> root toolchain, workspace config, tooling
+#   api     -> apps/api (NestJS backend)
+#   web     -> apps/web (Next.js dashboard)
+#   probes  -> boot-lab probes and scenario fixtures
+#   ci      -> GitHub Actions workflows
+#   docs    -> docs/**
+#
+# Body (optional, wrap at 100 chars):
+#   Explain WHY, not what. The diff already shows what changed.
+#
+# Examples:
+#   feat(api): wire BymaxConfigModule.forRootAsync
+#   fix(web): correct mapping table pagination
+#   chore(repo): pin pnpm and typescript toolchain
+#   ci(ci): add day-one lint and typecheck workflow
+#
+# NEVER commit:
+#   - .env files or secrets
+#   - node_modules, dist, .next, coverage
+#   - @ts-ignore / @ts-expect-error / eslint-disable left in source
+#   - any AI-attribution or Co-Authored-By trailer

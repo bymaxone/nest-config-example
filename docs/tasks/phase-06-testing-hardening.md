@@ -29,13 +29,13 @@ threshold reductions.
 
 ## Task index
 
-| ID  | Task                                                     | Status | Priority | Size | Depends on |
-| --- | ---------------------------------------------------------- | ------ | -------- | ---- | ---------- |
-| 6.1 | Branch + API unit coverage to 100/100/100/100              | 📋     | P0       | L    | Phase 05   |
-| 6.2 | Full-route API e2e consolidation                            | 📋     | P0       | M    | 6.1        |
-| 6.3 | Web unit coverage to 100% + Playwright journeys             | 📋     | P0       | L    | 6.1        |
-| 6.4 | Stryker mutation hardening (api break 100, web lib >= 90)   | 📋     | P0       | L    | 6.2, 6.3   |
-| 6.5 | Phase close: audit, dashboards, PR with Copilot review      | 📋     | P0       | S    | 6.1..6.4   |
+| ID  | Task                                                      | Status | Priority | Size | Depends on |
+| --- | --------------------------------------------------------- | ------ | -------- | ---- | ---------- |
+| 6.1 | Branch + API unit coverage to 100/100/100/100             | 📋     | P0       | L    | Phase 05   |
+| 6.2 | Full-route API e2e consolidation                          | 📋     | P0       | M    | 6.1        |
+| 6.3 | Web unit coverage to 100% + Playwright journeys           | 📋     | P0       | L    | 6.1        |
+| 6.4 | Stryker mutation hardening (api break 100, web lib >= 90) | 📋     | P0       | L    | 6.2, 6.3   |
+| 6.5 | Phase close: audit, dashboards, PR with Copilot review    | 📋     | P0       | S    | 6.1..6.4   |
 
 ## Tasks
 
@@ -69,7 +69,7 @@ testing subpath throughout.
 
 #### Agent prompt
 
-````
+```
 You are a senior test engineer closing a codebase to 100% unit coverage honestly.
 
 PROJECT: nest-config-example.
@@ -114,7 +114,7 @@ Completion Protocol:
 2. Plan §1 P6 row 🔄 + tasks/README mirror.
 3. Completion log: `- 6.1 ✅ <date> <summary>`.
 4. Commit: `test(api): enforce and reach 100 percent unit coverage (6.1)`.
-````
+```
 
 ---
 
@@ -145,7 +145,7 @@ Zod pipe), consolidating the per-phase e2e specs into a complete, non-overlappin
 
 #### Agent prompt
 
-````
+```
 You are a senior test engineer completing end-to-end route coverage.
 
 PROJECT: nest-config-example.
@@ -186,7 +186,7 @@ Completion Protocol:
 2. Plan §1 + tasks/README mirrors.
 3. Completion log: `- 6.2 ✅ <date> <summary>`.
 4. Commit: `test(api): full-route e2e with inventory drift alarm (6.2)`.
-````
+```
 
 ---
 
@@ -220,7 +220,7 @@ stack.
 
 #### Agent prompt
 
-````
+```
 You are a senior frontend test engineer.
 
 PROJECT: nest-config-example.
@@ -262,7 +262,7 @@ Completion Protocol:
 2. Plan §1 + tasks/README mirrors.
 3. Completion log: `- 6.3 ✅ <date> <summary>`.
 4. Commit: `test(web): 100 percent unit coverage and playwright journeys (6.3)`.
-````
+```
 
 ---
 
@@ -297,7 +297,7 @@ real behavioral assertions, provable equivalents documented, thresholds enforced
 
 #### Agent prompt
 
-````
+```
 You are a senior engineer hardening test suites with mutation testing.
 
 PROJECT: nest-config-example.
@@ -345,7 +345,7 @@ Completion Protocol:
 2. Plan §1 + tasks/README mirrors.
 3. Completion log: `- 6.4 ✅ <date> <summary>`.
 4. Commit: `test(repo): stryker mutation hardening to thresholds (6.4)`.
-````
+```
 
 ---
 
@@ -374,7 +374,7 @@ Standard phase close for the quality bar.
 
 #### Agent prompt
 
-````
+```
 You are the phase-close auditor.
 
 PROJECT: nest-config-example.
@@ -411,7 +411,7 @@ Verification:
 Completion Protocol:
 1. Status ✅ here; Progress 5/5; Completion log for 6.5.
 2. Plan §1: P6 ✅, Active phase P7.
-````
+```
 
 ## Completion log
 
