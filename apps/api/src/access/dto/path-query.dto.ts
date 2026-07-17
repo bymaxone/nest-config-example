@@ -3,7 +3,7 @@
  * `GET /access/has` both resolve a single `path` query string, which can arrive
  * missing, empty, whitespace-only, oversized, or malformed at runtime. This
  * schema bounds the input to the shape of a real configuration dot-path — a
- * length-capped run of dotted identifier segments, at least two deep — so
+ * length-capped `namespace.leaf` pair of dotted identifier segments — so
  * arbitrary or oversized input is rejected with the shared structured 400 at the
  * DTO layer instead of reaching the whitelist lookup and being reflected in the
  * not-found message. A well-formed but unknown path stays a not-found, while a
@@ -18,20 +18,23 @@ import { z } from 'zod'
 const MAX_PATH_LENGTH = 128
 
 /**
- * The accepted `path` shape: two or more dot-separated identifier segments.
+ * The accepted `path` shape: exactly two dot-separated identifier segments,
+ * i.e. a single `namespace.leaf` pair.
  *
  * Each segment starts with a letter or underscore and continues with letters,
  * digits, or underscores, matching every schema-derived `namespace.leaf` path
- * (including camelCase leaves like `jwtSecret` or `poolMax`). Requiring at least
- * two segments keeps the DTO aligned with the two-level dot-path convention
- * without over-constraining: a well-formed but unmapped path still resolves to a
- * not-found, only malformed input is rejected here.
+ * (including camelCase leaves like `jwtSecret` or `poolMax`). The mapping is
+ * derived over exactly two levels and the resolver reads exactly two, so a
+ * deeper `a.b.c` value cannot map to any known leaf; requiring exactly two
+ * segments makes such input a bad request here rather than a not-found later,
+ * while a well-formed but unmapped `namespace.leaf` still resolves to a
+ * not-found.
  */
-const DOTTED_PATH = /^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)+$/
+const DOTTED_PATH = /^[A-Za-z_][A-Za-z0-9_]*\.[A-Za-z_][A-Za-z0-9_]*$/
 
 /**
  * Schema for the `path` query of the access reads: a trimmed, length-capped
- * dotted-identifier string of at least two segments.
+ * `namespace.leaf` dotted-identifier pair.
  */
 export const pathQuerySchema = z.string().trim().min(1).max(MAX_PATH_LENGTH).regex(DOTTED_PATH)
 

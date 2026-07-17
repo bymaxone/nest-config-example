@@ -56,6 +56,16 @@ describe('pathQuerySchema', () => {
     expect(pathQuerySchema.safeParse('server..port').success).toBe(false)
   })
 
+  it('rejects a path deeper than two segments', () => {
+    /**
+     * Too-deep scenario. The mapping is derived over exactly two levels and the
+     * resolver reads exactly two, so a three-segment value can never map to a
+     * known leaf; it is a bad request here rather than a not-found later.
+     */
+    expect(pathQuerySchema.safeParse('nested.diagnostics.slowMillis').success).toBe(false)
+    expect(pathQuerySchema.safeParse('a.b.c').success).toBe(false)
+  })
+
   it('rejects a blank path', () => {
     /**
      * Blank scenario. An empty or whitespace-only value is trimmed away and
