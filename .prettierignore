@@ -1,0 +1,6 @@
+pnpm-lock.yaml
+# Hand-authored reference docs; not reformatted by Prettier.
+docs/
+dist
+.next
+coverage
