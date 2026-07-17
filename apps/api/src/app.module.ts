@@ -10,6 +10,7 @@
 import { BymaxConfigModule } from '@bymax-one/nest-config'
 import { Module } from '@nestjs/common'
 
+import { AccessModule } from './access/access.module.js'
 import { BootLabModule } from './boot-lab/boot-lab.module.js'
 import { BootStatsModule } from './common/boot-stats.module.js'
 import { buildConfigModuleOptions } from './config/config.options.js'
@@ -32,6 +33,7 @@ import { MappingModule } from './mapping/mapping.module.js'
     BymaxConfigModule.forRootAsync({ useFactory: buildConfigModuleOptions }),
     ConfigTreeModule,
     MappingModule,
+    AccessModule,
     HealthModule,
     BootLabModule,
   ],

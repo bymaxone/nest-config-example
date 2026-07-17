@@ -1,6 +1,6 @@
 # Phase 4: access-composition
 
-> **Status**: 📋 ToDo · **Progress**: 0 / 5 tasks · **Last updated**: 2026-07-06
+> **Status**: 🔄 In Progress · **Progress**: 1 / 5 tasks · **Last updated**: 2026-07-17
 > **Source roadmap**: [`../DEVELOPMENT_PLAN.md`](../DEVELOPMENT_PLAN.md) §5 (Phase 04)
 > **Source spec**: [`../TECHNICAL_SPECIFICATION.md`](../TECHNICAL_SPECIFICATION.md) §10.2, §12.2, §12.3
 
@@ -31,7 +31,7 @@ Code-parallel with Phase 03 by design (disjoint modules); executed in numeric or
 
 | ID  | Task                                                        | Status | Priority | Size | Depends on |
 | --- | ------------------------------------------------------------ | ------ | -------- | ---- | ---------- |
-| 4.1 | Branch + typed access endpoints + inference probes            | 📋     | P0       | M    | Phase 02   |
+| 4.1 | Branch + typed access endpoints + inference probes            | ✅     | P0       | M    | Phase 02   |
 | 4.2 | Immutability probe endpoint                                   | 📋     | P0       | S    | 4.1        |
 | 4.3 | Downstream factory wiring (`BYMAX_CONFIG` pattern)            | 📋     | P0       | M    | 4.1        |
 | 4.4 | Scoped module (`forRoot`, `isGlobal: false`) + strict metadata | 📋    | P0       | M    | 4.1        |
@@ -41,7 +41,7 @@ Code-parallel with Phase 03 by design (disjoint modules); executed in numeric or
 
 ### Task 4.1: Branch + typed access endpoints + inference probes
 
-- **Status**: 📋 ToDo
+- **Status**: ✅ Done
 - **Priority**: P0
 - **Size**: M
 - **Depends on**: Phase 02
@@ -51,21 +51,26 @@ Code-parallel with Phase 03 by design (disjoint modules); executed in numeric or
 `access/` endpoints for `get`, `has`, `getAll`, plus the compile-time probe file pinning the
 dot-path inference contract (valid paths infer, invalid paths are compile errors).
 
+> **Reconciliation:** the probe file is named `inference.probe.ts`, not `inference-probe.ts` as
+> originally drafted here, so its path matches the repository's CI-enforced `@ts-expect-error`
+> suppression gate, which greps for a literal `.probe.` filename segment. Functionally identical to
+> the original description; only the filename changed.
+
 #### Acceptance criteria
 
-- [ ] Branch `feat/phase-04-access-composition` created with `git switch -c`.
-- [ ] `GET /access/get?path=` (whitelisted against the mapping table, returns value + runtime
+- [x] Branch `feat/phase-04-access-composition` created with `git switch -c`.
+- [x] `GET /access/get?path=` (whitelisted against the mapping table, returns value + runtime
       type; secret paths masked per app policy), `GET /access/has?path=` (exercised with
       `mail.replyTo` present and absent), `GET /access/all` (masked tree, distinct from
       `/config/tree` by including runtime type annotations).
-- [ ] `src/access/inference-probe.ts`: valid-path `get` calls typed without casts AND
+- [x] `src/access/inference.probe.ts`: valid-path `get` calls typed without casts AND
       `@ts-expect-error`-annotated invalid path + wrong-type assignments; compiled by CI
       typecheck.
-- [ ] Unit specs (service against `createTestConfig`) with scenario comments.
+- [x] Unit specs (service against `createTestConfig`) with scenario comments.
 
 #### Files to create / modify
 
-- `apps/api/src/access/*` (module, controller, service, inference-probe.ts) · matching `*.spec.ts`
+- `apps/api/src/access/*` (module, controller, service, inference.probe.ts) · matching `*.spec.ts`
 
 #### Agent prompt
 
@@ -425,3 +430,4 @@ Completion Protocol:
 ## Completion log
 
 <!-- Append-only: - N.M ✅ YYYY-MM-DD <one-line summary> -->
+- 4.1 ✅ 2026-07-17 access/ get/has/all endpoints over a mapping-derived whitelist, plus the compile-time inference.probe.ts pinning `ConfigService.get`'s dot-path contract.
