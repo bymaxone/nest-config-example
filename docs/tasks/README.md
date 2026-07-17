@@ -12,15 +12,18 @@ self-contained: context, rules-of-phase, reference docs, task index, tasks (each
 
 ## External precondition (not a phase)
 
-`@bymax-one/nest-config` is developed in its own repository and is **not yet published**. Before
-executing Phase 01 or anything after it, verify:
+`@bymax-one/nest-config` is developed in its own repository. **Npm publication is deferred
+(decision of 2026-07-17)**: the documented interim route is in effect and `apps/api` consumes a
+`file:` link to the **built** sibling checkout (`file:../../../nest-config`, v0.1.0). Before
+executing Phase 01 or anything after it, verify the build artifacts exist:
 
 ```
-npm view @bymax-one/nest-config version
+test -f ../nest-config/dist/index.mjs && test -f ../nest-config/dist/testing/index.mjs
 ```
 
-While that fails, Phase 01+ is ⛔ Blocked (the plan documents the interim built-`file:`-link
-option and its tracked switch back to `^0.1.0`). Phase 00 is never blocked.
+If missing, rebuild with `pnpm --dir ../nest-config build` (path relative to this repo's root).
+No phase is blocked on publication; the semver switch to `^0.1.0` is a tracked follow-up when the
+package publishes. Phase 00 is never blocked.
 
 ## Phase files (folder index)
 
@@ -81,7 +84,7 @@ done holds, and the phase PR is merged.
 ### Blocked / review
 
 - Blocked: `Status: ⛔` + `> **Blocker:** ...` under the task header (for Phase 01+, name the
-  failing `npm view` check verbatim); no destructive commits.
+  failing build-artifact check verbatim); no destructive commits.
 - Acceptance failing after 2 red-green cycles: `Status: 👀` + an inline note.
 
 ## Project-wide constraints (every task)

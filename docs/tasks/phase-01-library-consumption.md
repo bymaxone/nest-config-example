@@ -3,9 +3,11 @@
 > **Status**: 📋 ToDo · **Progress**: 0 / 4 tasks · **Last updated**: 2026-07-06
 > **Source roadmap**: [`../DEVELOPMENT_PLAN.md`](../DEVELOPMENT_PLAN.md) §5 (Phase 01)
 > **Source spec**: [`../TECHNICAL_SPECIFICATION.md`](../TECHNICAL_SPECIFICATION.md) §4, §7, §8
-> **⛔ External gate**: this phase MUST NOT start until `npm view @bymax-one/nest-config version`
-> succeeds (or the documented interim built-`file:`-link option is deliberately chosen, with the
-> semver switch tracked as part of task 1.1).
+> **External gate (route chosen 2026-07-17)**: npm publication is deferred; the documented
+> interim built-`file:`-link route is in effect. This phase MUST NOT start until the sibling
+> build artifacts exist (`../nest-config/dist/index.mjs`, `dist/index.d.ts`,
+> `dist/testing/index.mjs`; rebuild with `pnpm --dir ../nest-config build`). The semver switch
+> to npm `^0.1.0` is deferred until the package publishes, with the note recorded by task 1.1.
 
 ## Context
 
@@ -55,11 +57,11 @@ declare the library plus its four required peers in `apps/api`.
 
 #### Acceptance criteria
 
-- [ ] `npm view @bymax-one/nest-config version` output recorded in the PR body (or the interim
-      `file:` decision recorded with its tracked switch-back note).
+- [ ] The interim `file:` decision (2026-07-17, npm publication deferred) recorded in the PR body
+      with its tracked switch-back note, plus the verified build-artifact check output.
 - [ ] Branch `feat/phase-01-library-consumption` created with `git switch -c`.
 - [ ] `apps/api/package.json`: name `@nest-config-example/api`, `"type": "module"`, dependency
-      `@bymax-one/nest-config` (`^0.1.0` or the interim link), plus `@nestjs/common ^11`,
+      `@bymax-one/nest-config` (the interim `file:../../../nest-config` link), plus `@nestjs/common ^11`,
       `@nestjs/core ^11`, `reflect-metadata ^0.2`, `zod ^4`; scripts `typecheck`, `lint`, `test`
       (placeholder-tolerant until Phase 02 adds real code).
 - [ ] `apps/web/package.json`: name `@nest-config-example/web`, **no** library dependency, Next 16 +
@@ -74,7 +76,7 @@ declare the library plus its four required peers in `apps/api`.
 #### Agent prompt
 
 ````
-You are a senior TypeScript engineer wiring an example app to consume a freshly published library.
+You are a senior TypeScript engineer wiring an example app to consume a freshly built library.
 
 PROJECT: nest-config-example, reference app for @bymax-one/nest-config (NestJS 11, Zod 4 env
 validation, subpaths `.` and `./testing`, required peers @nestjs/common ^11, @nestjs/core ^11,
@@ -84,10 +86,12 @@ CURRENT PHASE: 1 (library-consumption) - Task 1.1 of 4 (FIRST)
 
 PRECONDITIONS
 - Phase 00 merged (toolchain + CI live on main).
-- EXTERNAL GATE: run `npm view @bymax-one/nest-config version`. If it FAILS and no built sibling
-  checkout is available for the documented interim file: link, STOP: set Phase 01 to ⛔ in
-  docs/DEVELOPMENT_PLAN.md §1 with the failing command in Blockers, commit that dashboard update
-  on main, and report. Do not scaffold anything speculative.
+- EXTERNAL GATE (route chosen 2026-07-17: npm publication deferred, interim file: link in
+  effect): run `test -f ../nest-config/dist/index.mjs && test -f ../nest-config/dist/index.d.ts
+  && test -f ../nest-config/dist/testing/index.mjs`. If it fails, try
+  `pnpm --dir ../nest-config build`; if the artifacts still do not exist, STOP: set Phase 01 to
+  ⛔ in docs/DEVELOPMENT_PLAN.md §1 with the failing check in Blockers, commit that dashboard
+  update on main, and report. Do not scaffold anything speculative.
 
 REQUIRED READING (only these):
 - docs/TECHNICAL_SPECIFICATION.md §8 (Library Consumption)
@@ -100,8 +104,9 @@ DELIVERABLES
 
 1. Branch: `git switch -c feat/phase-01-library-consumption`.
 2. `apps/api`: package.json (name @nest-config-example/api, type module, engines node >=24,
-   the library dependency at ^0.1.0 [or the interim file: link with an inline JSONC-style note in
-   the PR body, not in the json], the four peer packages as real dependencies, scripts typecheck
+   the library dependency as the interim link `"@bymax-one/nest-config": "file:../../../nest-config"`
+   [switch-back note to ^0.1.0 goes in the PR body, not in the json], the four peer packages as
+   real dependencies, scripts typecheck
    `tsc --noEmit` / lint / test tolerant of no tests yet) and tsconfig.json extending
    ../../tsconfig.base.json with emitDecoratorMetadata + experimentalDecorators true.
 3. `apps/web`: package.json (name @nest-config-example/web, private, typecheck/lint scripts only)
@@ -332,8 +337,8 @@ DELIVERABLES
 1. Re-run: `pnpm install`, `pnpm -r typecheck`, `pnpm --filter @nest-config-example/api test`.
 2. Dashboards: this file header (✅, 4/4), plan §1 (P1 row, totals, Active phase -> P2),
    tasks/README mirror. Commit `docs(plan): mark phase 01 complete (1.4)`.
-3. `gh pr create` with a professional title/body (include the recorded npm view output or the
-   interim-link decision). Request the GitHub Copilot code review
+3. `gh pr create` with a professional title/body (include the interim-link decision of 2026-07-17
+   and its switch-back note). Request the GitHub Copilot code review
    (`gh pr edit --add-reviewer copilot-pull-request-reviewer[bot]` or the UI). Address every
    finding; re-push.
 4. Merge on green: `gh pr merge --squash --delete-branch`; verify the branch is gone remotely and
