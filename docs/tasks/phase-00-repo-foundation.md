@@ -1,6 +1,6 @@
 # Phase 0: repo-foundation
 
-> **Status**: 🔄 In Progress · **Progress**: 2 / 5 tasks · **Last updated**: 2026-07-17
+> **Status**: 🔄 In Progress · **Progress**: 3 / 5 tasks · **Last updated**: 2026-07-17
 > **Source roadmap**: [`../DEVELOPMENT_PLAN.md`](../DEVELOPMENT_PLAN.md) §5 (Phase 00)
 > **Source spec**: [`../TECHNICAL_SPECIFICATION.md`](../TECHNICAL_SPECIFICATION.md) §6, §17
 
@@ -33,7 +33,7 @@ needs them).
 | --- | ------------------------------------------------------ | ------ | -------- | ---- | ---------- |
 | 0.1 | Branch + root workspace and TypeScript toolchain       | ✅     | P0       | S    | none       |
 | 0.2 | Lint, format, and commit governance                    | ✅     | P0       | S    | 0.1        |
-| 0.3 | Community files and repo hygiene                       | 📋     | P1       | S    | 0.1        |
+| 0.3 | Community files and repo hygiene                       | ✅     | P1       | S    | 0.1        |
 | 0.4 | CI workflows: `ci.yml` day one + public-gated security | 📋     | P0       | M    | 0.2        |
 | 0.5 | Phase close: audit, dashboards, PR with Copilot review | 📋     | P0       | S    | 0.1..0.4   |
 
@@ -212,7 +212,7 @@ Completion Protocol:
 
 ### Task 0.3: Community files and repo hygiene
 
-- **Status**: 📋 ToDo
+- **Status**: ✅ Done
 - **Priority**: P1
 - **Size**: S
 - **Depends on**: 0.1
@@ -224,14 +224,14 @@ editor config. Written as if the repo were public today (it will be).
 
 #### Acceptance criteria
 
-- [ ] `LICENSE` (MIT, Bymax One); `README.md` stub (name, one-paragraph purpose, links to the three
+- [x] `LICENSE` (MIT, Bymax One); `README.md` stub (name, one-paragraph purpose, links to the three
       docs, "under construction" note without phase references); `CHANGELOG.md` (Keep a Changelog
       header, Unreleased section).
-- [ ] `CONTRIBUTING.md` (setup, scripts, branch/PR flow incl. Copilot review, commit template) and
+- [x] `CONTRIBUTING.md` (setup, scripts, branch/PR flow incl. Copilot review, commit template) and
       `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1 by reference, never transcribed).
-- [ ] `CLAUDE.md` + `AGENTS.md` stubs pointing agents at `docs/` and the tasks README execution
+- [x] `CLAUDE.md` + `AGENTS.md` stubs pointing agents at `docs/` and the tasks README execution
       guide.
-- [ ] `renovate.json` (weekend schedule, group `@bymax-one/*`, pin GitHub Actions digests) and
+- [x] `renovate.json` (weekend schedule, group `@bymax-one/*`, pin GitHub Actions digests) and
       `.editorconfig`.
 
 #### Files to create / modify
@@ -467,3 +467,4 @@ Completion Protocol:
 
 - 0.1 ✅ 2026-07-17 Root pnpm workspace scaffolded: package.json, pnpm-workspace.yaml, .nvmrc, .npmrc, tsconfig.base.json, .gitignore; pnpm install and all fan-out scripts exit 0 with zero packages.
 - 0.2 ✅ 2026-07-17 ESLint 9 flat config, Prettier, husky pre-commit/commit-msg, commitlint, lint-staged, and .gitmessage wired; hook rejects a non-conventional commit message and accepts a valid one.
+- 0.3 ✅ 2026-07-17 Community baseline added: LICENSE, README, CHANGELOG, CONTRIBUTING, CODE_OF_CONDUCT, CLAUDE.md/AGENTS.md, renovate.json, .editorconfig.

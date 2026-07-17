@@ -1,0 +1,21 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "dependencyDashboard": true,
+  "schedule": ["every weekend"],
+  "packageRules": [
+    {
+      "description": "Group all @bymax-one/* library updates into a single weekly PR; majors stay ungrouped for deliberate review.",
+      "matchPackageNames": ["@bymax-one/**"],
+      "groupName": "bymax-one libraries",
+      "separateMajorMinor": true,
+      "automerge": false
+    },
+    {
+      "description": "Group all GitHub Actions digest bumps into a single weekly PR.",
+      "matchManagers": ["github-actions"],
+      "groupName": "GitHub Actions",
+      "schedule": ["every weekend"]
+    }
+  ]
+}
