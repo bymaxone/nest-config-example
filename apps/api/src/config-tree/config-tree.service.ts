@@ -22,7 +22,7 @@ import type { AppConfig } from '../config/env.schema.js'
 export interface ConfigMeta {
   /** The top-level namespace names of the validated configuration. */
   readonly namespaces: readonly string[]
-  /** The number of two-level leaves across all namespaces. */
+  /** The number of two-level leaves present in the validated tree; an unset optional leaf is not counted. */
   readonly leafCount: number
   /** Whether the app registered the config module in strict mode. */
   readonly strict: boolean

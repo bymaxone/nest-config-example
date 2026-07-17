@@ -1,0 +1,102 @@
+/**
+ * @fileoverview Derives the path -> environment-variable table straight from the
+ * schema, so the mapping is always the source of truth and never a hand-kept
+ * duplicate. It walks exactly the two levels the library's dot-path convention
+ * uses: each `namespace.leaf` becomes one row carrying its derived (or
+ * overridden) variable name, coerced type, default presence, and override flag.
+ * The deeper diagnostics group therefore appears as the single `nested.diagnostics`
+ * leaf, honestly reflecting that the library maps it to one `NESTED_DIAGNOSTICS`
+ * name and never descends further.
+ * @layer Service
+ */
+
+import { Injectable } from '@nestjs/common'
+import { z } from 'zod'
+
+import { isRecord } from '../common/is-record.js'
+import { envSchema } from '../config/env.schema.js'
+
+/** One row of the path -> environment-variable mapping table. */
+export interface MappingRow {
+  /** The two-level `namespace.leaf` configuration path. */
+  readonly path: string
+  /** The resolved environment variable name (derived or `.meta({ env })` override). */
+  readonly variable: string
+  /** The coerced leaf type: string, number, boolean, enum, url, email, or object. */
+  readonly type: string
+  /** Whether the leaf declares a default. */
+  readonly hasDefault: boolean
+  /** Whether the variable name comes from a `.meta({ env })` override. */
+  readonly overridden: boolean
+}
+
+/** Read a JSON-schema node's `properties` object, or an empty record. */
+function readProperties(schema: unknown): Record<string, unknown> {
+  if (!isRecord(schema)) return {}
+  return isRecord(schema.properties) ? schema.properties : {}
+}
+
+/** Insert an underscore at each camelCase boundary of a single path segment. */
+function camelToSnake(segment: string): string {
+  return segment.replace(/([a-z0-9])([A-Z])/g, '$1_$2')
+}
+
+/** Derive the deterministic SCREAMING_SNAKE_CASE variable name for a path. */
+function toEnvName(namespace: string, leaf: string): string {
+  return [namespace, leaf].map(camelToSnake).join('_').toUpperCase()
+}
+
+/** Classify a leaf's JSON-schema node into the mapping's coarse type label. */
+function classifyType(leaf: Record<string, unknown>): string {
+  if ('enum' in leaf) return 'enum'
+  if (leaf.format === 'uri') return 'url'
+  if (leaf.format === 'email') return 'email'
+  const type = leaf.type
+  if (type === 'integer' || type === 'number') return 'number'
+  if (type === 'boolean') return 'boolean'
+  if (type === 'object') return 'object'
+  return 'string'
+}
+
+/** Build one mapping row from a leaf's JSON-schema node. */
+function buildRow(namespace: string, leaf: string, node: unknown): MappingRow {
+  const schema = isRecord(node) ? node : {}
+  const override = typeof schema.env === 'string' ? schema.env : undefined
+  return {
+    path: `${namespace}.${leaf}`,
+    variable: override ?? toEnvName(namespace, leaf),
+    type: classifyType(schema),
+    hasDefault: 'default' in schema,
+    overridden: override !== undefined,
+  }
+}
+
+/** Walk the schema's two levels and produce the mapping rows in schema order. */
+function deriveMappingRows(): MappingRow[] {
+  const namespaces = readProperties(z.toJSONSchema(envSchema, { unrepresentable: 'any' }))
+  const rows: MappingRow[] = []
+  for (const [namespace, namespaceNode] of Object.entries(namespaces)) {
+    for (const [leaf, leafNode] of Object.entries(readProperties(namespaceNode))) {
+      rows.push(buildRow(namespace, leaf, leafNode))
+    }
+  }
+  return rows
+}
+
+/**
+ * Serves the schema-derived path -> environment-variable mapping table.
+ */
+@Injectable()
+export class MappingService {
+  /** Derived once at construction: the schema is static, so are its rows. */
+  private readonly rows: readonly MappingRow[] = deriveMappingRows()
+
+  /**
+   * Return the mapping rows in deterministic schema order.
+   *
+   * @returns The frozen list of `namespace.leaf` mapping rows.
+   */
+  public getRows(): readonly MappingRow[] {
+    return this.rows
+  }
+}
