@@ -368,7 +368,7 @@ rows. Status legend: ✅ planned-covered · ⛔ intentionally not exercised (wit
 | 14 | `ConfigService.getAll()` frozen root                        | Access page tree view; immutability probe                                        | ✅     |
 | 15 | `ConfigService.has(path)`                                   | Access page; optional-leaf demo                                                  | ✅     |
 | 16 | `BYMAX_CONFIG` token (factory wiring)                       | `downstream/` module receives options built from the frozen config               | ✅     |
-| 17 | `BYMAX_CONFIG_OPTIONS` token                                | `config-tree/` meta endpoint reports resolved options (schema name, strict flag) | ✅     |
+| 17 | `BYMAX_CONFIG_OPTIONS` token                                | Shipped module registers this token internally and does not export it for downstream injection; `config-tree/` meta reports the strict flag from the app's own registration constant instead | 🟡     |
 | 18 | Deep-freeze immutability                                    | mutation attempt endpoint returns the thrown `TypeError` proof                    | ✅     |
 | 19 | Validation runs once, at bootstrap                          | health endpoint exposes boot-recorded validation duration + a counter proving no revalidation per request | ✅     |
 | 20 | Fail-fast: process never binds a port on invalid env        | Boot Lab probes: non-zero exit before any listen                                  | ✅     |

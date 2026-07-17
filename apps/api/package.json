@@ -15,19 +15,27 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --no-error-on-unmatched-pattern",
-    "test": "NODE_OPTIONS=--experimental-vm-modules jest"
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsc -p tsconfig.build.json && node --env-file=.env.example dist/main.js",
+    "start": "node dist/main.js",
+    "test": "NODE_OPTIONS=--experimental-vm-modules jest",
+    "test:e2e": "NODE_OPTIONS=--experimental-vm-modules jest -c jest.e2e.config.cjs"
   },
   "dependencies": {
     "@bymax-one/nest-config": "file:../../../nest-config",
     "@nestjs/common": "^11.0.0",
     "@nestjs/core": "^11.0.0",
+    "@nestjs/platform-express": "^11.0.0",
     "reflect-metadata": "^0.2.0",
     "zod": "^4.0.0"
   },
   "devDependencies": {
     "@jest/globals": "^30.3.0",
+    "@nestjs/testing": "^11.0.0",
     "@types/node": "^25.6.0",
+    "@types/supertest": "^6.0.0",
     "jest": "^30.3.0",
+    "supertest": "^7.0.0",
     "ts-jest": "^29.4.9"
   }
 }
