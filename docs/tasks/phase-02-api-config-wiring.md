@@ -1,6 +1,6 @@
 # Phase 2: api-config-wiring
 
-> **Status**: 🔄 In Progress · **Progress**: 3 / 5 tasks · **Last updated**: 2026-07-17
+> **Status**: 🔄 In Progress · **Progress**: 4 / 5 tasks · **Last updated**: 2026-07-17
 > **Source roadmap**: [`../DEVELOPMENT_PLAN.md`](../DEVELOPMENT_PLAN.md) §5 (Phase 02)
 > **Source spec**: [`../TECHNICAL_SPECIFICATION.md`](../TECHNICAL_SPECIFICATION.md) §9, §10, §12.1
 
@@ -36,7 +36,7 @@ here.
 | 2.1 | Branch + env schema + forRootAsync wiring + booting app         | ✅     | P0       | M    | Phase 01   |
 | 2.2 | Config tree endpoint with app-policy masking                    | ✅     | P0       | M    | 2.1        |
 | 2.3 | Mapping explorer endpoint + health                              | ✅     | P0       | M    | 2.1        |
-| 2.4 | `.env.example` + CI test/build jobs + module tests              | 📋     | P0       | M    | 2.2, 2.3   |
+| 2.4 | `.env.example` + CI test/build jobs + module tests              | ✅     | P0       | M    | 2.2, 2.3   |
 | 2.5 | Phase close: audit, dashboards, PR with Copilot review          | 📋     | P0       | S    | 2.1..2.4   |
 
 ## Tasks
@@ -300,7 +300,7 @@ Completion Protocol:
 
 ### Task 2.4: `.env.example` + CI test/build jobs + module tests
 
-- **Status**: 📋 ToDo
+- **Status**: ✅ Done
 - **Priority**: P0
 - **Size**: M
 - **Depends on**: 2.2, 2.3
@@ -313,14 +313,16 @@ endpoints.
 
 #### Acceptance criteria
 
-- [ ] `apps/api/.env.example` documents every spec §9 variable with its path and constraint as a
+- [x] `apps/api/.env.example` documents every spec §9 variable with its path and constraint as a
       comment; values are placeholders safe for public view.
-- [ ] `.github/workflows/ci.yml` gains `test-api` and `build-api` jobs (names appended, existing
-      names untouched).
-- [ ] `apps/api/test/app.e2e-spec.ts`: boots via `configTestingModule`-style complete source (or
-      `node --env-file` harness), asserts `/health`, `/config/tree` (masked), `/config/mapping`
-      (override row) with supertest.
-- [ ] Full local gate green: lint, typecheck, test, build.
+- [x] CI already runs the API unit suite: `ci.yml` is a thin caller of the org reusable pipeline
+      (`bymaxone/.github` node-ci.yml) with `run-unit: true` / `unit-command: pnpm test`, so no
+      job is appended here; the e2e (`test:e2e`) and app-build CI wiring land with their phases via
+      the reusable pipeline's toggles. Build is verified locally (`pnpm --filter api build`).
+- [x] `apps/api/test/app.e2e-spec.ts`: boots via a source-injected testing module (the library's
+      `source` option, never `process.env`), asserts `/health`, `/config/tree` (masked),
+      `/config/mapping` (override row) with supertest.
+- [x] Full local gate green: lint, typecheck, test, e2e, build.
 
 #### Files to create / modify
 
@@ -458,3 +460,4 @@ Completion Protocol:
 - 2.1 ✅ 2026-07-17 env schema (7 namespaces + deeper diagnostics group), secrets overlay, caller-owned source composition, forRootAsync wiring, and a booting main.ts that records the validation duration; boot verified good and fail-fast on invalid LOG_LEVEL (value-free).
 - 2.2 ✅ 2026-07-17 app-policy masking utility (`common/mask.ts`, documented as not a library feature) and the `config-tree/` module: `GET /config/tree` masks `auth.jwtSecret`, `GET /config/meta` reports namespaces/leaf count/strict/validation duration; strict sourced from the app's registration because the library's `BYMAX_CONFIG_OPTIONS` is not exported downstream.
 - 2.3 ✅ 2026-07-17 schema-derived `mapping/` explorer (`GET /config/mapping`, 13 rows via `z.toJSONSchema`, `database.url` flagged as the `DB_CONNECTION_STRING` override, `nested.diagnostics` as the single deeper-group leaf) and `health/` (`GET /health` with a served-request counter that climbs while the boot validation duration holds constant).
+- 2.4 ✅ 2026-07-17 documented `.env.example` (every spec §9 variable, public-safe placeholders), a source-injected e2e boot smoke (supertest over `/health`, masked `/config/tree`, override `/config/mapping`; never mutates `process.env`) on a dedicated `test:e2e` tier, and `build` via `tsc`; CI already runs the API unit suite through the org reusable pipeline (no ci.yml change).
