@@ -26,8 +26,7 @@ jobs:
     uses: bymaxone/.github/.github/workflows/node-ci.yml@v1
     with:
       library-repo: bymaxone/nest-config
-      # The web production build runs; the Playwright web journeys do not yet
-      # exist and stay off until they land.
+      # The web production build runs; the Playwright web journeys are not run.
       has-web: true
       # The unit job runs the API subpath-resolution probes and the web
       # dashboard's Vitest suite (the root `pnpm test` recurses into every

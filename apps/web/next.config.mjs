@@ -15,6 +15,21 @@ import { fileURLToPath } from 'node:url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
+/**
+ * The API origin the dashboard is allowed to reach, normalized to a bare origin
+ * so a path, whitespace, or CSP delimiter in `NEXT_PUBLIC_API_URL` can neither
+ * break nor widen the CSP. Falls back to the local dev API (matching
+ * lib/api-client.ts) when the variable is unset or unparseable.
+ */
+const apiOrigin = (() => {
+  const raw = process.env['NEXT_PUBLIC_API_URL'] ?? 'http://localhost:3001'
+  try {
+    return new URL(raw).origin
+  } catch {
+    return 'http://localhost:3001'
+  }
+})()
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // Pins the workspace root explicitly so Turbopack never has to guess between
@@ -47,10 +62,9 @@ const nextConfig = {
               "default-src 'self'",
               // Unsafe-inline is required for RSC streaming and React hydration in Next.js.
               "script-src 'self' 'unsafe-inline'",
-              // The API origin must match lib/api-client.ts, which falls back to
-              // the local dev API when NEXT_PUBLIC_API_URL is unset; otherwise the
-              // browser blocks the cross-origin fetches this dashboard depends on.
-              `connect-src 'self' ${process.env['NEXT_PUBLIC_API_URL'] ?? 'http://localhost:3001'}`,
+              // Allow the dashboard's cross-origin fetches to the API origin
+              // (normalized above); without it the browser blocks the data fetches.
+              `connect-src 'self' ${apiOrigin}`,
               "img-src 'self' data:",
               "style-src 'self' 'unsafe-inline'",
               "font-src 'self'",
