@@ -1,0 +1,72 @@
+/**
+ * @fileoverview Read-only views over the validated configuration for the
+ * dashboard: the masked tree and a small metadata summary. The masking is
+ * application policy applied here on the way out; the strict flag is read from
+ * this application's own registration constant because the library's
+ * `BYMAX_CONFIG_OPTIONS` token is registered internally and not exported for
+ * downstream injection.
+ * @layer Service
+ */
+
+import { ConfigService } from '@bymax-one/nest-config'
+import { Inject, Injectable } from '@nestjs/common'
+
+import type { BootStats } from '../common/boot-stats.js'
+import { BOOT_STATS } from '../common/boot-stats.js'
+import { isRecord } from '../common/is-record.js'
+import { maskConfigTree, SECRET_PATHS } from '../common/mask.js'
+import { APP_CONFIG_STRICT } from '../config/config.options.js'
+import type { AppConfig } from '../config/env.schema.js'
+
+/** The metadata summary returned by `GET /config/meta`. */
+export interface ConfigMeta {
+  /** The top-level namespace names of the validated configuration. */
+  readonly namespaces: readonly string[]
+  /** The number of two-level leaves across all namespaces. */
+  readonly leafCount: number
+  /** Whether the app registered the config module in strict mode. */
+  readonly strict: boolean
+  /** The boot-recorded validation duration in milliseconds. */
+  readonly validationDurationMs: number
+}
+
+/**
+ * Builds the masked configuration tree and the metadata summary.
+ */
+@Injectable()
+export class ConfigTreeService {
+  public constructor(
+    @Inject(ConfigService) private readonly config: ConfigService<AppConfig>,
+    @Inject(BOOT_STATS) private readonly bootStats: BootStats,
+  ) {}
+
+  /**
+   * Return the frozen configuration with secret leaves masked by app policy.
+   *
+   * @returns A structural copy of the config tree with secrets replaced.
+   */
+  public getMaskedTree(): Record<string, unknown> {
+    return maskConfigTree(this.config.getAll(), SECRET_PATHS)
+  }
+
+  /**
+   * Return the namespaces, leaf count, strict flag, and validation duration.
+   *
+   * @returns The metadata summary consumed by the overview dashboard.
+   */
+  public getMeta(): ConfigMeta {
+    const tree = this.config.getAll()
+    const namespaces = Object.keys(tree)
+    const leafCount = namespaces.reduce<number>((count, namespace) => {
+      const group = (tree as Record<string, unknown>)[namespace]
+      return count + (isRecord(group) ? Object.keys(group).length : 0)
+    }, 0)
+
+    return {
+      namespaces,
+      leafCount,
+      strict: APP_CONFIG_STRICT,
+      validationDurationMs: this.bootStats.validationDurationMs,
+    }
+  }
+}

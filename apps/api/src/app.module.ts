@@ -12,6 +12,7 @@ import { Module } from '@nestjs/common'
 
 import { BootStatsModule } from './common/boot-stats.module.js'
 import { buildConfigModuleOptions } from './config/config.options.js'
+import { ConfigTreeModule } from './config-tree/config-tree.module.js'
 
 /**
  * Root module wiring the validated configuration into the DI container.
@@ -26,6 +27,7 @@ import { buildConfigModuleOptions } from './config/config.options.js'
   imports: [
     BootStatsModule,
     BymaxConfigModule.forRootAsync({ useFactory: buildConfigModuleOptions }),
+    ConfigTreeModule,
   ],
 })
 export class AppModule {}

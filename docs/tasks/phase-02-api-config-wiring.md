@@ -1,6 +1,6 @@
 # Phase 2: api-config-wiring
 
-> **Status**: 🔄 In Progress · **Progress**: 1 / 5 tasks · **Last updated**: 2026-07-17
+> **Status**: 🔄 In Progress · **Progress**: 2 / 5 tasks · **Last updated**: 2026-07-17
 > **Source roadmap**: [`../DEVELOPMENT_PLAN.md`](../DEVELOPMENT_PLAN.md) §5 (Phase 02)
 > **Source spec**: [`../TECHNICAL_SPECIFICATION.md`](../TECHNICAL_SPECIFICATION.md) §9, §10, §12.1
 
@@ -34,7 +34,7 @@ here.
 | ID  | Task                                                          | Status | Priority | Size | Depends on |
 | --- | -------------------------------------------------------------- | ------ | -------- | ---- | ---------- |
 | 2.1 | Branch + env schema + forRootAsync wiring + booting app         | ✅     | P0       | M    | Phase 01   |
-| 2.2 | Config tree endpoint with app-policy masking                    | 📋     | P0       | M    | 2.1        |
+| 2.2 | Config tree endpoint with app-policy masking                    | ✅     | P0       | M    | 2.1        |
 | 2.3 | Mapping explorer endpoint + health                              | 📋     | P0       | M    | 2.1        |
 | 2.4 | `.env.example` + CI test/build jobs + module tests              | 📋     | P0       | M    | 2.2, 2.3   |
 | 2.5 | Phase close: audit, dashboards, PR with Copilot review          | 📋     | P0       | S    | 2.1..2.4   |
@@ -137,7 +137,7 @@ Completion Protocol:
 
 ### Task 2.2: Config tree endpoint with app-policy masking
 
-- **Status**: 📋 ToDo
+- **Status**: ✅ Done
 - **Priority**: P0
 - **Size**: M
 - **Depends on**: 2.1
@@ -150,11 +150,13 @@ duration from boot stats).
 
 #### Acceptance criteria
 
-- [ ] `common/mask.ts`: pure, tested masking utility driven by an explicit secret-path list
+- [x] `common/mask.ts`: pure, tested masking utility driven by an explicit secret-path list
       (`auth.jwtSecret`); JSDoc states this is app policy, not a library feature.
-- [ ] `config-tree/` module: controller + service; tree endpoint returns the masked `getAll()`
-      snapshot; meta endpoint injects `BYMAX_CONFIG_OPTIONS` (strict flag) and boot stats.
-- [ ] Both endpoints covered by unit tests (service with `createTestConfig`, controller shape)
+- [x] `config-tree/` module: controller + service; tree endpoint returns the masked `getAll()`
+      snapshot; meta endpoint reports the strict flag (from the app's own registration constant;
+      the shipped `BYMAX_CONFIG_OPTIONS` token is registered internally and not exported for
+      downstream injection) and boot stats.
+- [x] Both endpoints covered by unit tests (service with `createTestConfig`, controller shape)
       with scenario comments.
 
 #### Files to create / modify
@@ -454,3 +456,4 @@ Completion Protocol:
 <!-- Append-only: - N.M ✅ YYYY-MM-DD <one-line summary> -->
 
 - 2.1 ✅ 2026-07-17 env schema (7 namespaces + deeper diagnostics group), secrets overlay, caller-owned source composition, forRootAsync wiring, and a booting main.ts that records the validation duration; boot verified good and fail-fast on invalid LOG_LEVEL (value-free).
+- 2.2 ✅ 2026-07-17 app-policy masking utility (`common/mask.ts`, documented as not a library feature) and the `config-tree/` module: `GET /config/tree` masks `auth.jwtSecret`, `GET /config/meta` reports namespaces/leaf count/strict/validation duration; strict sourced from the app's registration because the library's `BYMAX_CONFIG_OPTIONS` is not exported downstream.
