@@ -20,6 +20,7 @@ import { HealthModule } from './health/health.module.js'
 import { MappingModule } from './mapping/mapping.module.js'
 import { ScopedModule } from './scoped/scoped.module.js'
 import { StrictDemoModule } from './strict-demo/strict-demo.module.js'
+import { TestingCookbookModule } from './testing-cookbook/testing-cookbook.module.js'
 
 /**
  * Root module wiring the validated configuration into the DI container.
@@ -42,6 +43,7 @@ import { StrictDemoModule } from './strict-demo/strict-demo.module.js'
     StrictDemoModule,
     HealthModule,
     BootLabModule,
+    TestingCookbookModule,
   ],
 })
 export class AppModule {}

@@ -29,7 +29,11 @@ function roundMs(durationMs: number): number {
  * The time spanning `NestFactory.create` covers the single configuration
  * validation pass; it is recorded before the port is bound so `/health` and
  * `/config/meta` can report it. Shutdown hooks are enabled so the process
- * terminates cleanly on `SIGTERM`/`SIGINT`.
+ * terminates cleanly on `SIGTERM`/`SIGINT`. CORS is open to any origin
+ * because apps/web calls this API directly, cross-origin, from the browser;
+ * this is safe here because the API is entirely stateless (no cookies, no
+ * sessions, `credentials` stays off) and serves no real secret, matching the
+ * "everything here is fake" security posture documented for this reference app.
  */
 async function bootstrap(): Promise<void> {
   const startedAt = performance.now()
@@ -37,6 +41,7 @@ async function bootstrap(): Promise<void> {
   recordValidationDuration(roundMs(performance.now() - startedAt))
 
   app.enableShutdownHooks()
+  app.enableCors({ origin: true, methods: ['GET', 'POST'] })
 
   const config = app.get<ConfigService<AppConfig>>(ConfigService)
   await app.listen(config.get('server.port'))

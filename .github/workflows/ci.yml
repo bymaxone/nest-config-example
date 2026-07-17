@@ -26,9 +26,11 @@ jobs:
     uses: bymaxone/.github/.github/workflows/node-ci.yml@v1
     with:
       library-repo: bymaxone/nest-config
-      # No web build or web e2e is exercised.
-      has-web: false
-      # The unit job runs the API subpath-resolution probes.
+      # The web production build runs; the Playwright web journeys are not run.
+      has-web: true
+      # The unit job runs the API subpath-resolution probes and the web
+      # dashboard's Vitest suite (the root `pnpm test` recurses into every
+      # package that declares a `test` script).
       run-unit: true
       unit-command: pnpm test
       # The API end-to-end suite runs the Boot Lab spawn scenarios and the
