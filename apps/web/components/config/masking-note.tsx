@@ -11,11 +11,11 @@ import { Card, CardContent } from '@/components/ui/card'
  * Render the masking-policy callout.
  *
  * The text below is the spec's masking-policy note, rendered verbatim on the
- * page: `@bymax-one/nest-config`'s only value-related guarantee is that its
- * validation error reports never contain values. Displaying this valid,
- * running configuration at all is this application's own choice, and masking
- * the leaves it classifies as secrets (`auth.jwtSecret`) is done here, in this
- * app's own `mask.ts`, not by the library.
+ * page: the configuration validation library's only value-related guarantee
+ * is that its validation error reports never contain values. Displaying this
+ * valid, running configuration at all is this application's own choice, and
+ * masking the leaves it classifies as secrets (`auth.jwtSecret`) is done
+ * here, in this app's own `mask.ts`, not by the library.
  */
 export function MaskingNote() {
   return (
@@ -26,8 +26,8 @@ export function MaskingNote() {
           The library&apos;s guarantee is that error reports never contain values. Displaying the
           valid, running configuration is this application&apos;s own choice; this dashboard masks
           leaves the app marks as secrets (<code className="font-mono">auth.jwtSecret</code>) via
-          its own <code className="font-mono">mask.ts</code>, not a feature of
-          @bymax-one/nest-config.
+          its own <code className="font-mono">mask.ts</code>, not a feature of the underlying
+          configuration validation library.
         </p>
       </CardContent>
     </Card>

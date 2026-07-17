@@ -21,7 +21,7 @@ import { AppShell } from '@/components/layout/app-shell'
 export const metadata: Metadata = {
   title: 'nest-config-example',
   description:
-    'Reference dashboard visualizing every demonstration surface of @bymax-one/nest-config: the config tree, mapping, typed access, the Boot Lab, strict mode, and the testing cookbook.',
+    'Reference dashboard visualizing every demonstration surface of the configuration validation API: the config tree, mapping, typed access, the Boot Lab, strict mode, and the testing cookbook.',
 }
 
 interface RootLayoutProps {

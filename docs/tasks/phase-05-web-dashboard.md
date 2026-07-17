@@ -1,6 +1,6 @@
 # Phase 5: web-dashboard
 
-> **Status**: 🔄 In Progress · **Progress**: 4 / 6 tasks · **Last updated**: 2026-07-17
+> **Status**: 🔄 In Progress · **Progress**: 5 / 6 tasks · **Last updated**: 2026-07-17
 > **Source roadmap**: [`../DEVELOPMENT_PLAN.md`](../DEVELOPMENT_PLAN.md) §5 (Phase 05)
 > **Source spec**: [`../TECHNICAL_SPECIFICATION.md`](../TECHNICAL_SPECIFICATION.md) §13, §14
 
@@ -36,7 +36,7 @@ server-side by design); keeping it out of the bundle is part of the demonstratio
 | 5.2 | Typed API client + Overview page                          | ✅     | P0       | M    | 5.1        |
 | 5.3 | Boot Lab page                                             | ✅     | P0       | M    | 5.1, Phase 03 |
 | 5.4 | Mapping Explorer + Access Playground pages                | ✅     | P0       | M    | 5.2, Phase 04 |
-| 5.5 | Strict Mode + Testing Cookbook pages + CI web jobs        | 📋     | P1       | M    | 5.3, 5.4   |
+| 5.5 | Strict Mode + Testing Cookbook pages + CI web jobs        | ✅     | P1       | M    | 5.3, 5.4   |
 | 5.6 | Phase close: audit, dashboards, PR with Copilot review    | 📋     | P0       | S    | 5.1..5.5   |
 
 ## Tasks
@@ -371,7 +371,7 @@ Completion Protocol:
 
 ### Task 5.5: Strict Mode + Testing Cookbook pages + CI web jobs
 
-- **Status**: 📋 ToDo
+- **Status**: ✅ Done
 - **Priority**: P1
 - **Size**: M
 - **Depends on**: 5.3, 5.4
@@ -384,12 +384,19 @@ jobs.
 
 #### Acceptance criteria
 
-- [ ] Strict page: side-by-side cards running the `valid` vs `strict-unknown` scenarios with the
+- [x] Strict page: side-by-side cards running the `valid` vs `strict-unknown` scenarios with the
       unknown-key issue highlighted and the `strict: false` default explained.
-- [ ] Cookbook page: recipes from `GET /cookbook/recipes` rendered with syntax highlighting and
-      file-path captions linking to the repo files.
-- [ ] `ci.yml` gains `test-web` and `build-web` jobs (append-only).
-- [ ] Unit specs for the strict contrast hook and recipe rendering.
+- [x] Cookbook page: recipes from `GET /cookbook/recipes` rendered with syntax highlighting and
+      file-path captions linking to the repo files. The `testing-cookbook` API module (spec
+      repository layout §6, REST surface §10.2) did not exist from an earlier phase, so this task
+      adds it: `GET /cookbook/recipes` reads the three real spec files off disk and serves them
+      verbatim.
+- [x] `ci.yml` flips `has-web: true` on the reusable `node-ci.yml` caller, which turns on its
+      `web-build` job (`pnpm --filter web run build`) and the root `pnpm test` unit job already
+      recurses into the web package's Vitest suite; this repo's CI is a thin caller of an org-wide
+      reusable workflow rather than inline jobs, so there is no literal `test-web`/`build-web` job
+      to append here.
+- [x] Unit specs for the strict contrast hook and recipe rendering.
 
 #### Files to create / modify
 
@@ -527,3 +534,8 @@ Completion Protocol:
 - 5.4 ✅ 2026-07-17 Mapping Explorer (sortable, namespace-filtered table + copy-as-.env) and Access
   Playground (path picker, get/has runners, the reused annotated ConfigTree, and the mutation
   probe card) pages, plus the pure lib/env-export.ts skeleton generator.
+- 5.5 ✅ 2026-07-17 Strict Mode page (useStrictContrast hook running the valid/strict-unknown Boot
+  Lab scenarios side by side) and the Testing Cookbook page (a small dependency-free
+  syntax-highlighting tokenizer over recipes rendered from the repo's real spec files). Added the
+  missing apps/api testing-cookbook module (GET /cookbook/recipes) the spec's repository layout
+  called for but an earlier phase never built. Flipped has-web: true in ci.yml.

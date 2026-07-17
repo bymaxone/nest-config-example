@@ -368,3 +368,41 @@ export interface MutationProbeResult {
 export async function postAccessMutate(): Promise<MutationProbeResult> {
   return unwrap(await request<MutationProbeResult>('/access/mutate', { method: 'POST' }))
 }
+
+/** The response view served by `GET /strict/scenarios`. */
+export interface StrictScenariosView {
+  readonly appStrict: boolean
+  readonly strictScenarioId: string
+  readonly contrastScenarioId: string
+  readonly explanation: string
+}
+
+/**
+ * Fetch the strict-mode metadata: this app's own strict flag plus the
+ * contrasting Boot Lab scenario ids.
+ *
+ * @returns The strict metadata view.
+ * @throws ApiClientError when the API is unreachable or returns a failure.
+ */
+export async function getStrictScenarios(): Promise<StrictScenariosView> {
+  return unwrap(await request<StrictScenariosView>('/strict/scenarios'))
+}
+
+/** One testing cookbook recipe, its metadata plus its real source file's text. */
+export interface CookbookRecipe {
+  readonly id: string
+  readonly title: string
+  readonly description: string
+  readonly filePath: string
+  readonly code: string
+}
+
+/**
+ * Fetch the testing cookbook's recipes.
+ *
+ * @returns The recipes in curated order, each carrying its real source file's text.
+ * @throws ApiClientError when the API is unreachable or returns a failure.
+ */
+export async function getCookbookRecipes(): Promise<readonly CookbookRecipe[]> {
+  return unwrap(await request<readonly CookbookRecipe[]>('/cookbook/recipes'))
+}
