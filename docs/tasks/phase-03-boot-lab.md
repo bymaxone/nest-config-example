@@ -1,6 +1,6 @@
 # Phase 3: boot-lab
 
-> **Status**: 🔄 In Progress · **Progress**: 1 / 5 tasks · **Last updated**: 2026-07-17
+> **Status**: 🔄 In Progress · **Progress**: 2 / 5 tasks · **Last updated**: 2026-07-17
 > **Source roadmap**: [`../DEVELOPMENT_PLAN.md`](../DEVELOPMENT_PLAN.md) §5 (Phase 03)
 > **Source spec**: [`../TECHNICAL_SPECIFICATION.md`](../TECHNICAL_SPECIFICATION.md) §11, §12.4, §15, §18
 
@@ -33,7 +33,7 @@ the report really is the library's, and the planted secret really is proven abse
 | ID  | Task                                                         | Status | Priority | Size | Depends on |
 | --- | ------------------------------------------------------------- | ------ | -------- | ---- | ---------- |
 | 3.1 | Branch + probe binary + scenario registry                      | ✅     | P0       | M    | Phase 02   |
-| 3.2 | Probe runner: spawn, timeout, single-flight, run store          | 📋     | P0       | M    | 3.1        |
+| 3.2 | Probe runner: spawn, timeout, single-flight, run store          | ✅     | P0       | M    | 3.1        |
 | 3.3 | Boot Lab HTTP surface + report extraction + proofs             | 📋     | P0       | M    | 3.2        |
 | 3.4 | Scenario e2e + module-compilation failure harness              | 📋     | P0       | M    | 3.3        |
 | 3.5 | Phase close: audit, dashboards, PR with Copilot review         | 📋     | P0       | S    | 3.1..3.4   |
@@ -135,7 +135,7 @@ Completion Protocol:
 
 ### Task 3.2: Probe runner: spawn, timeout, single-flight, run store
 
-- **Status**: 📋 ToDo
+- **Status**: ✅ Done
 - **Priority**: P0
 - **Size**: M
 - **Depends on**: 3.1
@@ -147,14 +147,14 @@ single-flight rule, classifies outcomes, and stores runs in a bounded ring buffe
 
 #### Acceptance criteria
 
-- [ ] `boot-lab/probe-runner.service.ts`: spawns `node` on the compiled probe with
+- [x] `boot-lab/probe-runner.service.ts`: spawns `node` on the compiled probe with
       `{ env: scenario-only record, timeout }`; never passes the parent env; kills on timeout;
       returns `{ exitCode, stdout, stderr, durationMs, outcome }` where outcome is
       `success | validation-failure | infrastructure`.
-- [ ] Single-flight: a second run request while one is active gets `409`-shaped rejection from the
+- [x] Single-flight: a second run request while one is active gets `409`-shaped rejection from the
       service layer; concurrency proven by a unit test with a slow fake.
-- [ ] `boot-lab/run-store.service.ts`: bounded ring buffer (last 50 runs) with ids and timestamps.
-- [ ] Spawn seam injectable (the child_process call behind a Symbol-token provider) so units mock
+- [x] `boot-lab/run-store.service.ts`: bounded ring buffer (last 50 runs) with ids and timestamps.
+- [x] Spawn seam injectable (the child_process call behind a Symbol-token provider) so units mock
       it; runner covered by unit tests including timeout and infrastructure classification.
 
 #### Files to create / modify
@@ -448,3 +448,4 @@ Completion Protocol:
 <!-- Append-only: - N.M ✅ YYYY-MM-DD <one-line summary> -->
 
 - 3.1 ✅ 2026-07-17 Probe binary + eight-scenario registry; unified probe/app build (dist/probes); all scenarios verified (valid exits 0, failures print the value-free report, planted secret absent).
+- 3.2 ✅ 2026-07-17 Probe runner (explicit-env isolation, hard timeout, single-flight lock, outcome classification), ring-buffer run store, injectable spawn seam; 16 unit specs green.
