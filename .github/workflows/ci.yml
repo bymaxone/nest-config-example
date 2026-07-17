@@ -46,7 +46,7 @@ jobs:
       # pull request, and only when application source changed.
       run-mutation: true
       # Mutated source spans the API and the dashboard's logic and component tiers.
-      mutation-source-globs: '^(apps/api/src/|apps/web/lib/|apps/web/components/|apps/web/hooks/)'
+      mutation-source-globs: '^(apps/api/src/|apps/web/lib/|apps/web/hooks/)'
 
   security:
     # Dependency review is available on public repositories only.

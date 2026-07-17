@@ -10,7 +10,7 @@
 
 // @vitest-environment jsdom
 
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 
 const toastMock = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }))
@@ -31,6 +31,9 @@ const ROWS: readonly MappingRow[] = [
   },
 ]
 
+/** The pristine `navigator.clipboard` descriptor, captured before any stub. */
+const originalClipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard')
+
 /** Install a clipboard stub whose writeText resolves or rejects as given. */
 function stubClipboard(writeText: () => Promise<void>): void {
   Object.defineProperty(navigator, 'clipboard', {
@@ -40,6 +43,16 @@ function stubClipboard(writeText: () => Promise<void>): void {
 }
 
 describe('CopyEnvButton', () => {
+  afterEach(() => {
+    // Restore the pristine clipboard so the stub never leaks into other jsdom
+    // tests and makes them order-dependent.
+    if (originalClipboard) {
+      Object.defineProperty(navigator, 'clipboard', originalClipboard)
+    } else {
+      Reflect.deleteProperty(navigator, 'clipboard')
+    }
+  })
+
   it('raises a success toast after copying the .env skeleton', async () => {
     // Scenario: the clipboard write succeeds.
     // Protects: the try branch and the success toast.
