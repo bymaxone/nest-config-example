@@ -15,7 +15,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --no-error-on-unmatched-pattern",
-    "test": "echo \"no api tests yet\""
+    "test": "NODE_OPTIONS=--experimental-vm-modules jest"
   },
   "dependencies": {
     "@bymax-one/nest-config": "file:../../../nest-config",
@@ -23,5 +23,11 @@
     "@nestjs/core": "^11.0.0",
     "reflect-metadata": "^0.2.0",
     "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@jest/globals": "^30.3.0",
+    "@types/node": "^25.6.0",
+    "jest": "^30.3.0",
+    "ts-jest": "^29.4.9"
   }
 }

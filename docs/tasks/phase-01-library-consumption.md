@@ -1,6 +1,6 @@
 # Phase 1: library-consumption
 
-> **Status**: 🔄 In Progress · **Progress**: 1 / 4 tasks · **Last updated**: 2026-07-17
+> **Status**: 🔄 In Progress · **Progress**: 2 / 4 tasks · **Last updated**: 2026-07-17
 > **Source roadmap**: [`../DEVELOPMENT_PLAN.md`](../DEVELOPMENT_PLAN.md) §5 (Phase 01)
 > **Source spec**: [`../TECHNICAL_SPECIFICATION.md`](../TECHNICAL_SPECIFICATION.md) §4, §7, §8
 > **External gate (route chosen 2026-07-17)**: npm publication is deferred; the documented
@@ -37,7 +37,7 @@ server-side by design, and keeping it out of the web bundle is part of the demon
 | ID  | Task                                                        | Status | Priority | Size | Depends on |
 | --- | ------------------------------------------------------------ | ------ | -------- | ---- | ---------- |
 | 1.1 | Branch + gate check + workspace stubs + dependency wiring     | ✅     | P0       | S    | Phase 00   |
-| 1.2 | Subpath resolution probes (ESM `.` + `./testing`, CJS smoke)  | 📋     | P0       | S    | 1.1        |
+| 1.2 | Subpath resolution probes (ESM `.` + `./testing`, CJS smoke)  | ✅     | P0       | S    | 1.1        |
 | 1.3 | Spec reconciliation against the shipped declarations          | 📋     | P0       | S    | 1.2        |
 | 1.4 | Phase close: audit, dashboards, PR with Copilot review        | 📋     | P0       | S    | 1.1..1.3   |
 
@@ -141,7 +141,7 @@ Completion Protocol:
 
 ### Task 1.2: Subpath resolution probes (ESM `.` + `./testing`, CJS smoke)
 
-- **Status**: 📋 ToDo
+- **Status**: ✅ Done
 - **Priority**: P0
 - **Size**: S
 - **Depends on**: 1.1
@@ -154,14 +154,14 @@ code, the testing subpath from a test file, and a CJS `require` smoke for the du
 
 #### Acceptance criteria
 
-- [ ] `apps/api/src/library-probe.ts` imports `BymaxConfigModule`, `ConfigService`, `defineEnv`,
+- [x] `apps/api/src/library-probe.ts` imports `BymaxConfigModule`, `ConfigService`, `defineEnv`,
       `BymaxConfigValidationError` from `.` and references each symbol.
-- [ ] `apps/api/test/testing-subpath-probe.spec.ts` imports `createTestConfig`,
+- [x] `apps/api/test/testing-subpath-probe.spec.ts` imports `createTestConfig`,
       `configTestingModule` from `./testing` and asserts both are functions (with a scenario
       comment on the `it()`).
-- [ ] `apps/api/test/cjs-require.spec.ts` (or a node --eval verification wired as a script) proves
+- [x] `apps/api/test/cjs-require.spec.ts` (or a node --eval verification wired as a script) proves
       `require('@bymax-one/nest-config')` resolves the CJS artifact.
-- [ ] `pnpm -r typecheck` and the probe specs pass.
+- [x] `pnpm -r typecheck` and the probe specs pass.
 
 #### Files to create / modify
 
@@ -368,3 +368,4 @@ Completion Protocol:
 <!-- Append-only: - N.M ✅ YYYY-MM-DD <one-line summary> -->
 
 - 1.1 ✅ 2026-07-17 Workspace stubs created; `@bymax-one/nest-config` wired as an external `file:` link with its four peers; install links a single copy.
+- 1.2 ✅ 2026-07-17 Added the server-subpath compile-time probe plus ESM `./testing` and CJS `require` runtime probes; typecheck and both suites pass.
