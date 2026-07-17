@@ -47,7 +47,10 @@ const nextConfig = {
               "default-src 'self'",
               // Unsafe-inline is required for RSC streaming and React hydration in Next.js.
               "script-src 'self' 'unsafe-inline'",
-              `connect-src 'self' ${process.env['NEXT_PUBLIC_API_URL'] ?? ''}`,
+              // The API origin must match lib/api-client.ts, which falls back to
+              // the local dev API when NEXT_PUBLIC_API_URL is unset; otherwise the
+              // browser blocks the cross-origin fetches this dashboard depends on.
+              `connect-src 'self' ${process.env['NEXT_PUBLIC_API_URL'] ?? 'http://localhost:3001'}`,
               "img-src 'self' data:",
               "style-src 'self' 'unsafe-inline'",
               "font-src 'self'",
