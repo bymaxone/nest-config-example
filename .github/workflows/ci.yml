@@ -31,8 +31,11 @@ jobs:
       # The unit job runs the API subpath-resolution probes.
       run-unit: true
       unit-command: pnpm test
-      # No API or web end-to-end suite is exercised.
-      run-e2e-api: false
+      # The API end-to-end suite runs the Boot Lab spawn scenarios and the
+      # module-compilation failure harness; it spawns short-lived node probe
+      # processes and needs no datastore. No web end-to-end suite is exercised.
+      run-e2e-api: true
+      e2e-api-command: pnpm --filter @nest-config-example/api run test:e2e
       run-e2e-web: false
 
   security:

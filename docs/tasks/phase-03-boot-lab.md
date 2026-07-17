@@ -1,6 +1,6 @@
 # Phase 3: boot-lab
 
-> **Status**: 🔄 In Progress · **Progress**: 3 / 5 tasks · **Last updated**: 2026-07-17
+> **Status**: 🔄 In Progress · **Progress**: 4 / 5 tasks · **Last updated**: 2026-07-17
 > **Source roadmap**: [`../DEVELOPMENT_PLAN.md`](../DEVELOPMENT_PLAN.md) §5 (Phase 03)
 > **Source spec**: [`../TECHNICAL_SPECIFICATION.md`](../TECHNICAL_SPECIFICATION.md) §11, §12.4, §15, §18
 
@@ -35,7 +35,7 @@ the report really is the library's, and the planted secret really is proven abse
 | 3.1 | Branch + probe binary + scenario registry                      | ✅     | P0       | M    | Phase 02   |
 | 3.2 | Probe runner: spawn, timeout, single-flight, run store          | ✅     | P0       | M    | 3.1        |
 | 3.3 | Boot Lab HTTP surface + report extraction + proofs             | ✅     | P0       | M    | 3.2        |
-| 3.4 | Scenario e2e + module-compilation failure harness              | 📋     | P0       | M    | 3.3        |
+| 3.4 | Scenario e2e + module-compilation failure harness              | ✅     | P0       | M    | 3.3        |
 | 3.5 | Phase close: audit, dashboards, PR with Copilot review         | 📋     | P0       | S    | 3.1..3.4   |
 
 ## Tasks
@@ -301,7 +301,7 @@ Completion Protocol:
 
 ### Task 3.4: Scenario e2e + module-compilation failure harness
 
-- **Status**: 📋 ToDo
+- **Status**: ✅ Done
 - **Priority**: P0
 - **Size**: M
 - **Depends on**: 3.3
@@ -314,13 +314,13 @@ row 23), so the demonstration cannot silently rot.
 
 #### Acceptance criteria
 
-- [ ] `test/boot-lab.e2e-spec.ts`: iterates the registry; for each scenario asserts exit class,
+- [x] `test/boot-lab.e2e-spec.ts`: iterates the registry; for each scenario asserts exit class,
       expected issue codes, and (where applicable) planted-secret absence and hook-output capture;
       probes run **serially**.
-- [ ] `test/validation-error.e2e-spec.ts`: compiles a testing module with a broken source and
+- [x] `test/validation-error.e2e-spec.ts`: compiles a testing module with a broken source and
       asserts rejection with `BymaxConfigValidationError` (code, `issues[]` path/variable/code,
       value-free messages).
-- [ ] Suite green under the repo's sequential/bounded test rules; CI e2e job covers it.
+- [x] Suite green under the repo's sequential/bounded test rules; CI e2e job covers it.
 
 #### Files to create / modify
 
@@ -450,3 +450,4 @@ Completion Protocol:
 - 3.1 ✅ 2026-07-17 Probe binary + eight-scenario registry; unified probe/app build (dist/probes); all scenarios verified (valid exits 0, failures print the value-free report, planted secret absent).
 - 3.2 ✅ 2026-07-17 Probe runner (explicit-env isolation, hard timeout, single-flight lock, outcome classification), ring-buffer run store, injectable spawn seam; 16 unit specs green.
 - 3.3 ✅ 2026-07-17 Boot Lab controller (scenarios/run/runs), shared Zod pipe, feature-flag guard (403), report extractor + proofs (expected codes matched, planted secret absent); 200/400/403/404/409 covered; live curl verified.
+- 3.4 ✅ 2026-07-17 Registry-driven spawn e2e (all 8 scenarios serial: exit class, codes, aggregation count, secret absence, hook capture, legacy naming) + module-compilation harness asserting the structured value-free BymaxConfigValidationError; run-e2e-api enabled in CI.
