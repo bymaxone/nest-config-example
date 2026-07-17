@@ -1,6 +1,6 @@
 # Phase 0: repo-foundation
 
-> **Status**: 🔄 In Progress · **Progress**: 3 / 5 tasks · **Last updated**: 2026-07-17
+> **Status**: 🔄 In Progress · **Progress**: 4 / 5 tasks · **Last updated**: 2026-07-17
 > **Source roadmap**: [`../DEVELOPMENT_PLAN.md`](../DEVELOPMENT_PLAN.md) §5 (Phase 00)
 > **Source spec**: [`../TECHNICAL_SPECIFICATION.md`](../TECHNICAL_SPECIFICATION.md) §6, §17
 
@@ -34,7 +34,7 @@ needs them).
 | 0.1 | Branch + root workspace and TypeScript toolchain       | ✅     | P0       | S    | none       |
 | 0.2 | Lint, format, and commit governance                    | ✅     | P0       | S    | 0.1        |
 | 0.3 | Community files and repo hygiene                       | ✅     | P1       | S    | 0.1        |
-| 0.4 | CI workflows: `ci.yml` day one + public-gated security | 📋     | P0       | M    | 0.2        |
+| 0.4 | CI workflows: `ci.yml` day one + public-gated security | ✅     | P0       | M    | 0.2        |
 | 0.5 | Phase close: audit, dashboards, PR with Copilot review | 📋     | P0       | S    | 0.1..0.4   |
 
 ## Tasks
@@ -301,7 +301,7 @@ Completion Protocol:
 
 ### Task 0.4: CI workflows: `ci.yml` day one + public-gated security
 
-- **Status**: 📋 ToDo
+- **Status**: ✅ Done
 - **Priority**: P0
 - **Size**: M
 - **Depends on**: 0.2
@@ -313,14 +313,16 @@ security workflows that ship now and activate automatically when the repository 
 
 #### Acceptance criteria
 
-- [ ] `.github/workflows/ci.yml`: on `pull_request` + `push` to `main`; jobs `install` (pnpm cache),
+- [x] `.github/workflows/ci.yml`: on `pull_request` + `push` to `main`; jobs `install` (pnpm cache),
       `lint`, `typecheck`, `format`; pnpm/action-setup **before** setup-node with `cache: pnpm`;
       actions pinned by SHA; least-privilege `permissions:` block; structured so later phases append
       `test`, `e2e`, `build` jobs without renaming existing ones (job names are contractual).
-- [ ] `.github/workflows/codeql.yml` + `.github/workflows/scorecard.yml`: jobs carry
+- [x] `.github/workflows/codeql.yml` + `.github/workflows/scorecard.yml`: jobs carry
       `if: github.event.repository.private == false` so they skip (not fail) while private.
-- [ ] `.github/dependabot.yml`: weekly `github-actions` + `npm` ecosystems.
-- [ ] The workflows lint clean (`actionlint` if available) and CI passes on this branch.
+- [x] `.github/dependabot.yml`: weekly `github-actions` + `npm` ecosystems.
+- [x] The workflows lint clean (`actionlint` if available) and CI passes on this branch.
+- [x] `.github/workflows/dependency-review.yml` added on top of the listed deliverables to satisfy
+      spec §18.4's "dependency review on PRs" supply-chain requirement.
 
 #### Files to create / modify
 
@@ -468,3 +470,4 @@ Completion Protocol:
 - 0.1 ✅ 2026-07-17 Root pnpm workspace scaffolded: package.json, pnpm-workspace.yaml, .nvmrc, .npmrc, tsconfig.base.json, .gitignore; pnpm install and all fan-out scripts exit 0 with zero packages.
 - 0.2 ✅ 2026-07-17 ESLint 9 flat config, Prettier, husky pre-commit/commit-msg, commitlint, lint-staged, and .gitmessage wired; hook rejects a non-conventional commit message and accepts a valid one.
 - 0.3 ✅ 2026-07-17 Community baseline added: LICENSE, README, CHANGELOG, CONTRIBUTING, CODE_OF_CONDUCT, CLAUDE.md/AGENTS.md, renovate.json, .editorconfig.
+- 0.4 ✅ 2026-07-17 CI (install/lint/typecheck/format, SHA-pinned), public-gated codeql.yml + scorecard.yml, dependency-review.yml, and dependabot.yml added; actionlint clean.
