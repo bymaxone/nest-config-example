@@ -1,6 +1,6 @@
 # Phase 4: access-composition
 
-> **Status**: 🔄 In Progress · **Progress**: 1 / 5 tasks · **Last updated**: 2026-07-17
+> **Status**: 🔄 In Progress · **Progress**: 2 / 5 tasks · **Last updated**: 2026-07-17
 > **Source roadmap**: [`../DEVELOPMENT_PLAN.md`](../DEVELOPMENT_PLAN.md) §5 (Phase 04)
 > **Source spec**: [`../TECHNICAL_SPECIFICATION.md`](../TECHNICAL_SPECIFICATION.md) §10.2, §12.2, §12.3
 
@@ -32,7 +32,7 @@ Code-parallel with Phase 03 by design (disjoint modules); executed in numeric or
 | ID  | Task                                                        | Status | Priority | Size | Depends on |
 | --- | ------------------------------------------------------------ | ------ | -------- | ---- | ---------- |
 | 4.1 | Branch + typed access endpoints + inference probes            | ✅     | P0       | M    | Phase 02   |
-| 4.2 | Immutability probe endpoint                                   | 📋     | P0       | S    | 4.1        |
+| 4.2 | Immutability probe endpoint                                   | ✅     | P0       | S    | 4.1        |
 | 4.3 | Downstream factory wiring (`BYMAX_CONFIG` pattern)            | 📋     | P0       | M    | 4.1        |
 | 4.4 | Scoped module (`forRoot`, `isGlobal: false`) + strict metadata | 📋    | P0       | M    | 4.1        |
 | 4.5 | Phase close: audit, dashboards, PR with Copilot review        | 📋     | P0       | S    | 4.1..4.4   |
@@ -129,7 +129,7 @@ Completion Protocol:
 
 ### Task 4.2: Immutability probe endpoint
 
-- **Status**: 📋 ToDo
+- **Status**: ✅ Done
 - **Priority**: P0
 - **Size**: S
 - **Depends on**: 4.1
@@ -141,9 +141,9 @@ caught `TypeError` message plus proof the value is unchanged (matrix row 18).
 
 #### Acceptance criteria
 
-- [ ] The endpoint attempts assignment on a nested leaf, catches the `TypeError` (strict-mode
+- [x] The endpoint attempts assignment on a nested leaf, catches the `TypeError` (strict-mode
       frozen-object semantics), and returns `{ threw: true, errorName, message, valueUnchanged: true }`.
-- [ ] A follow-up read confirms the original value; unit spec covers both the throw and the
+- [x] A follow-up read confirms the original value; unit spec covers both the throw and the
       unchanged read.
 
 #### Files to create / modify
@@ -431,3 +431,4 @@ Completion Protocol:
 
 <!-- Append-only: - N.M ✅ YYYY-MM-DD <one-line summary> -->
 - 4.1 ✅ 2026-07-17 access/ get/has/all endpoints over a mapping-derived whitelist, plus the compile-time inference.probe.ts pinning `ConfigService.get`'s dot-path contract.
+- 4.2 ✅ 2026-07-17 POST /access/mutate proves the deep-freeze TypeError and the unchanged snapshot; verified live with a boot + curl smoke.
