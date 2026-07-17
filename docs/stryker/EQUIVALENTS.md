@@ -15,6 +15,7 @@
 | `src/boot-lab/node-probe-spawner.ts` | `child.stderr?.on('data', ...)` | `OptionalChaining` | Same as stdout above. |
 | `src/mapping/mapping.service.ts` | `z.toJSONSchema(envSchema, { unrepresentable: 'any' })` | `ObjectLiteral`, `StringLiteral` | The `envSchema` is fully JSON-representable, so the unrepresentable-handling option is inert; the default and `'any'` produce identical output. It is a forward-looking safeguard. |
 | `src/boot-lab/report-extractor.ts` | `isIssueCode`'s `typeof value === 'string'` guard | `ConditionalExpression` | The guard exists only to narrow `unknown` to `string` for `.includes`; at runtime it is redundant, since a string array's `includes` can never match a non-string, so dropping it yields identical results. |
+| `apps/web/lib/format-config-value.ts` | the explicit `if (value === null) return 'null'` guard | `ConditionalExpression` | A readability shortcut: `JSON.stringify(null)` already returns `'null'`, so null falls through to the stringify branch with the identical result. |
 
 ## Detection note
 

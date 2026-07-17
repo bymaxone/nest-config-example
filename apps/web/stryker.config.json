@@ -12,12 +12,10 @@
     "lib/**/*.ts",
     "hooks/**/*.ts",
     "hooks/**/*.tsx",
-    "components/**/*.tsx",
     "!**/*.test.ts",
     "!**/*.test.tsx",
     "!**/*.d.ts",
-    "!lib/utils.ts",
-    "!components/ui/**"
+    "!lib/utils.ts"
   ],
   "ignorePatterns": [
     ".next",

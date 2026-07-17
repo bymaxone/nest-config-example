@@ -125,6 +125,35 @@ describe('request', () => {
     expect(result).toEqual({ ok: false, status: 502, message: 'request failed with status 502' })
   })
 
+  it('falls back to a generic message for a non-object failure body', async () => {
+    // Scenario: a failure whose JSON body is a bare string, not an object.
+    // Protects: the `typeof body !== 'object'` arm of the envelope guard.
+    stubFetch(new Response(JSON.stringify('just a string'), { status: 500 }))
+
+    const result = await request('/health')
+    expect(result).toEqual({ ok: false, status: 500, message: 'request failed with status 500' })
+  })
+
+  it('falls back to a generic message for a null failure body', async () => {
+    // Scenario: a failure whose JSON body is literally null.
+    // Protects: the `body === null` arm of the envelope guard.
+    stubFetch(new Response(JSON.stringify(null), { status: 500 }))
+
+    const result = await request('/health')
+    expect(result).toEqual({ ok: false, status: 500, message: 'request failed with status 500' })
+  })
+
+  it('sends a JSON content-type header on every request', async () => {
+    // Scenario: any request is issued.
+    // Protects: the default content-type header merged into the fetch init.
+    const mock = stubJson({ ok: true })
+
+    await request('/health')
+
+    const headers = (calledInit(mock).headers ?? {}) as Record<string, string>
+    expect(headers['content-type']).toBe('application/json')
+  })
+
   it('returns a network failure when fetch rejects', async () => {
     // Scenario: the API is unreachable (connection refused, DNS failure).
     // Protects: the catch branch around fetch, status 0.
@@ -164,6 +193,7 @@ describe('unwrap', () => {
       unwrap(failure)
     } catch (error) {
       expect(error).toBeInstanceOf(ApiClientError)
+      expect((error as ApiClientError).name).toBe('ApiClientError')
       expect((error as ApiClientError).status).toBe(404)
       expect((error as ApiClientError).message).toBe('unknown path')
     }
@@ -263,6 +293,28 @@ describe('getMapping', () => {
     stubFetch(new Response(JSON.stringify(rows), { status: 200 }))
 
     await expect(getMapping()).resolves.toEqual(rows)
+  })
+})
+
+describe('read endpoint paths', () => {
+  it('requests each read endpoint at its documented path', async () => {
+    // Scenario: the four parameterless read endpoints are fetched.
+    // Protects: each endpoint's literal path, so none can be blanked to the base URL.
+    let mock = stubJson({})
+    await getHealth()
+    expect(calledUrl(mock)).toBe('http://localhost:3001/health')
+
+    mock = stubJson({})
+    await getConfigMeta()
+    expect(calledUrl(mock)).toBe('http://localhost:3001/config/meta')
+
+    mock = stubJson({})
+    await getConfigTree()
+    expect(calledUrl(mock)).toBe('http://localhost:3001/config/tree')
+
+    mock = stubJson([])
+    await getMapping()
+    expect(calledUrl(mock)).toBe('http://localhost:3001/config/mapping')
   })
 })
 
