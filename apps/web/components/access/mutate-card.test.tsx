@@ -11,7 +11,7 @@
 // @vitest-environment jsdom
 
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, fireEvent } from '@testing-library/react'
 
 const useMutationMock = vi.hoisted(() => vi.fn())
 vi.mock('@tanstack/react-query', () => ({
@@ -98,5 +98,17 @@ describe('MutateCard rendering', () => {
     render(<MutateCard />)
 
     expect(screen.getByRole('button', { name: /attempt mutation/i })).toBeDisabled()
+  })
+
+  it('triggers the mutation when the attempt button is clicked', () => {
+    // Scenario: the user runs the immutability probe.
+    // Protects: the onClick wiring to mutation.mutate().
+    const mutate = vi.fn()
+    useMutationMock.mockReturnValue({ mutate, data: undefined, isError: false, isPending: false })
+    render(<MutateCard />)
+
+    fireEvent.click(screen.getByRole('button', { name: /attempt mutation/i }))
+
+    expect(mutate).toHaveBeenCalledTimes(1)
   })
 })

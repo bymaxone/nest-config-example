@@ -13,7 +13,6 @@ import { Inject, Injectable } from '@nestjs/common'
 
 import type { BootStats } from '../common/boot-stats.js'
 import { BOOT_STATS } from '../common/boot-stats.js'
-import { isRecord } from '../common/is-record.js'
 import { maskConfigTree, SECRET_PATHS } from '../common/mask.js'
 import { APP_CONFIG_STRICT } from '../config/config.options.js'
 import type { AppConfig } from '../config/env.schema.js'
@@ -50,6 +49,22 @@ export class ConfigTreeService {
   }
 
   /**
+   * Return the validated port this instance binds to.
+   *
+   * Read through the globally injected `ConfigService`, so the bootstrap binds
+   * the same validated value the rest of the app sees. The container-level
+   * `ConfigService` token is ambiguous once the scoped demonstration module
+   * registers its own non-global one, so `main.ts` resolves this service by its
+   * unique token and reads the port here instead of looking the token up
+   * directly.
+   *
+   * @returns The validated `server.port` value.
+   */
+  public getServerPort(): number {
+    return this.config.get('server.port')
+  }
+
+  /**
    * Return the namespaces, leaf count, strict flag, and validation duration.
    *
    * @returns The metadata summary consumed by the overview dashboard.
@@ -57,10 +72,11 @@ export class ConfigTreeService {
   public getMeta(): ConfigMeta {
     const tree = this.config.getAll()
     const namespaces = Object.keys(tree)
-    const leafCount = namespaces.reduce<number>((count, namespace) => {
-      const group = (tree as Record<string, unknown>)[namespace]
-      return count + (isRecord(group) ? Object.keys(group).length : 0)
-    }, 0)
+    // Every namespace value is a validated object group, so its own keys are the
+    // present leaves; summing them counts leaves without indexing by a dynamic
+    // key and without a guard for a shape the schema never produces.
+    const groups = Object.values(tree) as ReadonlyArray<Record<string, unknown>>
+    const leafCount = groups.reduce<number>((count, group) => count + Object.keys(group).length, 0)
 
     return {
       namespaces,

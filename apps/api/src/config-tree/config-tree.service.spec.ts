@@ -46,6 +46,15 @@ describe('ConfigTreeService', () => {
     expect(tree.database).toMatchObject({ url: 'postgres://db:5432/app' })
   })
 
+  it('reads the validated server port through the globally injected config', () => {
+    /**
+     * Bootstrap-port scenario. The bootstrap binds the validated `server.port`,
+     * which defaults to 3001 when the source omits it, so the accessor must
+     * return that coerced number for `main.ts` to listen on.
+     */
+    expect(buildService(1).getServerPort()).toBe(3001)
+  })
+
   it('reports namespaces, present-leaf count, strict flag, and duration', () => {
     /**
      * Metadata scenario. The summary must reflect the eight namespaces, the

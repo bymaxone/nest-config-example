@@ -35,9 +35,9 @@ package publishes. Phase 00 is never blocked.
 | 03    | [`phase-03-boot-lab.md`](./phase-03-boot-lab.md)                       | 5 / 5 | ✅     |
 | 04    | [`phase-04-access-composition.md`](./phase-04-access-composition.md)   | 5 / 5 | ✅     |
 | 05    | [`phase-05-web-dashboard.md`](./phase-05-web-dashboard.md)             | 6 / 6 | ✅     |
-| 06    | [`phase-06-testing-hardening.md`](./phase-06-testing-hardening.md)     | 0 / 5 | 📋     |
+| 06    | [`phase-06-testing-hardening.md`](./phase-06-testing-hardening.md)     | 5 / 5 | ✅     |
 | 07    | [`phase-07-docs-readme-audit.md`](./phase-07-docs-readme-audit.md)     | 0 / 3 | 📋     |
-|       | **Total**                                                   | **30 / 38** | 🔄 |
+|       | **Total**                                                   | **35 / 38** | 🔄 |
 
 **Status legend:** 📋 ToDo · 🔄 In Progress · 👀 Review · ✅ Done · ⛔ Blocked · 🟡 Partial
 **Sizes:** XS (under 30 min) · S (30 to 90 min) · M (2 to 4 h) · L (4 to 8 h). **Priorities:** P0 blocking ·

@@ -12,7 +12,7 @@
 import { describe, expect, it } from '@jest/globals'
 
 import type { MappingRow } from './mapping.service.js'
-import { MappingService } from './mapping.service.js'
+import { buildRow, MappingService, readProperties } from './mapping.service.js'
 
 const rows: readonly MappingRow[] = new MappingService().getRows()
 
@@ -83,5 +83,82 @@ describe('MappingService', () => {
      * preserves schema definition order for a stable, diffable table.
      */
     expect(rows[0]?.path).toBe('server.port')
+  })
+})
+
+describe('readProperties', () => {
+  it('returns the properties map of a well-formed schema node', () => {
+    /**
+     * Happy-path scenario. A node carrying a record `properties` map returns
+     * that map unchanged, the shape every real schema level provides.
+     */
+    expect(readProperties({ properties: { server: { type: 'object' } } })).toEqual({
+      server: { type: 'object' },
+    })
+  })
+
+  it('returns an empty map when the node itself is not a record', () => {
+    /**
+     * Non-record-node scenario. A non-object node cannot carry properties, so
+     * the reader yields an empty map rather than throwing on a bad input.
+     */
+    expect(readProperties('not-a-node')).toEqual({})
+  })
+
+  it('short-circuits on null before dereferencing a properties key', () => {
+    /**
+     * Null-node scenario. A null node must return an empty map via the record
+     * guard, never reaching a `.properties` access that would throw, so the
+     * early guard is load-bearing rather than redundant with the later check.
+     */
+    expect(readProperties(null)).toEqual({})
+    expect(readProperties(undefined)).toEqual({})
+  })
+
+  it('returns an empty map when properties is missing or not a record', () => {
+    /**
+     * Missing-properties scenario. A record node whose `properties` is absent or
+     * not itself a record yields an empty map, keeping the walk total.
+     */
+    expect(readProperties({})).toEqual({})
+    expect(readProperties({ properties: 'nope' })).toEqual({})
+  })
+})
+
+describe('buildRow', () => {
+  it('degrades a non-record leaf node to a default string row', () => {
+    /**
+     * Malformed-leaf scenario. A leaf node that is not a record still yields a
+     * usable row: the derived variable name, the default coarse `string` type,
+     * no default, and no override, instead of throwing.
+     */
+    expect(buildRow('server', 'port', 'not-a-node')).toEqual({
+      path: 'server.port',
+      variable: 'SERVER_PORT',
+      type: 'string',
+      hasDefault: false,
+      overridden: false,
+    })
+  })
+
+  it('classifies an integer-typed leaf node as the number label', () => {
+    /**
+     * Integer-type scenario. A node whose JSON-schema type is integer must map
+     * to the coarse `number` label, protecting the integer-or-number branch.
+     */
+    expect(buildRow('server', 'port', { type: 'integer' }).type).toBe('number')
+    expect(buildRow('database', 'poolMax', { type: 'number' }).type).toBe('number')
+  })
+
+  it('treats a non-string env hint as no override', () => {
+    /**
+     * Override-guard scenario. Only a string `env` hint marks an override, so a
+     * node whose `env` is a non-string value must derive the default variable
+     * name and report overridden false rather than adopting the raw value.
+     */
+    const row = buildRow('server', 'port', { env: 123 })
+
+    expect(row.overridden).toBe(false)
+    expect(row.variable).toBe('SERVER_PORT')
   })
 })

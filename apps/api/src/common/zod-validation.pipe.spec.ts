@@ -50,4 +50,27 @@ describe('ZodValidationPipe', () => {
     expect(body.error.code).toBe('VALIDATION')
     expect(body.error.issues[0]?.path).toBe('scenarioId')
   })
+
+  it('joins a nested issue path with dots', () => {
+    /**
+     * Nested-path scenario. A failure deeper than the top level must report its
+     * path segments joined by dots, so a consumer can locate the offending
+     * field; a single-segment path alone would not exercise the join separator.
+     */
+    const nested = z.object({ outer: z.object({ inner: z.string() }) })
+    const pipe = new ZodValidationPipe(nested)
+
+    let caught: unknown
+    try {
+      pipe.transform({ outer: {} })
+    } catch (error) {
+      caught = error
+    }
+
+    if (!(caught instanceof BadRequestException)) {
+      throw new Error('expected a BadRequestException')
+    }
+    const body = caught.getResponse() as { error: { issues: { path: string }[] } }
+    expect(body.error.issues[0]?.path).toBe('outer.inner')
+  })
 })

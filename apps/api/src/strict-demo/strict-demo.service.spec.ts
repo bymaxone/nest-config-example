@@ -21,11 +21,16 @@ describe('StrictDemoService', () => {
      */
     const view = new StrictDemoService().getScenarios()
 
-    expect(view).toMatchObject({
+    expect(view).toEqual({
       appStrict: false,
       strictScenarioId: 'strict-unknown',
       contrastScenarioId: 'valid',
+      explanation:
+        'This application registers its own configuration with strict: false, so an ' +
+        'unrecognized environment variable is tolerated. The Boot Lab "strict-unknown" ' +
+        'scenario re-runs validation with strict: true to show BYMAX_CONFIG_UNKNOWN_KEY ' +
+        'rejecting that same variable, contrasted against the "valid" scenario, which ' +
+        'passes under either mode.',
     })
-    expect(view.explanation.length).toBeGreaterThan(0)
   })
 })

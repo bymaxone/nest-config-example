@@ -16,6 +16,10 @@
  * a string.
  */
 export function formatConfigValue(value: unknown): string {
+  // Explicit for readability; `JSON.stringify(null)` already yields 'null', so
+  // removing this guard is behavior-equivalent (null falls through to the
+  // stringify branch below), which is why its mutant cannot be killed.
+  // Stryker disable next-line ConditionalExpression: equivalent, JSON.stringify(null) also yields 'null'
   if (value === null) return 'null'
   if (typeof value === 'string') return value
   if (typeof value === 'bigint') return value.toString()

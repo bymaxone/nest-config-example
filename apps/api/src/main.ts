@@ -11,12 +11,11 @@
 
 import 'reflect-metadata'
 
-import { ConfigService } from '@bymax-one/nest-config'
 import { NestFactory } from '@nestjs/core'
 
 import { recordValidationDuration } from './common/boot-stats.js'
 import { AppModule } from './app.module.js'
-import type { AppConfig } from './config/env.schema.js'
+import { ConfigTreeService } from './config-tree/config-tree.service.js'
 
 /** Round a duration to microsecond precision for a stable, readable metric. */
 function roundMs(durationMs: number): number {
@@ -43,8 +42,13 @@ async function bootstrap(): Promise<void> {
   app.enableShutdownHooks()
   app.enableCors({ origin: true, methods: ['GET', 'POST'] })
 
-  const config = app.get<ConfigService<AppConfig>>(ConfigService)
-  await app.listen(config.get('server.port'))
+  // Read the validated port through a service resolved by its own unique token.
+  // The scoped demonstration module registers a second, non-global ConfigService
+  // whose schema has no server.port, which shadows a container-wide ConfigService
+  // lookup; resolving ConfigTreeService instead reads the globally injected
+  // ConfigService the rest of the app uses.
+  const port = app.get(ConfigTreeService).getServerPort()
+  await app.listen(port)
 }
 
 void bootstrap().catch((error: unknown) => {

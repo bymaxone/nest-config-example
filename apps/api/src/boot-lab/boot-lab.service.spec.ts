@@ -10,6 +10,7 @@
 import { ConflictException, NotFoundException } from '@nestjs/common'
 import { describe, expect, it } from '@jest/globals'
 
+import { SCENARIOS } from '../../probes/scenarios.js'
 import { BootLabService } from './boot-lab.service.js'
 import type {
   BootLabOptions,
@@ -51,6 +52,34 @@ function buildService(spawner: ProbeSpawner): { service: BootLabService; store: 
 }
 
 describe('BootLabService', () => {
+  it('lists every registered scenario as value-free metadata', () => {
+    /**
+     * Registry scenario. listScenarios must project the whole registry, in
+     * order, to public views so the dashboard can render the scenario picker
+     * without touching a probe.
+     */
+    const { service } = buildService(presetSpawner(spawnResult()))
+
+    const views = service.listScenarios()
+
+    expect(views).toHaveLength(SCENARIOS.length)
+    expect(views.map((view) => view.id)).toEqual(SCENARIOS.map((scenario) => scenario.id))
+  })
+
+  it('rethrows a non-busy runner failure unchanged', async () => {
+    /**
+     * Infrastructure-error scenario. A runner failure that is not a busy
+     * rejection must propagate verbatim, never be remapped to a 409, so a real
+     * spawn fault is not disguised as a concurrency conflict.
+     */
+    const store = new RunStoreService(OPTIONS)
+    const failure = new Error('spawn seam exploded')
+    const runner = { run: (): Promise<never> => Promise.reject(failure) }
+    const service = new BootLabService(runner as unknown as ProbeRunnerService, store)
+
+    await expect(service.run('valid')).rejects.toBe(failure)
+  })
+
   it('runs a scenario, records it, and returns a success view', async () => {
     /**
      * Success scenario. A clean run must be recorded and returned with a success
@@ -87,7 +116,9 @@ describe('BootLabService', () => {
      */
     const { service } = buildService(presetSpawner(spawnResult()))
 
-    await expect(service.run('does-not-exist')).rejects.toBeInstanceOf(NotFoundException)
+    const run = service.run('does-not-exist')
+    await expect(run).rejects.toBeInstanceOf(NotFoundException)
+    await expect(run).rejects.toThrow('unknown scenario: does-not-exist')
   })
 
   it('maps a busy runner to a 409', async () => {
@@ -121,5 +152,6 @@ describe('BootLabService', () => {
 
     expect(service.getRun(recorded.id).outcome).toBe('success')
     expect(() => service.getRun('unknown-id')).toThrow(NotFoundException)
+    expect(() => service.getRun('unknown-id')).toThrow('unknown run: unknown-id')
   })
 })

@@ -34,6 +34,27 @@ describe('highlightCode', () => {
     expect(tokens).toContainEqual({ kind: 'string', text: "'hello world'" })
   })
 
+  it('classifies a double-quoted string as a whole token', () => {
+    // Scenario: a double-quoted string literal.
+    // Protects: the double-quote arm of the string-classification guard.
+    const tokens = highlightCode('const s = "hello"')
+    expect(tokens).toContainEqual({ kind: 'string', text: '"hello"' })
+  })
+
+  it('classifies a backtick-quoted string as a whole token', () => {
+    // Scenario: a template-literal string with backticks.
+    // Protects: the backtick arm of the string-classification guard.
+    const tokens = highlightCode('const s = `hello`')
+    expect(tokens).toContainEqual({ kind: 'string', text: '`hello`' })
+  })
+
+  it('emits no trailing plain token when the source ends exactly on a match', () => {
+    // Scenario: source whose final match reaches the end of the string, so the
+    // cursor equals the length with nothing left over.
+    // Protects: the tail-plain guard against emitting an empty trailing token.
+    expect(highlightCode('const')).toEqual([{ kind: 'keyword', text: 'const' }])
+  })
+
   it('classifies a line comment to end of line', () => {
     // Scenario: a `//` comment.
     // Protects: the line-comment branch.

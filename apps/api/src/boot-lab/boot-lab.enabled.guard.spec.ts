@@ -46,6 +46,17 @@ describe('BootLabEnabledGuard', () => {
      */
     const guard = new BootLabEnabledGuard(configWith(false))
 
-    expect(() => guard.canActivate()).toThrow(ForbiddenException)
+    let caught: unknown
+    try {
+      guard.canActivate()
+    } catch (error) {
+      caught = error
+    }
+
+    if (!(caught instanceof ForbiddenException)) {
+      throw new Error('expected a ForbiddenException')
+    }
+    const body = caught.getResponse() as { error: { code: string; message: string } }
+    expect(body.error).toEqual({ code: 'BOOT_LAB_DISABLED', message: 'the Boot Lab is disabled' })
   })
 })

@@ -30,8 +30,18 @@ export interface MappingRow {
   readonly overridden: boolean
 }
 
-/** Read a JSON-schema node's `properties` object, or an empty record. */
-function readProperties(schema: unknown): Record<string, unknown> {
+/**
+ * Read a JSON-schema node's `properties` map, tolerating a malformed node.
+ *
+ * The two guards keep the walk total: a node that is not a record, or one whose
+ * `properties` is not a record, yields an empty map instead of throwing. The
+ * schema Zod emits always satisfies both, so the empty-map fallbacks are only
+ * reached by a directly supplied malformed node.
+ *
+ * @param schema - A candidate JSON-schema node (the root or a namespace node).
+ * @returns The node's `properties` map, or an empty record when absent.
+ */
+export function readProperties(schema: unknown): Record<string, unknown> {
   if (!isRecord(schema)) return {}
   return isRecord(schema.properties) ? schema.properties : {}
 }
@@ -58,8 +68,20 @@ function classifyType(leaf: Record<string, unknown>): string {
   return 'string'
 }
 
-/** Build one mapping row from a leaf's JSON-schema node. */
-function buildRow(namespace: string, leaf: string, node: unknown): MappingRow {
+/**
+ * Build one mapping row from a leaf's JSON-schema node.
+ *
+ * A non-record node degrades to an empty schema, so the row still derives its
+ * variable name and reports the default coarse type rather than throwing; the
+ * real schema always supplies a record, so that fallback is only reached by a
+ * directly supplied malformed node.
+ *
+ * @param namespace - The leaf's owning namespace segment.
+ * @param leaf - The leaf segment within the namespace.
+ * @param node - The leaf's JSON-schema node.
+ * @returns The derived mapping row for the `namespace.leaf` path.
+ */
+export function buildRow(namespace: string, leaf: string, node: unknown): MappingRow {
   const schema = isRecord(node) ? node : {}
   const override = typeof schema.env === 'string' ? schema.env : undefined
   return {
@@ -73,6 +95,11 @@ function buildRow(namespace: string, leaf: string, node: unknown): MappingRow {
 
 /** Walk the schema's two levels and produce the mapping rows in schema order. */
 function deriveMappingRows(): MappingRow[] {
+  // The envSchema is fully JSON-representable, so the unrepresentable-handling
+  // option is inert here: the default and the 'any' setting produce identical
+  // output. It is a forward-looking safeguard against a future unrepresentable
+  // leaf, not observable behavior, hence its literal mutants are equivalent.
+  // Stryker disable next-line ObjectLiteral,StringLiteral: inert forward-looking safeguard, see comment above
   const namespaces = readProperties(z.toJSONSchema(envSchema, { unrepresentable: 'any' }))
   const rows: MappingRow[] = []
   for (const [namespace, namespaceNode] of Object.entries(namespaces)) {

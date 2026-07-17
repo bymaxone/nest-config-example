@@ -26,19 +26,27 @@ jobs:
     uses: bymaxone/.github/.github/workflows/node-ci.yml@v1
     with:
       library-repo: bymaxone/nest-config
-      # The web production build runs; the Playwright web journeys are not run.
+      # The web production build runs, and so do the Playwright web journeys.
       has-web: true
-      # The unit job runs the API subpath-resolution probes and the web
-      # dashboard's Vitest suite (the root `pnpm test` recurses into every
-      # package that declares a `test` script).
+      # The unit job runs each package's coverage suite serialized through the
+      # root `test:cov` script: the API Jest suite at 100% on all four metrics
+      # and the web dashboard's Vitest suite at 100% on lib and components.
       run-unit: true
-      unit-command: pnpm test
-      # The API end-to-end suite runs the Boot Lab spawn scenarios and the
-      # module-compilation failure harness; it spawns short-lived node probe
-      # processes and needs no datastore. No web end-to-end suite is exercised.
+      unit-command: pnpm test:cov
+      # The API end-to-end suite runs the full-route inventory check, the Boot
+      # Lab spawn scenarios, and the module-compilation failure harness; it
+      # spawns short-lived node probe processes and needs no datastore.
       run-e2e-api: true
       e2e-api-command: pnpm --filter @nest-config-example/api run test:e2e
-      run-e2e-web: false
+      # The Playwright web journeys boot the API and dashboard and drive the
+      # dashboard end to end in a headless browser.
+      run-e2e-web: true
+      # Mutation testing is the deepest gate; the reusable pipeline runs Stryker
+      # only on a push to the default branch or a manual dispatch, never on a
+      # pull request, and only when application source changed.
+      run-mutation: true
+      # Mutated source spans the API and the dashboard's logic and component tiers.
+      mutation-source-globs: '^(apps/api/src/|apps/web/lib/|apps/web/hooks/)'
 
   security:
     # Dependency review is available on public repositories only.

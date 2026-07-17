@@ -26,7 +26,10 @@
     "typecheck": "pnpm -r --if-present run typecheck",
     "format": "prettier --write . && pnpm -r --if-present run format",
     "format:check": "prettier --check . && pnpm -r --if-present run format:check",
-    "test": "pnpm -r --if-present run test",
+    "test": "pnpm -r --workspace-concurrency=1 --if-present run test",
+    "test:cov": "pnpm -r --workspace-concurrency=1 --if-present run test:cov",
+    "test:e2e": "pnpm -r --workspace-concurrency=1 --if-present run test:e2e",
+    "mutation": "pnpm -r --workspace-concurrency=1 --if-present run mutation",
     "prepare": "husky"
   },
   "devDependencies": {

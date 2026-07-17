@@ -51,11 +51,28 @@ describe('maskConfigTree', () => {
     expect(inner.jwtSecret).toBe('raw-secret')
   })
 
+  it('returns an empty record when the top-level input is not a plain object', () => {
+    /**
+     * Non-record-root scenario. The masker guarantees a `Record` result, so a
+     * non-plain-object root such as an array collapses to an empty record
+     * rather than leaking a non-record shape to the tree endpoint.
+     */
+    expect(maskConfigTree([], ['auth.jwtSecret'])).toEqual({})
+  })
+
   it('classifies auth.jwtSecret as a secret by default', () => {
     /**
      * Policy scenario. The exported secret list is the app's classification, so
      * the JWT secret must be present to guarantee the tree endpoint masks it.
      */
     expect(SECRET_PATHS).toContain('auth.jwtSecret')
+  })
+
+  it('renders secrets as the fixed eight-asterisk placeholder', () => {
+    /**
+     * Placeholder scenario. The mask is a fixed, recognizable token, so the
+     * exact placeholder is pinned rather than compared only against itself.
+     */
+    expect(MASK).toBe('********')
   })
 })
