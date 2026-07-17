@@ -70,7 +70,7 @@ function classifyOutcome(result: ProbeSpawnResult): ProbeOutcome {
 @Injectable()
 export class ProbeRunnerService {
   /** True while a probe is in flight; enforces single-flight concurrency. */
-  private running = false
+  private isRunning = false
 
   public constructor(
     @Inject(PROBE_SPAWNER) private readonly spawner: ProbeSpawner,
@@ -89,8 +89,8 @@ export class ProbeRunnerService {
    * @throws BootLabBusyError when a run is already in progress.
    */
   public async run(scenario: ProbeScenario): Promise<ProbeRunResult> {
-    if (this.running) throw new BootLabBusyError()
-    this.running = true
+    if (this.isRunning) throw new BootLabBusyError()
+    this.isRunning = true
     const startedAt = performance.now()
     try {
       const spawnResult = await this.spawner.spawn({
@@ -109,7 +109,7 @@ export class ProbeRunnerService {
         stderr: spawnResult.stderr,
       }
     } finally {
-      this.running = false
+      this.isRunning = false
     }
   }
 }

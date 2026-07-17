@@ -38,7 +38,7 @@ export class NodeProbeSpawner implements ProbeSpawner {
       let stdout = ''
       let stderr = ''
       let timedOut = false
-      let settled = false
+      let isSettled = false
 
       const timer = setTimeout(() => {
         timedOut = true
@@ -46,8 +46,8 @@ export class NodeProbeSpawner implements ProbeSpawner {
       }, input.timeoutMs)
 
       const finish = (exitCode: number | null, signal: NodeJS.Signals | null): void => {
-        if (settled) return
-        settled = true
+        if (isSettled) return
+        isSettled = true
         clearTimeout(timer)
         resolve({ exitCode, signal, stdout, stderr, timedOut })
       }

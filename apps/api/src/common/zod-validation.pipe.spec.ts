@@ -34,16 +34,20 @@ describe('ZodValidationPipe', () => {
      */
     const pipe = new ZodValidationPipe(schema)
 
+    let caught: unknown
     try {
       pipe.transform({})
-      throw new Error('expected the pipe to throw')
     } catch (error) {
-      expect(error).toBeInstanceOf(BadRequestException)
-      const body = (error as BadRequestException).getResponse() as {
-        error: { code: string; issues: { path: string }[] }
-      }
-      expect(body.error.code).toBe('VALIDATION')
-      expect(body.error.issues[0]?.path).toBe('scenarioId')
+      caught = error
     }
+
+    if (!(caught instanceof BadRequestException)) {
+      throw new Error('expected a BadRequestException')
+    }
+    const body = caught.getResponse() as {
+      error: { code: string; issues: { path: string }[] }
+    }
+    expect(body.error.code).toBe('VALIDATION')
+    expect(body.error.issues[0]?.path).toBe('scenarioId')
   })
 })
