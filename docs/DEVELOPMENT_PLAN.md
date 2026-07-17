@@ -16,7 +16,7 @@
 
 ## 1. Progress dashboard
 
-> **Progress:** 3 / 8 phases complete (38%) · 14 / 38 tasks
+> **Progress:** 3 / 8 phases complete (38%) · 15 / 38 tasks
 > **Active phase:** P3 (boot-lab)
 > **Blockers:** none — the interim built-`file:`-link route was chosen on 2026-07-17 (see below)
 
@@ -25,7 +25,7 @@
 | P0 | repo-foundation                | `phase-00-repo-foundation.md`       | ✅     | 5/5      | M    | 2026-07-17   |
 | P1 | library-consumption            | `phase-01-library-consumption.md`   | ✅     | 4/4      | S    | 2026-07-17   |
 | P2 | api-config-wiring              | `phase-02-api-config-wiring.md`     | ✅     | 5/5      | L    | 2026-07-17   |
-| P3 | boot-lab                       | `phase-03-boot-lab.md`              | 📋     | 0/5      | L    | 2026-07-06   |
+| P3 | boot-lab                       | `phase-03-boot-lab.md`              | 🔄     | 1/5      | L    | 2026-07-17   |
 | P4 | access-composition             | `phase-04-access-composition.md`    | 📋     | 0/5      | M    | 2026-07-06   |
 | P5 | web-dashboard                  | `phase-05-web-dashboard.md`         | 📋     | 0/6      | L    | 2026-07-06   |
 | P6 | testing-hardening              | `phase-06-testing-hardening.md`     | 📋     | 0/5      | XL   | 2026-07-06   |
