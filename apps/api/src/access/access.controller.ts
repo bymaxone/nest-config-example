@@ -1,10 +1,12 @@
 /**
  * @fileoverview The typed access HTTP surface: `get`/`has` by dot-path, the
  * annotated full tree, and the deep-freeze mutation probe. Path parameters
- * arrive as plain query strings; `AccessService` is the sole place that
- * resolves them against the schema-derived whitelist, so the controller stays
- * a thin adapter with no parsing or validation logic of its own. Documentation
- * is JSDoc, not Swagger, matching the family convention.
+ * arrive as plain query strings; the shared Zod pipe rejects a missing, empty,
+ * or whitespace-only `path` with a structured 400 before the service runs, and
+ * `AccessService` remains the sole place that resolves a well-formed path
+ * against the schema-derived whitelist, so the controller keeps no parsing or
+ * resolution logic of its own. Documentation is JSDoc, not Swagger, matching
+ * the family convention.
  * @layer Controller
  */
 
@@ -12,6 +14,8 @@ import { Controller, Get, HttpCode, Inject, Post, Query } from '@nestjs/common'
 
 import type { AccessValueResult, AnnotatedTree, MutationProbeResult } from './access.service.js'
 import { AccessService } from './access.service.js'
+import { pathQuerySchema } from './dto/path-query.dto.js'
+import { ZodValidationPipe } from '../common/zod-validation.pipe.js'
 
 /** The response shape of `GET /access/has`. */
 export interface AccessHasResult {
@@ -32,22 +36,28 @@ export class AccessController {
   /**
    * Resolve a single dot-path to its value and runtime type.
    *
-   * @param path - The `namespace.leaf` dot-path from the `path` query string.
+   * @param path - The validated, non-empty `namespace.leaf` dot-path from the
+   * `path` query string; the shared pipe rejects a missing or blank value with a 400.
    * @returns The path, its (possibly masked) value, and its runtime type.
    */
   @Get('get')
-  public getValue(@Query('path') path: string): AccessValueResult {
+  public getValue(
+    @Query('path', new ZodValidationPipe(pathQuerySchema)) path: string,
+  ): AccessValueResult {
     return this.service.getValue(path)
   }
 
   /**
    * Report whether a dot-path resolves to a defined value.
    *
-   * @param path - The `namespace.leaf` dot-path from the `path` query string.
+   * @param path - The validated, non-empty `namespace.leaf` dot-path from the
+   * `path` query string; the shared pipe rejects a missing or blank value with a 400.
    * @returns The requested path and whether it resolves to a defined value.
    */
   @Get('has')
-  public hasValue(@Query('path') path: string): AccessHasResult {
+  public hasValue(
+    @Query('path', new ZodValidationPipe(pathQuerySchema)) path: string,
+  ): AccessHasResult {
     return { path, present: this.service.hasValue(path) }
   }
 
