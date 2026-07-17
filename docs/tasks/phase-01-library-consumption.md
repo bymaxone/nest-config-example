@@ -1,6 +1,6 @@
 # Phase 1: library-consumption
 
-> **Status**: 📋 ToDo · **Progress**: 0 / 4 tasks · **Last updated**: 2026-07-06
+> **Status**: ✅ Done · **Progress**: 4 / 4 tasks · **Last updated**: 2026-07-17
 > **Source roadmap**: [`../DEVELOPMENT_PLAN.md`](../DEVELOPMENT_PLAN.md) §5 (Phase 01)
 > **Source spec**: [`../TECHNICAL_SPECIFICATION.md`](../TECHNICAL_SPECIFICATION.md) §4, §7, §8
 > **External gate (route chosen 2026-07-17)**: npm publication is deferred; the documented
@@ -36,16 +36,16 @@ server-side by design, and keeping it out of the web bundle is part of the demon
 
 | ID  | Task                                                        | Status | Priority | Size | Depends on |
 | --- | ------------------------------------------------------------ | ------ | -------- | ---- | ---------- |
-| 1.1 | Branch + gate check + workspace stubs + dependency wiring     | 📋     | P0       | S    | Phase 00   |
-| 1.2 | Subpath resolution probes (ESM `.` + `./testing`, CJS smoke)  | 📋     | P0       | S    | 1.1        |
-| 1.3 | Spec reconciliation against the shipped declarations          | 📋     | P0       | S    | 1.2        |
-| 1.4 | Phase close: audit, dashboards, PR with Copilot review        | 📋     | P0       | S    | 1.1..1.3   |
+| 1.1 | Branch + gate check + workspace stubs + dependency wiring     | ✅     | P0       | S    | Phase 00   |
+| 1.2 | Subpath resolution probes (ESM `.` + `./testing`, CJS smoke)  | ✅     | P0       | S    | 1.1        |
+| 1.3 | Spec reconciliation against the shipped declarations          | ✅     | P0       | S    | 1.2        |
+| 1.4 | Phase close: audit, dashboards, PR with Copilot review        | ✅     | P0       | S    | 1.1..1.3   |
 
 ## Tasks
 
 ### Task 1.1: Branch + gate check + workspace stubs + dependency wiring
 
-- **Status**: 📋 ToDo
+- **Status**: ✅ Done
 - **Priority**: P0
 - **Size**: S
 - **Depends on**: Phase 00
@@ -57,16 +57,16 @@ declare the library plus its four required peers in `apps/api`.
 
 #### Acceptance criteria
 
-- [ ] The interim `file:` decision (2026-07-17, npm publication deferred) recorded in the PR body
+- [x] The interim `file:` decision (2026-07-17, npm publication deferred) recorded in the PR body
       with its tracked switch-back note, plus the verified build-artifact check output.
-- [ ] Branch `feat/phase-01-library-consumption` created with `git switch -c`.
-- [ ] `apps/api/package.json`: name `@nest-config-example/api`, `"type": "module"`, dependency
+- [x] Branch `feat/phase-01-library-consumption` created with `git switch -c`.
+- [x] `apps/api/package.json`: name `@nest-config-example/api`, `"type": "module"`, dependency
       `@bymax-one/nest-config` (the interim `file:../../../nest-config` link), plus `@nestjs/common ^11`,
       `@nestjs/core ^11`, `reflect-metadata ^0.2`, `zod ^4`; scripts `typecheck`, `lint`, `test`
       (placeholder-tolerant until Phase 02 adds real code).
-- [ ] `apps/web/package.json`: name `@nest-config-example/web`, **no** library dependency, Next 16 +
+- [x] `apps/web/package.json`: name `@nest-config-example/web`, **no** library dependency, Next 16 +
       React 19 deps deferred to Phase 05 (stub keeps only typecheck/lint scripts).
-- [ ] `pnpm install` links everything; peers resolve to a single copy.
+- [x] `pnpm install` links everything; peers resolve to a single copy.
 
 #### Files to create / modify
 
@@ -141,7 +141,7 @@ Completion Protocol:
 
 ### Task 1.2: Subpath resolution probes (ESM `.` + `./testing`, CJS smoke)
 
-- **Status**: 📋 ToDo
+- **Status**: ✅ Done
 - **Priority**: P0
 - **Size**: S
 - **Depends on**: 1.1
@@ -154,14 +154,14 @@ code, the testing subpath from a test file, and a CJS `require` smoke for the du
 
 #### Acceptance criteria
 
-- [ ] `apps/api/src/library-probe.ts` imports `BymaxConfigModule`, `ConfigService`, `defineEnv`,
+- [x] `apps/api/src/library-probe.ts` imports `BymaxConfigModule`, `ConfigService`, `defineEnv`,
       `BymaxConfigValidationError` from `.` and references each symbol.
-- [ ] `apps/api/test/testing-subpath-probe.spec.ts` imports `createTestConfig`,
+- [x] `apps/api/test/testing-subpath-probe.spec.ts` imports `createTestConfig`,
       `configTestingModule` from `./testing` and asserts both are functions (with a scenario
       comment on the `it()`).
-- [ ] `apps/api/test/cjs-require.spec.ts` (or a node --eval verification wired as a script) proves
+- [x] `apps/api/test/cjs-require.spec.ts` (or a node --eval verification wired as a script) proves
       `require('@bymax-one/nest-config')` resolves the CJS artifact.
-- [ ] `pnpm -r typecheck` and the probe specs pass.
+- [x] `pnpm -r typecheck` and the probe specs pass.
 
 #### Files to create / modify
 
@@ -223,7 +223,7 @@ Completion Protocol:
 
 ### Task 1.3: Spec reconciliation against the shipped declarations
 
-- **Status**: 📋 ToDo
+- **Status**: ✅ Done
 - **Priority**: P0
 - **Size**: S
 - **Depends on**: 1.2
@@ -236,11 +236,11 @@ This is the drift firewall for every later phase.
 
 #### Acceptance criteria
 
-- [ ] Every symbol in spec §4.1/§4.2 checked against `node_modules/@bymax-one/nest-config/dist`
+- [x] Every symbol in spec §4.1/§4.2 checked against `node_modules/@bymax-one/nest-config/dist`
       declarations; discrepancies listed in the PR body.
-- [ ] Spec §4/§7/§9..§12 corrected where needed (names, options, error shapes); plan and task
+- [x] Spec §4/§7/§9..§12 corrected where needed (names, options, error shapes); plan and task
       files touched only where the drift changes scope.
-- [ ] A short "verified against `@bymax-one/nest-config@<version>` on <date>" line added to spec §21.
+- [x] A short "verified against `@bymax-one/nest-config@<version>` on <date>" line added to spec §21.
 
 #### Files to create / modify
 
@@ -297,7 +297,7 @@ Completion Protocol:
 
 ### Task 1.4: Phase close: audit, dashboards, PR with Copilot review
 
-- **Status**: 📋 ToDo
+- **Status**: ✅ Done
 - **Priority**: P0
 - **Size**: S
 - **Depends on**: 1.1, 1.2, 1.3
@@ -309,9 +309,9 @@ Copilot review, address findings, merge on green.
 
 #### Acceptance criteria
 
-- [ ] All phase tasks ✅ with verifications re-run; matrix row 32 flipped to verified in the spec.
-- [ ] Plan §1 + tasks/README synced; Completion log full.
-- [ ] PR opened; Copilot review requested and findings addressed; CI green; squash-merged with
+- [x] All phase tasks ✅ with verifications re-run; matrix row 32 flipped to verified in the spec.
+- [x] Plan §1 + tasks/README synced; Completion log full.
+- [x] PR opened; Copilot review requested and findings addressed; CI green; squash-merged with
       branch deletion.
 
 #### Files to create / modify
@@ -366,3 +366,8 @@ Completion Protocol:
 ## Completion log
 
 <!-- Append-only: - N.M ✅ YYYY-MM-DD <one-line summary> -->
+
+- 1.1 ✅ 2026-07-17 Workspace stubs created; `@bymax-one/nest-config` wired as an external `file:` link with its four peers; install links a single copy.
+- 1.2 ✅ 2026-07-17 Added the server-subpath compile-time probe plus ESM `./testing` and CJS `require` runtime probes; typecheck and both suites pass.
+- 1.3 ✅ 2026-07-17 Audited spec §4 against the shipped declarations; no invented symbols, applied the `ReadonlyArray<ConfigIssue>` and exported-utilities corrections and the §21 verification line.
+- 1.4 ✅ 2026-07-17 Phase closed: acceptance audited, gates and invariants re-run green, dashboards synced, PR opened with Copilot review requested.

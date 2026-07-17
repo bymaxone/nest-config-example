@@ -212,10 +212,19 @@ The example must touch every row of this inventory; §7 maps each to where it is
 
 **Errors & codes**
 
-- `BymaxConfigValidationError` (`code: 'BYMAX_CONFIG_VALIDATION'`, `issues: ConfigIssue[]`).
+- `BymaxConfigValidationError` (`code: 'BYMAX_CONFIG_VALIDATION'`, `issues: ReadonlyArray<ConfigIssue>`).
 - `ConfigIssue`: `{ path, variable, code, message }` (value-free by contract).
+- `ConfigErrorCode`: the exported frozen catalog backing the `ConfigValidationCode` (the error's own
+  `code`) and `ConfigIssueCode` (each issue's `code`) exported types.
 - Issue codes: `BYMAX_CONFIG_MISSING`, `BYMAX_CONFIG_INVALID`, `BYMAX_CONFIG_UNKNOWN_KEY`
   (strict mode only).
+
+**Type utilities**
+
+- `EnvSchema`, `EnvShape`, `EnvOutput`, `EnvLeaf`, `EnvNamespace`: the two-level schema-shape types
+  produced by `defineEnv`.
+- `Path<T>`, `PathValue<T, P>`: the template-literal utilities behind `ConfigService.get`'s
+  compile-time dot-path inference, exported for advanced generic code.
 
 **Guarantees under demonstration**
 
@@ -666,3 +675,11 @@ Boot Lab e2e serializes probe spawns.
 **Version 1.0.0 · 2026-07-06 · authored before implementation.** The Feature Coverage Matrix (§7)
 is the living contract: rows flip to verified states as phases land, and any divergence discovered
 against the published package is corrected here first, then propagated to the plan and tasks.
+
+**API surface verified against @bymax-one/nest-config@0.1.0 on 2026-07-17.** Every symbol in §4.1
+and §4.2 was checked against the shipped declaration files (`dist/index.d.ts`,
+`dist/testing/index.d.ts`) and the README. No invented or renamed symbol was found; the surface
+matched, with only precision and completeness corrections applied above: the aggregated error
+exposes `ReadonlyArray<ConfigIssue>` (was written `ConfigIssue[]`), and the exported `ConfigErrorCode`
+catalog plus the `Env*`, `Path`, and `PathValue` type utilities are now inventoried. Matrix row 32
+(dual ESM plus CJS resolution of both subpaths) was proven by the resolution probes in this phase.

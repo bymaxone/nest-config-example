@@ -1,6 +1,6 @@
 # Phase 0: repo-foundation
 
-> **Status**: 📋 ToDo · **Progress**: 0 / 5 tasks · **Last updated**: 2026-07-06
+> **Status**: ✅ Done · **Progress**: 5 / 5 tasks · **Last updated**: 2026-07-17
 > **Source roadmap**: [`../DEVELOPMENT_PLAN.md`](../DEVELOPMENT_PLAN.md) §5 (Phase 00)
 > **Source spec**: [`../TECHNICAL_SPECIFICATION.md`](../TECHNICAL_SPECIFICATION.md) §6, §17
 
@@ -31,17 +31,17 @@ needs them).
 
 | ID  | Task                                                     | Status | Priority | Size | Depends on |
 | --- | -------------------------------------------------------- | ------ | -------- | ---- | ---------- |
-| 0.1 | Branch + root workspace and TypeScript toolchain          | 📋     | P0       | S    | none       |
-| 0.2 | Lint, format, and commit governance                       | 📋     | P0       | S    | 0.1        |
-| 0.3 | Community files and repo hygiene                          | 📋     | P1       | S    | 0.1        |
-| 0.4 | CI workflows: `ci.yml` day one + public-gated security    | 📋     | P0       | M    | 0.2        |
-| 0.5 | Phase close: audit, dashboards, PR with Copilot review    | 📋     | P0       | S    | 0.1..0.4   |
+| 0.1 | Branch + root workspace and TypeScript toolchain          | ✅     | P0       | S    | none       |
+| 0.2 | Lint, format, and commit governance                       | ✅     | P0       | S    | 0.1        |
+| 0.3 | Community files and repo hygiene                          | ✅     | P1       | S    | 0.1        |
+| 0.4 | CI workflows: `ci.yml` day one + public-gated security    | ✅     | P0       | M    | 0.2        |
+| 0.5 | Phase close: audit, dashboards, PR with Copilot review    | ✅     | P0       | S    | 0.1..0.4   |
 
 ## Tasks
 
 ### Task 0.1: Branch + root workspace and TypeScript toolchain
 
-- **Status**: 📋 ToDo
+- **Status**: ✅ Done
 - **Priority**: P0
 - **Size**: S
 - **Depends on**: none
@@ -53,15 +53,15 @@ Node/TS pinning. This is the skeleton every later phase builds on.
 
 #### Acceptance criteria
 
-- [ ] Branch `feat/phase-00-repo-foundation` created with `git switch -c`.
-- [ ] `package.json` (root, `private: true`): `packageManager` pnpm pin, `engines.node ">=24"`,
+- [x] Branch `feat/phase-00-repo-foundation` created with `git switch -c`.
+- [x] `package.json` (root, `private: true`): `packageManager` pnpm pin, `engines.node ">=24"`,
       workspace scripts `lint`, `typecheck`, `format`, `format:check`, `test` (fan-out via
       `pnpm -r`, tolerant of zero packages for now).
-- [ ] `pnpm-workspace.yaml` with `packages: ['apps/*']`; `.nvmrc` = `24`; `.npmrc` with
+- [x] `pnpm-workspace.yaml` with `packages: ['apps/*']`; `.nvmrc` = `24`; `.npmrc` with
       `engine-strict=true` and `frozen-lockfile=true` (no registry overrides).
-- [ ] `tsconfig.base.json`: strict, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`,
+- [x] `tsconfig.base.json`: strict, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`,
       `verbatimModuleSyntax`, ES2023 lib, NodeNext resolution.
-- [ ] `pnpm install` exits 0 on a clean checkout.
+- [x] `pnpm install` exits 0 on a clean checkout.
 
 #### Files to create / modify
 
@@ -126,7 +126,7 @@ Completion Protocol:
 
 ### Task 0.2: Lint, format, and commit governance
 
-- **Status**: 📋 ToDo
+- **Status**: ✅ Done
 - **Priority**: P0
 - **Size**: S
 - **Depends on**: 0.1
@@ -138,16 +138,16 @@ message template, so every subsequent commit in the repo is governed.
 
 #### Acceptance criteria
 
-- [ ] `eslint.config.mjs`: flat, typeChecked rules scoped to `**/*.ts`/`**/*.tsx`, ignores for
+- [x] `eslint.config.mjs`: flat, typeChecked rules scoped to `**/*.ts`/`**/*.tsx`, ignores for
       `dist`/`.next`/`coverage`/`docs/design_system.html`; zero-warning policy.
-- [ ] `.prettierrc.mjs` (printWidth 100, singleQuote, trailingComma all) + `.prettierignore`
+- [x] `.prettierrc.mjs` (printWidth 100, singleQuote, trailingComma all) + `.prettierignore`
       (includes `pnpm-lock.yaml` and `docs/design_system.html`).
-- [ ] `commitlint.config.mjs` (config-conventional), `lint-staged.config.mjs`
+- [x] `commitlint.config.mjs` (config-conventional), `lint-staged.config.mjs`
       (eslint --fix + prettier --write on staged), `.husky/pre-commit` + `.husky/commit-msg`,
       root `prepare: husky` script; `.gitmessage` with this repo's scopes
       (repo, api, web, probes, ci, docs) and `git config commit.template .gitmessage` documented
       in CONTRIBUTING (task 0.3 writes it).
-- [ ] A test commit with a non-conventional message is rejected by the hook.
+- [x] A test commit with a non-conventional message is rejected by the hook.
 
 #### Files to create / modify
 
@@ -212,7 +212,7 @@ Completion Protocol:
 
 ### Task 0.3: Community files and repo hygiene
 
-- **Status**: 📋 ToDo
+- **Status**: ✅ Done
 - **Priority**: P1
 - **Size**: S
 - **Depends on**: 0.1
@@ -224,14 +224,14 @@ editor config. Written as if the repo were public today (it will be).
 
 #### Acceptance criteria
 
-- [ ] `LICENSE` (MIT, Bymax One); `README.md` stub (name, one-paragraph purpose, links to the three
+- [x] `LICENSE` (MIT, Bymax One); `README.md` stub (name, one-paragraph purpose, links to the three
       docs, "under construction" note without phase references); `CHANGELOG.md` (Keep a Changelog
       header, Unreleased section).
-- [ ] `CONTRIBUTING.md` (setup, scripts, branch/PR flow incl. Copilot review, commit template) and
+- [x] `CONTRIBUTING.md` (setup, scripts, branch/PR flow incl. Copilot review, commit template) and
       `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1 by reference, never transcribed).
-- [ ] `CLAUDE.md` + `AGENTS.md` stubs pointing agents at `docs/` and the tasks README execution
+- [x] `CLAUDE.md` + `AGENTS.md` stubs pointing agents at `docs/` and the tasks README execution
       guide.
-- [ ] `renovate.json` (weekend schedule, group `@bymax-one/*`, pin GitHub Actions digests) and
+- [x] `renovate.json` (weekend schedule, group `@bymax-one/*`, pin GitHub Actions digests) and
       `.editorconfig`.
 
 #### Files to create / modify
@@ -301,7 +301,7 @@ Completion Protocol:
 
 ### Task 0.4: CI workflows: `ci.yml` day one + public-gated security
 
-- **Status**: 📋 ToDo
+- **Status**: ✅ Done
 - **Priority**: P0
 - **Size**: M
 - **Depends on**: 0.2
@@ -313,14 +313,14 @@ security workflows that ship now and activate automatically when the repository 
 
 #### Acceptance criteria
 
-- [ ] `.github/workflows/ci.yml`: on `pull_request` + `push` to `main`; jobs `install` (pnpm cache),
+- [x] `.github/workflows/ci.yml`: on `pull_request` + `push` to `main`; jobs `install` (pnpm cache),
       `lint`, `typecheck`, `format`; pnpm/action-setup **before** setup-node with `cache: pnpm`;
       actions pinned by SHA; least-privilege `permissions:` block; structured so later phases append
       `test`, `e2e`, `build` jobs without renaming existing ones (job names are contractual).
-- [ ] `.github/workflows/codeql.yml` + `.github/workflows/scorecard.yml`: jobs carry
+- [x] `.github/workflows/codeql.yml` + `.github/workflows/scorecard.yml`: jobs carry
       `if: github.event.repository.private == false` so they skip (not fail) while private.
-- [ ] `.github/dependabot.yml`: weekly `github-actions` + `npm` ecosystems.
-- [ ] The workflows lint clean (`actionlint` if available) and CI passes on this branch.
+- [x] `.github/dependabot.yml`: weekly `github-actions` + `npm` ecosystems.
+- [x] The workflows lint clean (`actionlint` if available) and CI passes on this branch.
 
 #### Files to create / modify
 
@@ -386,7 +386,7 @@ Completion Protocol:
 
 ### Task 0.5: Phase close: audit, dashboards, PR with Copilot review
 
-- **Status**: 📋 ToDo
+- **Status**: ✅ Done
 - **Priority**: P0
 - **Size**: S
 - **Depends on**: 0.1, 0.2, 0.3, 0.4
@@ -398,11 +398,11 @@ request the GitHub Copilot review, address findings, merge on green.
 
 #### Acceptance criteria
 
-- [ ] Every task of this phase is ✅ with checkboxes ticked and verifications re-run.
-- [ ] Plan §1 dashboard row and `docs/tasks/README.md` mirror updated; Completion log full.
-- [ ] PR opened with a professional English title/body; **GitHub Copilot review requested**; all
+- [x] Every task of this phase is ✅ with checkboxes ticked and verifications re-run.
+- [x] Plan §1 dashboard row and `docs/tasks/README.md` mirror updated; Completion log full.
+- [x] PR opened with a professional English title/body; **GitHub Copilot review requested**; all
       findings addressed (or explicitly resolved with justification in the thread).
-- [ ] CI green; squash-merged with branch deletion; `main` builds clean after merge.
+- [x] CI green; squash-merged with branch deletion; `main` builds clean after merge.
 
 #### Files to create / modify
 
@@ -464,3 +464,9 @@ Completion Protocol:
 ## Completion log
 
 <!-- Append-only: - N.M ✅ YYYY-MM-DD <one-line summary> -->
+
+- 0.1 ✅ 2026-07-17 Root pnpm workspace, Node/TS pinning, and strict tsconfig base delivered.
+- 0.2 ✅ 2026-07-17 ESLint flat config, Prettier, husky, commitlint, and lint-staged wired.
+- 0.3 ✅ 2026-07-17 Community files (LICENSE, README, CONTRIBUTING, agent guides) and repo hygiene added.
+- 0.4 ✅ 2026-07-17 Day-one ci.yml plus public-gated codeql/scorecard and dependabot landed.
+- 0.5 ✅ 2026-07-17 Phase closed: toolchain and CI delivered and merged in #2.
