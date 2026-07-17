@@ -15,6 +15,7 @@ import { BootLabModule } from './boot-lab/boot-lab.module.js'
 import { BootStatsModule } from './common/boot-stats.module.js'
 import { buildConfigModuleOptions } from './config/config.options.js'
 import { ConfigTreeModule } from './config-tree/config-tree.module.js'
+import { DownstreamModule } from './downstream/downstream.module.js'
 import { HealthModule } from './health/health.module.js'
 import { MappingModule } from './mapping/mapping.module.js'
 
@@ -34,6 +35,7 @@ import { MappingModule } from './mapping/mapping.module.js'
     ConfigTreeModule,
     MappingModule,
     AccessModule,
+    DownstreamModule,
     HealthModule,
     BootLabModule,
   ],

@@ -1,6 +1,6 @@
 # Phase 4: access-composition
 
-> **Status**: 🔄 In Progress · **Progress**: 2 / 5 tasks · **Last updated**: 2026-07-17
+> **Status**: 🔄 In Progress · **Progress**: 3 / 5 tasks · **Last updated**: 2026-07-17
 > **Source roadmap**: [`../DEVELOPMENT_PLAN.md`](../DEVELOPMENT_PLAN.md) §5 (Phase 04)
 > **Source spec**: [`../TECHNICAL_SPECIFICATION.md`](../TECHNICAL_SPECIFICATION.md) §10.2, §12.2, §12.3
 
@@ -33,7 +33,7 @@ Code-parallel with Phase 03 by design (disjoint modules); executed in numeric or
 | --- | ------------------------------------------------------------ | ------ | -------- | ---- | ---------- |
 | 4.1 | Branch + typed access endpoints + inference probes            | ✅     | P0       | M    | Phase 02   |
 | 4.2 | Immutability probe endpoint                                   | ✅     | P0       | S    | 4.1        |
-| 4.3 | Downstream factory wiring (`BYMAX_CONFIG` pattern)            | 📋     | P0       | M    | 4.1        |
+| 4.3 | Downstream factory wiring (`BYMAX_CONFIG` pattern)            | ✅     | P0       | M    | 4.1        |
 | 4.4 | Scoped module (`forRoot`, `isGlobal: false`) + strict metadata | 📋    | P0       | M    | 4.1        |
 | 4.5 | Phase close: audit, dashboards, PR with Copilot review        | 📋     | P0       | S    | 4.1..4.4   |
 
@@ -202,7 +202,7 @@ Completion Protocol:
 
 ### Task 4.3: Downstream factory wiring (`BYMAX_CONFIG` pattern)
 
-- **Status**: 📋 ToDo
+- **Status**: ✅ Done
 - **Priority**: P0
 - **Size**: M
 - **Depends on**: 4.1
@@ -213,15 +213,21 @@ The `downstream/` module: a faithful replica of how a sibling `@bymax-one/*` lib
 validated config through a `forRootAsync`-style factory, plus a direct `BYMAX_CONFIG` token
 injection example, exposed via `GET /downstream/options` (matrix rows 16, 35).
 
+> **Reconciliation:** `FakeLibModule.forRootAsync` is registered inside `downstream.module.ts`
+> (its sole consumer) rather than in `app.module.ts` as originally drafted. `ConfigService` and
+> `BYMAX_CONFIG` are already available anywhere because the root config module registers them
+> globally, so nothing about the demonstrated wiring changes; only the import site moves, keeping
+> `FakeLibModule` properly encapsulated instead of requiring a `global: true` escape hatch.
+
 #### Acceptance criteria
 
-- [ ] `downstream/fake-lib.module.ts`: a miniature dynamic module (`forRootAsync` with
+- [x] `downstream/fake-lib.module.ts`: a miniature dynamic module (`forRootAsync` with
       `useFactory` + `inject: [ConfigService]`) receiving `{ url, namespace, ttlSeconds }` built
       from config; options registered under a Symbol token with explicit `@Inject`.
-- [ ] A second provider demonstrates injecting `BYMAX_CONFIG` directly (factory-style) with JSDoc
+- [x] A second provider demonstrates injecting `BYMAX_CONFIG` directly (factory-style) with JSDoc
       contrasting the two approaches.
-- [ ] `GET /downstream/options` returns the options object the fake lib received (secrets masked).
-- [ ] Unit specs proving the factory receives validated (not raw) values.
+- [x] `GET /downstream/options` returns the options object the fake lib received (secrets masked).
+- [x] Unit specs proving the factory receives validated (not raw) values.
 
 #### Files to create / modify
 
@@ -432,3 +438,4 @@ Completion Protocol:
 <!-- Append-only: - N.M ✅ YYYY-MM-DD <one-line summary> -->
 - 4.1 ✅ 2026-07-17 access/ get/has/all endpoints over a mapping-derived whitelist, plus the compile-time inference.probe.ts pinning `ConfigService.get`'s dot-path contract.
 - 4.2 ✅ 2026-07-17 POST /access/mutate proves the deep-freeze TypeError and the unchanged snapshot; verified live with a boot + curl smoke.
+- 4.3 ✅ 2026-07-17 downstream/ FakeLibModule.forRootAsync factory wiring plus the BYMAX_CONFIG token provider; GET /downstream/options verified live with a boot + curl smoke.
