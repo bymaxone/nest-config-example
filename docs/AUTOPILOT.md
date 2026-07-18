@@ -73,10 +73,13 @@ install + journeys, Stryker mutation runs on two apps).
 Test suites run **sequentially, one at a time** — never two suites concurrently, never
 parallel agents running tests (`NODE_OPTIONS=--max-old-space-size=4096` as a guard).
 
-**Expected-skip CI checks**: `codeql.yml` and `scorecard.yml` jobs are conditioned on
-the repository being public (`if: github.event.repository.private == false`) — they
-report as skipped while the repo is private and count as pass. Never deleted. See
-*Repository visibility* under Custom conventions for the general rule.
+**Expected-skip CI checks**: the `security` caller job in `ci.yml` (dependency review)
+is conditioned on the repository being public (`if: github.event.repository.private ==
+false`); it reports as skipped while the repo is private and counts as pass. Code
+scanning is provided by GitHub default setup (enabled in the repository settings once
+public, as on the sibling example repos), not a committed workflow file, so there is no
+`codeql.yml`/`scorecard.yml` job. Never remove the gated job. See *Repository
+visibility* under Custom conventions for the general rule.
 
 ## Invariant greps
 
@@ -211,8 +214,9 @@ likewise landed on `main` via its own `docs/planning-baseline` PR before Phase 0
   status** (`if: github.event.repository.private == false` in CI, or the equivalent
   runtime/`gh` check elsewhere) so it lies dormant while private and **activates
   automatically at the flip — never a hardcoded assumption and never a manual edit at
-  flip time**. Concretely: `codeql.yml`/`scorecard.yml` jobs stay visibility-gated (they
-  skip while private, pass as skips); README badges and public-URL links may 404 while
+  flip time**. Concretely: the `security` (dependency-review) job in `ci.yml` stays
+  visibility-gated (it skips while private, passes as a skip) and CodeQL default setup is
+  enabled in settings on the flip; README badges and public-URL links may 404 while
   private and resolve on flip (acceptable, not a failure); anything reading from the
   public repo (raw URLs, public API endpoints, release assets) must first verify
   visibility rather than assume it. When in doubt, gate it on the condition.

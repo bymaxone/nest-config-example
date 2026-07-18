@@ -16,8 +16,8 @@
 
 ## 1. Progress dashboard
 
-> **Progress:** 7 / 8 phases complete (87%) · 35 / 38 tasks
-> **Active phase:** P7 (docs-readme-audit)
+> **Progress:** 8 / 8 phases complete (100%) · 38 / 38 tasks
+> **Active phase:** none (all phases complete; the repo is ready for the public visibility flip)
 > **Blockers:** none — the interim built-`file:`-link route was chosen on 2026-07-17 (see below)
 
 | ID | Phase                          | Tasks file                          | Status | Progress | Size | Last updated |
@@ -29,7 +29,7 @@
 | P4 | access-composition             | `phase-04-access-composition.md`    | ✅     | 5/5      | M    | 2026-07-17   |
 | P5 | web-dashboard                  | `phase-05-web-dashboard.md`         | ✅     | 6/6      | L    | 2026-07-17   |
 | P6 | testing-hardening              | `phase-06-testing-hardening.md`     | ✅     | 5/5      | XL   | 2026-07-17   |
-| P7 | docs-readme-audit              | `phase-07-docs-readme-audit.md`     | 📋     | 0/3      | M    | 2026-07-06   |
+| P7 | docs-readme-audit              | `phase-07-docs-readme-audit.md`     | ✅     | 3/3      | M    | 2026-07-17   |
 
 ### External precondition (not a phase of this plan)
 
@@ -84,7 +84,7 @@ quality bar (P6) needs the finished apps; docs and the export audit (P7) land la
 | Sizing          | functions ≤ 50 lines, files ≤ 800; `@fileoverview` + `@layer` header per file; JSDoc on exports   |
 | Commits         | Conventional Commits (husky + commitlint); **never any Co-Authored-By / AI-attribution trailer**  |
 | Branch & PR     | one branch per phase (`git switch -c feat/phase-NN-<slug>`, never `git checkout -b`); one PR per phase; **GitHub Copilot code review requested on every PR**, all findings addressed; merge only with CI green |
-| CI              | `ci.yml` exists from Phase 00 and gates every PR from the first one; `codeql.yml` + `scorecard.yml` ship day one with jobs **conditioned on the repository being public**, so they activate automatically when visibility flips |
+| CI              | `ci.yml` exists from Phase 00 and gates every PR from the first one; its `security` dependency-review job is **conditioned on the repository being public** and code scanning activates via GitHub default setup at the visibility flip (org convention, as on the sibling example repos) |
 | Library dep     | external package only (npm `^0.1.0`; interim built `file:` link allowed, tracked switch); never a workspace member or `paths` alias |
 | Test bar        | library-grade: API unit 100% (4 metrics) + full-route e2e + type-level probes; web unit 100% (vendored `components/ui/**` excluded) + Playwright journeys; Stryker in P6 (api `break: 100`, web lib tier ≥ 90) |
 | Datastores      | none (no Docker); connection-string envs are validated, never dialed                              |
@@ -103,8 +103,8 @@ quality bar (P6) needs the finished apps; docs and the export audit (P7) land la
   `.npmrc`, `tsconfig.base.json`, ESLint flat config, Prettier, husky + commitlint + lint-staged,
   `.gitmessage`, `renovate.json`, `.editorconfig`, `.gitignore`, LICENSE (MIT), README stub,
   CHANGELOG, CONTRIBUTING, CLAUDE.md/AGENTS.md stubs; `.github/workflows/ci.yml` (lint + typecheck
-  + format:check now; test/build jobs appended as apps land); `codeql.yml` + `scorecard.yml`
-  public-gated; `dependabot.yml`.
+  + format:check now; test/build jobs appended as apps land, with a public-gated
+  dependency-review job); `dependabot.yml`.
 - **Definition of done:** clean checkout passes `pnpm install`, `pnpm lint`, `pnpm typecheck`,
   `pnpm format:check`; the phase PR itself runs green CI; commit hooks enforce Conventional
   Commits.

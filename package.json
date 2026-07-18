@@ -26,10 +26,12 @@
     "typecheck": "pnpm -r --if-present run typecheck",
     "format": "prettier --write . && pnpm -r --if-present run format",
     "format:check": "prettier --check . && pnpm -r --if-present run format:check",
+    "dev": "pnpm -r --parallel --if-present run dev",
     "test": "pnpm -r --workspace-concurrency=1 --if-present run test",
     "test:cov": "pnpm -r --workspace-concurrency=1 --if-present run test:cov",
     "test:e2e": "pnpm -r --workspace-concurrency=1 --if-present run test:e2e",
     "mutation": "pnpm -r --workspace-concurrency=1 --if-present run mutation",
+    "audit:exports": "node scripts/audit-library-exports.mjs",
     "prepare": "husky"
   },
   "devDependencies": {
@@ -44,5 +46,11 @@
     "prettier": "^3.9.5",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.64.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "postcss": ">=8.5.10",
+      "qs": ">=6.15.2"
+    }
   }
 }

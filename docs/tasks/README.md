@@ -36,8 +36,8 @@ package publishes. Phase 00 is never blocked.
 | 04    | [`phase-04-access-composition.md`](./phase-04-access-composition.md)   | 5 / 5 | ✅     |
 | 05    | [`phase-05-web-dashboard.md`](./phase-05-web-dashboard.md)             | 6 / 6 | ✅     |
 | 06    | [`phase-06-testing-hardening.md`](./phase-06-testing-hardening.md)     | 5 / 5 | ✅     |
-| 07    | [`phase-07-docs-readme-audit.md`](./phase-07-docs-readme-audit.md)     | 0 / 3 | 📋     |
-|       | **Total**                                                   | **35 / 38** | 🔄 |
+| 07    | [`phase-07-docs-readme-audit.md`](./phase-07-docs-readme-audit.md)     | 3 / 3 | ✅     |
+|       | **Total**                                                   | **38 / 38** | ✅ |
 
 **Status legend:** 📋 ToDo · 🔄 In Progress · 👀 Review · ✅ Done · ⛔ Blocked · 🟡 Partial
 **Sizes:** XS (under 30 min) · S (30 to 90 min) · M (2 to 4 h) · L (4 to 8 h). **Priorities:** P0 blocking ·
@@ -96,5 +96,5 @@ done holds, and the phase PR is merged.
 - The library is an external package: no workspace member, no `paths` alias, no imports of its
   `src/`.
 - No `.gitkeep`, no empty directories, no em dashes in code or docs.
-- CI must stay green from the Phase 00 PR onward; public-only jobs (CodeQL, Scorecard) are
-  repo-visibility-gated, never deleted.
+- CI must stay green from the Phase 00 PR onward; the public-only dependency-review job is
+  repo-visibility-gated (CodeQL runs via GitHub default setup once public), never deleted.
