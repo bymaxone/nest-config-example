@@ -37,7 +37,9 @@ zero datastores, and no Docker.
   subpaths, and fails if any export is neither demonstrated under `apps/` nor listed in
   `.audit-ignore.json` with a reason.
 - **Tooling.** pnpm workspaces, ESLint 9 flat config, Prettier, husky + commitlint, Renovate, and a CI
-  pipeline (with CodeQL and Scorecard workflows gated on public visibility).
+  pipeline (`ci.yml`: the reusable org pipeline plus a dependency-review job gated on public
+  visibility). Code scanning runs through GitHub default setup once the repository is public, matching
+  the sibling example repositories; no `codeql.yml`/`scorecard.yml` file is committed.
 
 ### Security
 

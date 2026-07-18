@@ -210,13 +210,15 @@ function collectCorpusFiles(root, out) {
  *
  * A symbol named only in prose (JSDoc that references a token the app documents
  * but never wires) is an explanation, not a demonstration; stripping comments
- * keeps the audit honest about what the code actually exercises.
+ * keeps the audit honest about what the code actually exercises. A `//` preceded
+ * by `:` is left intact so a URL literal such as `http://localhost` in real code
+ * is never truncated into a phantom line comment.
  *
  * @param text - Raw source file contents.
  * @returns The text with comments removed.
  */
 function stripComments(text) {
-  return text.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/\/\/[^\n]*/g, ' ')
+  return text.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:])\/\/[^\n]*/g, '$1 ')
 }
 
 /**
