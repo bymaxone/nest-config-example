@@ -126,7 +126,8 @@ consistency.
 #### Acceptance criteria
 
 - [x] README: centered header + badges (CI, license, Node, pnpm, plus coverage/mutation and an HTML
-      comment noting the CodeQL/Scorecard/coverage surfaces activate when public), "What's inside"
+      comment noting the public-URL links resolve on the visibility flip and code scanning activates
+      via GitHub default setup), "What's inside"
       checklist mirroring the matrix groups, Quick Start (`pnpm install`, `pnpm dev`, no Docker),
       endpoints table, pages table, ASCII architecture (from spec §3), links to the three docs, and
       three curl journeys (a boot-lab run, the mapping table, the mutate probe) with real output.
@@ -160,8 +161,9 @@ Write the final README, changelog entry, and agent guides.
 DELIVERABLES
 
 1. README.md in the sibling house style: centered title + one-line mission; badge row (CI status,
-   MIT, Node >= 24, pnpm; note in a comment that coverage/scorecard badges activate when the repo
-   is public); What's inside checklist grouped like the matrix (schema/mapping, boot-time
+   MIT, Node >= 24, pnpm; note in a comment that the public-URL links resolve and code scanning runs
+   via GitHub default setup when the repo is public); What's inside checklist grouped like the matrix
+   (schema/mapping, boot-time
    validation, typed access, DI composition, strict mode, testing subpath); Quick Start with the
    zero-infrastructure emphasis; the endpoints and pages tables; the ASCII architecture; three
    documented curl journeys with expected output excerpts (value-free reports); links to the spec,
@@ -268,7 +270,11 @@ Completion Protocol:
 - 7.2 ✅ 2026-07-17 Public README (badges, zero-infra quick start, endpoints + pages tables, ASCII
   architecture, coverage-matrix summary, three real-output curl journeys, no em dashes); CHANGELOG
   0.1.0 entry; CLAUDE.md/AGENTS.md everyday-commands guides; spec §21 final verification, audit, and
-  §14 design-system acceptance stamped; supply-chain `postcss>=8.5.10` override applied.
+  §14 design-system acceptance stamped; supply-chain `postcss ^8.5.10` and `qs ^6.15.2` overrides
+  applied (both flagged advisories cleared). Code-scanning delivery reconciled to reality: the repo
+  ships a single `ci.yml` with a visibility-gated dependency-review job and uses GitHub default setup
+  for CodeQL once public (the org convention, as on the sibling example repos), so no
+  `codeql.yml`/`scorecard.yml` is committed, superseding the earlier planning-doc references.
 - 7.3 ✅ 2026-07-17 Full local gate matrix green; dashboards to 8/8 phases and 38/38 tasks; PR opened
   with gate evidence and the ready-for-public note, Copilot review requested (merge is the
   orchestrator's step).
