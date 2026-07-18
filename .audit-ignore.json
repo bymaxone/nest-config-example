@@ -1,0 +1,8 @@
+{
+  "ignore": [
+    {
+      "symbol": "BYMAX_CONFIG_OPTIONS",
+      "reason": "Internal DI token for the library's resolved BymaxConfigModuleOptions provider. The shipped module binds it internally and does not export it for downstream injection, so this app reads the strict flag from its own registration constant (config/config.options.ts) and reports it through /config/meta instead of re-injecting the token. Documented as Feature Coverage Matrix row 17."
+    }
+  ]
+}

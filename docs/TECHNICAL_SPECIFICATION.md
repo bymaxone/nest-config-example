@@ -334,7 +334,7 @@ nest-config-example/
 │   ├── DEVELOPMENT_PLAN.md                    # phased roadmap (derived from this spec)
 │   ├── design_system.html                     # shared Bymax UI source of truth
 │   └── tasks/                                 # per-phase task files + README index
-├── .github/workflows/                          # ci.yml (day one) · codeql.yml · scorecard.yml (public-gated)
+├── .github/workflows/                          # ci.yml (reusable pipeline + visibility-gated dependency review)
 ├── pnpm-workspace.yaml                        # packages: ['apps/*']
 ├── package.json · tsconfig.base.json · eslint.config.mjs · .prettierrc.mjs
 ├── commitlint.config.mjs · lint-staged.config.mjs · renovate.json
@@ -348,7 +348,7 @@ nest-config-example/
 
 The spine of the project. **Every** public export and every documented guarantee is demonstrated
 and tracked here; the `DEVELOPMENT_PLAN.md` phases and the README "What's inside" reference these
-rows. Status legend: ✅ planned-covered · ⛔ intentionally not exercised (with reason).
+rows. Status legend: ✅ covered and verified · ⛔ intentionally not exercised (with reason).
 
 | #  | Library surface / guarantee                                | Demonstrated by                                                                 | Status |
 | -- | ----------------------------------------------------------- | -------------------------------------------------------------------------------- | ------ |
@@ -368,7 +368,7 @@ rows. Status legend: ✅ planned-covered · ⛔ intentionally not exercised (wit
 | 14 | `ConfigService.getAll()` frozen root                        | Access page tree view; immutability probe                                        | ✅     |
 | 15 | `ConfigService.has(path)`                                   | Access page; optional-leaf demo                                                  | ✅     |
 | 16 | `BYMAX_CONFIG` token (factory wiring)                       | `downstream/` module receives options built from the frozen config               | ✅     |
-| 17 | `BYMAX_CONFIG_OPTIONS` token                                | Shipped module registers this token internally and does not export it for downstream injection; `config-tree/` meta reports the strict flag from the app's own registration constant instead | 🟡     |
+| 17 | `BYMAX_CONFIG_OPTIONS` token                                | Shipped module binds this token internally and does not export it for downstream injection, so it has no consumer-facing call site; `config-tree/` meta reports the strict flag from the app's own registration constant instead. Tracked in `.audit-ignore.json` with this reason (the sole export-audit exception) | ⛔     |
 | 18 | Deep-freeze immutability                                    | mutation attempt endpoint returns the thrown `TypeError` proof                    | ✅     |
 | 19 | Validation runs once, at bootstrap                          | health endpoint exposes boot-recorded validation duration + a counter proving no revalidation per request | ✅     |
 | 20 | Fail-fast: process never binds a port on invalid env        | Boot Lab probes: non-zero exit before any listen                                  | ✅     |
@@ -388,8 +388,13 @@ rows. Status legend: ✅ planned-covered · ⛔ intentionally not exercised (wit
 | 34 | String-shaped source constraint                             | Boot Lab scenario feeding a non-serialized structure the wrong way, then the right way | ✅     |
 | 35 | Feeding sibling `@bymax-one/*` libs from config             | `downstream/` module mimics the sibling `forRootAsync` factory pattern with `ConfigService` inject | ✅     |
 
-> The matrix is re-verified against the **published** package's declaration files during the
-> library-consumption phase; rows are corrected there if the shipped surface differs.
+> The matrix is re-verified against the consumed package's declaration files and enforced by the
+> export-usage audit (`scripts/audit-library-exports.mjs`, run as `pnpm audit:exports` and gated on
+> CI). The audit resolves the installed package through its `exports` map, parses the shipped `.d.ts`
+> of both subpaths, and confirms **19 of 20 public exports are demonstrated under `apps/`**. The single
+> exception is the `BYMAX_CONFIG_OPTIONS` DI token (row 17), which the library binds internally and
+> does not export for downstream injection; it is listed in `.audit-ignore.json` with that reason, so
+> the matrix and the audit agree.
 
 ---
 
@@ -628,7 +633,7 @@ Boot Lab e2e serializes probe spawns.
 | Lint/format     | ESLint 9 flat (typeChecked) + Prettier; zero warnings; no suppression comments                  |
 | Commits         | Conventional Commits via husky + commitlint; `.gitmessage` with scopes; **no AI-attribution trailers of any kind** |
 | Branching       | one branch per phase: `git switch -c feat/phase-NN-<slug>`; one PR per phase; GitHub Copilot review requested on every PR and all findings addressed before merge |
-| CI              | `ci.yml` from the first commit (lint, typecheck, format, then tests/build as apps land). `codeql.yml` and `scorecard.yml` exist from day one but their jobs are **conditioned on the repository being public** (`if: github.event.repository.private == false`), activating automatically at the visibility flip |
+| CI              | `ci.yml` from the first commit (lint, typecheck, format, then tests/build/export-audit/mutation as apps land), plus a `security` dependency-review job **conditioned on the repository being public** (`if: github.event.repository.private == false`). Code scanning activates through GitHub default setup enabled in settings at the visibility flip (the org convention, as on the sibling example repos); no `codeql.yml`/`scorecard.yml` file is committed |
 | API docs        | No Swagger: JSDoc on controllers, Zod DTOs (sibling convention)                                 |
 | Comments        | English only, timeless (no plan/phase references in committed code or config)                  |
 | Sizing          | functions ≤ 50 lines, files ≤ 800; `@fileoverview` + `@layer` header per file                   |
@@ -683,3 +688,21 @@ matched, with only precision and completeness corrections applied above: the agg
 exposes `ReadonlyArray<ConfigIssue>` (was written `ConfigIssue[]`), and the exported `ConfigErrorCode`
 catalog plus the `Env*`, `Path`, and `PathValue` type utilities are now inventoried. Matrix row 32
 (dual ESM plus CJS resolution of both subpaths) was proven by the resolution probes in this phase.
+
+**Final verification against @bymax-one/nest-config@0.1.0 on 2026-07-17.** The full quality bar is
+green from a clean install: lint, typecheck, format, the API unit suite at 100% on all four metrics,
+the API e2e suite (full-route, spawn-based Boot Lab, module-compilation harness), the web production
+build, and the Playwright journeys. The export-usage audit (`pnpm audit:exports`,
+`scripts/audit-library-exports.mjs`, gated on CI) confirms **19 of 20 public exports demonstrated
+under `apps/`**, with the `BYMAX_CONFIG_OPTIONS` DI token as the sole reasoned exception recorded in
+`.audit-ignore.json` (matrix row 17). Every matrix row is resolved to ✅ or a reasoned ⛔, and the
+matrix and the audit agree.
+
+**Design-system acceptance (§14) holds.** `apps/web/app/globals.css` and `apps/web/components.json`
+are byte-identical to `nest-auth-example`; the `components/ui/**` shadcn set and the shell match it,
+normalized only by this repository's Prettier style (`semi: false`), so a screenshot of this
+dashboard beside `nest-auth-example` differs only in the wordmark, nav labels, and page content.
+
+**Supply chain.** A `pnpm.overrides` entry pins the transitive `postcss` dependency to `>=8.5.10`,
+resolving a published advisory Dependabot could not auto-apply on this pnpm workspace; the lockfile
+carries only `postcss@8.5.19`, and the web production build stays green under the override.

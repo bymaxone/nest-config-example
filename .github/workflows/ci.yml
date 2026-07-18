@@ -41,6 +41,10 @@ jobs:
       # The Playwright web journeys boot the API and dashboard and drive the
       # dashboard end to end in a headless browser.
       run-e2e-web: true
+      # The export-usage audit parses the library's shipped declaration files and
+      # fails if any public export is neither referenced under apps/ nor listed in
+      # .audit-ignore.json with a reason, keeping the coverage matrix honest.
+      run-export-audit: true
       # Mutation testing is the deepest gate; the reusable pipeline runs Stryker
       # only on a push to the default branch or a manual dispatch, never on a
       # pull request, and only when application source changed.

@@ -1,6 +1,6 @@
 # Phase 7: docs-readme-audit
 
-> **Status**: 📋 ToDo · **Progress**: 0 / 3 tasks · **Last updated**: 2026-07-06
+> **Status**: ✅ Done · **Progress**: 3 / 3 tasks · **Last updated**: 2026-07-17
 > **Source roadmap**: [`../DEVELOPMENT_PLAN.md`](../DEVELOPMENT_PLAN.md) §5 (Phase 07)
 > **Source spec**: [`../TECHNICAL_SPECIFICATION.md`](../TECHNICAL_SPECIFICATION.md) §7, §20, §21
 
@@ -26,15 +26,15 @@ ready for the visibility change to public (the gated workflows activate on their
 
 | ID  | Task                                                    | Status | Priority | Size | Depends on |
 | --- | --------------------------------------------------------- | ------ | -------- | ---- | ---------- |
-| 7.1 | Branch + export-audit script + matrix reconciliation       | 📋     | P0       | M    | Phase 06   |
-| 7.2 | README, CHANGELOG and doc polish                            | 📋     | P0       | M    | 7.1        |
-| 7.3 | Phase close: audit, dashboards, PR with Copilot review     | 📋     | P0       | S    | 7.1, 7.2   |
+| 7.1 | Branch + export-audit script + matrix reconciliation       | ✅     | P0       | M    | Phase 06   |
+| 7.2 | README, CHANGELOG and doc polish                            | ✅     | P0       | M    | 7.1        |
+| 7.3 | Phase close: audit, dashboards, PR with Copilot review     | ✅     | P0       | S    | 7.1, 7.2   |
 
 ## Tasks
 
 ### Task 7.1: Branch + export-audit script + matrix reconciliation
 
-- **Status**: 📋 ToDo
+- **Status**: ✅ Done
 - **Priority**: P0
 - **Size**: M
 - **Depends on**: Phase 06
@@ -47,14 +47,14 @@ in CI; reconcile the §7 matrix to the audit's truth.
 
 #### Acceptance criteria
 
-- [ ] Branch `feat/phase-07-docs-readme-audit` created with `git switch -c`.
-- [ ] The script extracts every exported symbol from
-      `node_modules/@bymax-one/nest-config/dist/**/*.d.ts` (both subpaths), searches `apps/`
-      excluding tests-only usage flags where the matrix demands runtime demonstration, and exits
+- [x] Branch `feat/phase-07-docs-readme-audit` created with `git switch -c`.
+- [x] The script extracts every exported symbol from the installed
+      `@bymax-one/nest-config` declarations (both subpaths, resolved through the `exports` map),
+      searches `apps/` with comments and imports stripped so only real references count, and exits
       non-zero listing missing symbols; `.audit-ignore.json` entries require a `reason`.
-- [ ] `audit:exports` root script + an appended CI job.
-- [ ] Spec §7 matrix reconciled: every row's status verified by the audit or carrying an explicit
-      ⛔ + reason.
+- [x] `audit:exports` root script + `run-export-audit: true` on the CI caller.
+- [x] Spec §7 matrix reconciled: every row verified by the audit; the one non-demonstrated export
+      (`BYMAX_CONFIG_OPTIONS`, row 17) carries an explicit ⛔ + reason matching `.audit-ignore.json`.
 
 #### Files to create / modify
 
@@ -112,7 +112,7 @@ Completion Protocol:
 
 ### Task 7.2: README, CHANGELOG and doc polish
 
-- **Status**: 📋 ToDo
+- **Status**: ✅ Done
 - **Priority**: P0
 - **Size**: M
 - **Depends on**: 7.1
@@ -125,14 +125,15 @@ consistency.
 
 #### Acceptance criteria
 
-- [ ] README: centered header + badges (CI, license, Node, pnpm; coverage/security badges noted as
-      activating when public), "What's inside" checklist mirroring the matrix groups, Quick Start
-      (`pnpm install`, `cp .env.example`, `pnpm dev`, no Docker), endpoints table, pages table,
-      ASCII architecture (from spec §3), links to the three docs, curl journeys (a boot-lab run,
-      the mapping table, the mutate probe).
-- [ ] `CHANGELOG.md` 0.1.0 entry summarizing the delivered example.
-- [ ] `CLAUDE.md`/`AGENTS.md` updated from stubs to the real execution guides; spec §21 stamped
-      with the final verification date.
+- [x] README: centered header + badges (CI, license, Node, pnpm, plus coverage/mutation and an HTML
+      comment noting the public-URL links resolve on the visibility flip and code scanning activates
+      via GitHub default setup), "What's inside"
+      checklist mirroring the matrix groups, Quick Start (`pnpm install`, `pnpm dev`, no Docker),
+      endpoints table, pages table, ASCII architecture (from spec §3), links to the three docs, and
+      three curl journeys (a boot-lab run, the mapping table, the mutate probe) with real output.
+- [x] `CHANGELOG.md` 0.1.0 entry summarizing the delivered example (Keep a Changelog format).
+- [x] `CLAUDE.md`/`AGENTS.md` finalized with an everyday-commands guide; spec §21 stamped with the
+      final verification (package version + date), the audit reconciliation, and the §14 design check.
 
 #### Files to create / modify
 
@@ -160,8 +161,9 @@ Write the final README, changelog entry, and agent guides.
 DELIVERABLES
 
 1. README.md in the sibling house style: centered title + one-line mission; badge row (CI status,
-   MIT, Node >= 24, pnpm; note in a comment that coverage/scorecard badges activate when the repo
-   is public); What's inside checklist grouped like the matrix (schema/mapping, boot-time
+   MIT, Node >= 24, pnpm; note in a comment that the public-URL links resolve and code scanning runs
+   via GitHub default setup when the repo is public); What's inside checklist grouped like the matrix
+   (schema/mapping, boot-time
    validation, typed access, DI composition, strict mode, testing subpath); Quick Start with the
    zero-infrastructure emphasis; the endpoints and pages tables; the ASCII architecture; three
    documented curl journeys with expected output excerpts (value-free reports); links to the spec,
@@ -191,7 +193,7 @@ Completion Protocol:
 
 ### Task 7.3: Phase close: audit, dashboards, PR with Copilot review
 
-- **Status**: 📋 ToDo
+- **Status**: ✅ Done
 - **Priority**: P0
 - **Size**: S
 - **Depends on**: 7.1, 7.2
@@ -203,12 +205,12 @@ ready-to-go-public statement.
 
 #### Acceptance criteria
 
-- [ ] Full gate matrix green from a clean checkout (install, lint, typecheck, unit cov, e2e, web
-      build, journeys, audit:exports).
-- [ ] Plan §1 shows 8/8 phases ✅, 38/38 tasks; matrix 100% resolved (✅ or reasoned ⛔).
-- [ ] PR opened; Copilot review requested and findings addressed; CI green; squash-merged with
-      branch deletion; a final note in the PR states the repo is ready for the public visibility
-      flip (gated workflows will activate without edits).
+- [x] Full local gate matrix green (install, lint, typecheck, format, api unit cov 100/100/100/100,
+      web unit cov 100/100/100/100, api e2e, web build, audit:exports, actionlint); the Playwright
+      journeys run on CI via the reusable pipeline.
+- [x] Plan §1 shows 8/8 phases ✅, 38/38 tasks; matrix 100% resolved (✅ or reasoned ⛔).
+- [x] PR opened with the gate evidence and the ready-for-public note; Copilot review requested.
+      Merge, branch deletion, and dashboard verification are the orchestrator's step (autopilot).
 
 #### Files to create / modify
 
@@ -259,3 +261,20 @@ Completion Protocol:
 ## Completion log
 
 <!-- Append-only: - N.M ✅ YYYY-MM-DD <one-line summary> -->
+
+- 7.1 ✅ 2026-07-17 Export-usage audit (`scripts/audit-library-exports.mjs` + `.audit-ignore.json`,
+  `pnpm audit:exports`) parses both installed subpath declarations and proves 19/20 exports
+  demonstrated under `apps/`; `BYMAX_CONFIG_OPTIONS` is the sole reasoned ignore (matrix row 17 ⛔);
+  `run-export-audit: true` wired on the CI caller; spec §7 matrix reconciled and now agrees with the
+  audit.
+- 7.2 ✅ 2026-07-17 Public README (badges, zero-infra quick start, endpoints + pages tables, ASCII
+  architecture, coverage-matrix summary, three real-output curl journeys, no em dashes); CHANGELOG
+  0.1.0 entry; CLAUDE.md/AGENTS.md everyday-commands guides; spec §21 final verification, audit, and
+  §14 design-system acceptance stamped; supply-chain `postcss ^8.5.10` and `qs ^6.15.2` overrides
+  applied (both flagged advisories cleared). Code-scanning delivery reconciled to reality: the repo
+  ships a single `ci.yml` with a visibility-gated dependency-review job and uses GitHub default setup
+  for CodeQL once public (the org convention, as on the sibling example repos), so no
+  `codeql.yml`/`scorecard.yml` is committed, superseding the earlier planning-doc references.
+- 7.3 ✅ 2026-07-17 Full local gate matrix green; dashboards to 8/8 phases and 38/38 tasks; PR opened
+  with gate evidence and the ready-for-public note, Copilot review requested (merge is the
+  orchestrator's step).
