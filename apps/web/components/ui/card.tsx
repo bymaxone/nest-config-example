@@ -6,7 +6,7 @@
  *   backdrop-blur-lg, and a brand-orange top accent hairline.
  *
  * The radius is written as an explicit length rather than `rounded-2xl` or
- * `rounted-xl`: the design system redefines Tailwind's `--radius-*` scale in
+ * `rounded-xl`: the design system redefines Tailwind's `--radius-*` scale in
  * `globals.css`, so those utilities no longer mean what their names suggest.
  *
  * The accent hairline belongs to the card, not to its header, so every card

@@ -122,10 +122,17 @@ export function MappingTable({ rows }: MappingTableProps) {
   const [sortKey, setSortKey] = useState<SortKey>('path')
   const [direction, setDirection] = useState<SortDirection>('asc')
 
-  /** Re-sorting the active column flips its direction; a new column starts ascending. */
+  /**
+   * Re-sorting the active column flips its direction; a new column starts ascending.
+   *
+   * The flip is a functional update so it derives from the direction React is
+   * about to commit rather than from the one captured when this handler was
+   * created, which keeps two clicks batched into a single render from
+   * collapsing into one flip.
+   */
   const handleSort = (key: SortKey): void => {
     if (key === sortKey) {
-      setDirection(direction === 'asc' ? 'desc' : 'asc')
+      setDirection((current) => (current === 'asc' ? 'desc' : 'asc'))
       return
     }
     setSortKey(key)
