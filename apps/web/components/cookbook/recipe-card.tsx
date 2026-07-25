@@ -34,7 +34,11 @@ export function RecipeCard({ recipe }: RecipeCardProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">{recipe.title}</CardTitle>
+        {/* The recipe name is content, so it keeps its own case and weight
+            rather than the muted section-label default. */}
+        <CardTitle className="text-base normal-case tracking-tight text-[rgba(255,255,255,0.9)]">
+          {recipe.title}
+        </CardTitle>
         <p className="text-sm text-[rgba(255,255,255,0.5)]">{recipe.description}</p>
       </CardHeader>
       <CardContent className="flex flex-col gap-2">

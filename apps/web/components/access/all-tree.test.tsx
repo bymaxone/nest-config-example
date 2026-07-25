@@ -26,7 +26,7 @@ describe('AllTree', () => {
     useQueryMock.mockReturnValue({ data: undefined, isError: false })
     render(<AllTree />)
 
-    expect(screen.getByText('loading…')).toBeInTheDocument()
+    expect(screen.getByText('Loading…')).toBeInTheDocument()
   })
 
   it('renders an error placeholder when the query fails', () => {
@@ -35,7 +35,7 @@ describe('AllTree', () => {
     useQueryMock.mockReturnValue({ data: undefined, isError: true })
     render(<AllTree />)
 
-    expect(screen.getByText('unable to load the annotated tree')).toBeInTheDocument()
+    expect(screen.getByText('Unable to load the annotated tree.')).toBeInTheDocument()
   })
 
   it('renders the annotated tree once the query resolves', () => {

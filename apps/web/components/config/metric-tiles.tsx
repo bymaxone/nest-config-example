@@ -57,9 +57,11 @@ export function MetricTiles({
   ]
 
   return (
+    // Five tiles divide evenly only at the widest breakpoint, so the last one
+    // spans the full row below `sm` rather than sitting beside an empty cell.
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
       {tiles.map((tile) => (
-        <Card key={tile.label}>
+        <Card key={tile.label} className="max-sm:last:col-span-2">
           <CardHeader className="p-4 pb-0">
             <CardTitle className="text-xs font-normal uppercase tracking-wide text-[rgba(255,255,255,0.45)]">
               {tile.label}

@@ -318,6 +318,7 @@ Lab e2e serializes its probe spawns. There is no datastore and no Docker in any 
 | ---------------------------------------------------------- | -------------------------------------------------------------------------- |
 | [TECHNICAL_SPECIFICATION](docs/TECHNICAL_SPECIFICATION.md) | Architecture, API contracts, and the Feature Coverage Matrix (master spec) |
 | [DEVELOPMENT_PLAN](docs/DEVELOPMENT_PLAN.md)               | The phased build plan, dependency graph, and quality gates                 |
+| [DESIGN_SYSTEM](docs/DESIGN_SYSTEM.md)                     | Frontend design standard shared by every `nest-*-example` dashboard        |
 | [tasks/README](docs/tasks/README.md)                       | Per-phase task files and the execution guide for agents                    |
 
 ---

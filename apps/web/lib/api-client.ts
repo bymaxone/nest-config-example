@@ -198,6 +198,8 @@ export interface MappingRow {
   readonly variable: string
   readonly type: string
   readonly hasDefault: boolean
+  /** Whether the leaf validates with its variable unset and no default filling it. */
+  readonly optional: boolean
   readonly overridden: boolean
 }
 
@@ -405,4 +407,49 @@ export interface CookbookRecipe {
  */
 export async function getCookbookRecipes(): Promise<readonly CookbookRecipe[]> {
   return unwrap(await request<readonly CookbookRecipe[]>('/cookbook/recipes'))
+}
+
+/** The options the fake sibling library resolved from validated configuration. */
+export interface FakeLibOptionsView {
+  readonly url: string
+  readonly namespace: string
+  readonly ttlSeconds: number
+}
+
+/** Proof that the `BYMAX_CONFIG`-injected root is the reference `getAll()` returns. */
+export interface RawConfigTokenView {
+  readonly namespaceCount: number
+  readonly sameReferenceAsConfigService: boolean
+}
+
+/** The response view of `GET /downstream/options`. */
+export interface DownstreamOptionsView {
+  readonly fakeLib: FakeLibOptionsView
+  readonly rawConfigToken: RawConfigTokenView
+}
+
+/**
+ * Fetch the downstream composition view.
+ *
+ * @returns The sibling library's resolved options and the token-composition proof.
+ * @throws ApiClientError when the API is unreachable or returns a failure.
+ */
+export async function getDownstreamOptions(): Promise<DownstreamOptionsView> {
+  return unwrap(await request<DownstreamOptionsView>('/downstream/options'))
+}
+
+/** The response view of `GET /scoped/info`, read from a module-local registration. */
+export interface ScopedInfoView {
+  readonly label: string
+  readonly ttlSeconds: number
+}
+
+/**
+ * Fetch the scoped registration's own validated values.
+ *
+ * @returns The label and TTL leaves resolved from the module-scoped config.
+ * @throws ApiClientError when the API is unreachable or returns a failure.
+ */
+export async function getScopedInfo(): Promise<ScopedInfoView> {
+  return unwrap(await request<ScopedInfoView>('/scoped/info'))
 }

@@ -22,6 +22,7 @@ const ROWS: readonly MappingRow[] = [
     variable: 'AAA_PORT',
     type: 'number',
     hasDefault: true,
+    optional: false,
     overridden: false,
   },
   {
@@ -29,6 +30,7 @@ const ROWS: readonly MappingRow[] = [
     variable: 'DB_CONNECTION_STRING',
     type: 'url',
     hasDefault: false,
+    optional: false,
     overridden: true,
   },
   {
@@ -36,6 +38,7 @@ const ROWS: readonly MappingRow[] = [
     variable: 'ZZZ_SECRET',
     type: 'string',
     hasDefault: false,
+    optional: false,
     overridden: false,
   },
 ]
@@ -81,6 +84,52 @@ describe('MappingTable', () => {
     expect(bodyPaths()).toEqual(['server.port', 'database.url', 'auth.jwtSecret'])
   })
 
+  it('flips the direction when the active column is clicked again', () => {
+    // Scenario: the user clicks the already-active path column a second time.
+    // Protects: the descending branch of the sort and the direction toggle, so
+    // the chevron the header shows matches the order actually applied.
+    render(<MappingTable rows={ROWS} />)
+    const pathHeader = screen.getByRole('button', { name: /path/i })
+
+    fireEvent.click(pathHeader)
+    expect(bodyPaths()).toEqual(['server.port', 'database.url', 'auth.jwtSecret'])
+
+    fireEvent.click(pathHeader)
+    expect(bodyPaths()).toEqual(['auth.jwtSecret', 'database.url', 'server.port'])
+  })
+
+  it('marks the sorted column with its direction for assistive technology', () => {
+    // Scenario: the default ascending sort, then a flip to descending.
+    // Protects: aria-sort tracking the real direction rather than a fixed value.
+    render(<MappingTable rows={ROWS} />)
+    const pathColumn = (): HTMLElement => screen.getByRole('columnheader', { name: /path/i })
+
+    expect(pathColumn()).toHaveAttribute('aria-sort', 'ascending')
+    expect(screen.getByRole('columnheader', { name: /variable/i })).toHaveAttribute(
+      'aria-sort',
+      'none',
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: /path/i }))
+    expect(pathColumn()).toHaveAttribute('aria-sort', 'descending')
+  })
+
+  it('resets to ascending when the sort moves to a different column', () => {
+    // Scenario: the user flips path to descending, then sorts by variable.
+    // Protects: the new-column branch resetting direction rather than carrying
+    // the previous column's descending state over.
+    render(<MappingTable rows={ROWS} />)
+
+    fireEvent.click(screen.getByRole('button', { name: /path/i }))
+    fireEvent.click(screen.getByRole('button', { name: /variable/i }))
+
+    expect(screen.getByRole('columnheader', { name: /variable/i })).toHaveAttribute(
+      'aria-sort',
+      'ascending',
+    )
+    expect(bodyPaths()).toEqual(['server.port', 'database.url', 'auth.jwtSecret'])
+  })
+
   it('derives a namespace chip from a dotless path', () => {
     // Scenario: a hypothetical top-level path with no dot.
     // Protects: the no-dot branch of the namespace derivation.
@@ -90,6 +139,7 @@ describe('MappingTable', () => {
         variable: 'TOPLEVEL',
         type: 'string',
         hasDefault: false,
+        optional: false,
         overridden: false,
       },
     ]

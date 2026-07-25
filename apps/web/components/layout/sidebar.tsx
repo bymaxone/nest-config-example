@@ -16,7 +16,15 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { LayoutDashboard, Map, FlaskConical, ShieldAlert, Terminal, BookOpen } from 'lucide-react'
+import {
+  LayoutDashboard,
+  Map,
+  FlaskConical,
+  ShieldAlert,
+  Terminal,
+  Boxes,
+  BookOpen,
+} from 'lucide-react'
 
 import { cn } from '@/lib/utils'
 
@@ -29,8 +37,14 @@ const NAV_ITEM_ACTIVE_CLASS =
 const ICON_BASE_CLASS = 'h-4 w-4 shrink-0'
 const ICON_INACTIVE_CLASS = 'text-[rgba(255,255,255,0.4)]'
 const ICON_ACTIVE_CLASS = 'text-[#ff6224]'
+/*
+ * Group separation is carried by the `gap-7` on the group list rather than by
+ * padding on this label: the label is the first child of its own group, so a
+ * `first:`-qualified padding would match every group and collapse the spacing
+ * between all of them.
+ */
 const GROUP_LABEL_CLASS =
-  'px-3 pb-1 pt-4 font-mono text-[10px] font-semibold uppercase tracking-wide text-[rgba(255,255,255,0.35)] first:pt-0'
+  'px-3 pb-2 font-mono text-[10px] font-semibold uppercase tracking-wide text-[rgba(255,255,255,0.35)]'
 
 const NAV_BASE_CLASSES = [
   'flex w-[250px] shrink-0 flex-col border-r border-[rgba(255,255,255,0.08)] bg-[rgba(12,12,12,0.98)]',
@@ -73,7 +87,10 @@ const NAV_GROUPS: readonly NavGroup[] = [
   },
   {
     label: 'Playground',
-    items: [{ label: 'Access', href: '/access', icon: Terminal }],
+    items: [
+      { label: 'Access', href: '/access', icon: Terminal },
+      { label: 'Composition', href: '/composition', icon: Boxes },
+    ],
   },
   {
     label: 'Reference',
@@ -132,9 +149,9 @@ export function Sidebar({ isOpen, onNavClick }: SidebarProps) {
       aria-label="Main navigation"
       className={cn(...NAV_BASE_CLASSES, isOpen ? NAV_OPEN_CLASS : NAV_CLOSED_CLASS)}
     >
-      <div className="flex h-full flex-col gap-0 px-4 py-6">
+      <div className="flex h-full flex-col gap-7 px-4 py-6">
         {NAV_GROUPS.map((group) => (
-          <div key={group.label} className="flex flex-col gap-1">
+          <div key={group.label} className="flex flex-col gap-1.5">
             <span className={GROUP_LABEL_CLASS}>{group.label}</span>
             {group.items.map((item) => (
               <SidebarNavItem key={item.href} item={item} onNavClick={onNavClick} />

@@ -29,9 +29,10 @@ vi.mock('@/components/layout/sidebar', () => ({
 
 import { AppShell } from './app-shell.js'
 
-/** The overlay is the only aria-hidden div the shell renders when open. */
+/** The dismiss overlay, queried by its accessible name so the decorative
+ * ambient-glow layers behind the shell are never matched instead. */
 function overlay(): Element | null {
-  return document.querySelector('div[aria-hidden="true"]')
+  return screen.queryByRole('button', { name: 'Close navigation menu' })
 }
 
 describe('AppShell', () => {

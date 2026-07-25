@@ -29,6 +29,7 @@ describe('generateEnvSkeleton', () => {
         variable: 'REDIS_URL',
         type: 'url',
         hasDefault: false,
+        optional: false,
         overridden: false,
       },
     ]
@@ -45,6 +46,7 @@ describe('generateEnvSkeleton', () => {
         variable: 'SERVER_PORT',
         type: 'number',
         hasDefault: true,
+        optional: false,
         overridden: false,
       },
     ]
@@ -61,6 +63,7 @@ describe('generateEnvSkeleton', () => {
         variable: 'DB_CONNECTION_STRING',
         type: 'url',
         hasDefault: false,
+        optional: false,
         overridden: true,
       },
     ]
@@ -79,6 +82,7 @@ describe('generateEnvSkeleton', () => {
         variable: 'SERVER_PORT',
         type: 'number',
         hasDefault: true,
+        optional: false,
         overridden: false,
       },
       {
@@ -86,6 +90,7 @@ describe('generateEnvSkeleton', () => {
         variable: 'REDIS_URL',
         type: 'url',
         hasDefault: false,
+        optional: false,
         overridden: false,
       },
     ]

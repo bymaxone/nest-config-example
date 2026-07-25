@@ -7,7 +7,7 @@
 
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
@@ -69,6 +69,21 @@ export default function BootLabPage() {
 
   const isRunning = status === 'running' || status === 'polling'
 
+  // The result panel renders below a tall scenario grid, so a run triggered
+  // from the top of the page would otherwise complete off-screen. The scroll
+  // still happens for anyone who asked the system to reduce motion; it is the
+  // animation, not the destination, that is opted out of.
+  const resultRef = useRef<HTMLDivElement>(null)
+  const hasResult = status === 'done' && result !== undefined
+  useEffect(() => {
+    if (!hasResult) return
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    resultRef.current?.scrollIntoView({
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      block: 'nearest',
+    })
+  }, [hasResult])
+
   return (
     <div className="space-y-6">
       <div>
@@ -107,7 +122,7 @@ export default function BootLabPage() {
         </Card>
       )}
 
-      {status === 'done' && result !== undefined && <RunResultPanel result={result} />}
+      <div ref={resultRef}>{hasResult && <RunResultPanel result={result} />}</div>
     </div>
   )
 }

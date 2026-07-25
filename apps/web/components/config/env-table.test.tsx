@@ -22,6 +22,7 @@ const ROWS: readonly MappingRow[] = [
     variable: 'SERVER_PORT',
     type: 'number',
     hasDefault: true,
+    optional: false,
     overridden: false,
   },
   {
@@ -29,7 +30,16 @@ const ROWS: readonly MappingRow[] = [
     variable: 'DB_CONNECTION_STRING',
     type: 'url',
     hasDefault: false,
+    optional: false,
     overridden: true,
+  },
+  {
+    path: 'mail.replyTo',
+    variable: 'MAIL_REPLY_TO',
+    type: 'email',
+    hasDefault: false,
+    optional: true,
+    overridden: false,
   },
 ]
 
@@ -45,13 +55,15 @@ describe('EnvTable rendering', () => {
     expect(screen.getByText('database.url')).toBeInTheDocument()
   })
 
-  it('renders "required" for a row without a default and "yes" for one with a default', () => {
-    // Scenario: hasDefault true vs false.
-    // Protects: the default-presence label branch.
+  it('labels each row by how it behaves when its variable is unset', () => {
+    // Scenario: one row with a default, one required, one optional.
+    // Protects: all three presence labels, so an optional leaf is never
+    // reported as required just because it carries no default.
     render(<EnvTable rows={ROWS} />)
 
-    expect(screen.getByText('yes')).toBeInTheDocument()
+    expect(screen.getByText('has default')).toBeInTheDocument()
     expect(screen.getByText('required')).toBeInTheDocument()
+    expect(screen.getByText('optional')).toBeInTheDocument()
   })
 
   it('flags only the overridden row with the legacy override badge', () => {

@@ -78,8 +78,8 @@ describe('OverviewPage', () => {
     keyStates(errored)
     render(<OverviewPage />)
 
-    expect(screen.getByText('unable to load the configuration tree')).toBeInTheDocument()
-    expect(screen.getByText('unable to load the mapping table')).toBeInTheDocument()
+    expect(screen.getByText('Unable to load the configuration tree.')).toBeInTheDocument()
+    expect(screen.getByText('Unable to load the mapping table.')).toBeInTheDocument()
   })
 
   it('shows the loading placeholder while the queries are pending', () => {
@@ -88,6 +88,6 @@ describe('OverviewPage', () => {
     keyStates({})
     render(<OverviewPage />)
 
-    expect(screen.getAllByText('loading…')).toHaveLength(2)
+    expect(screen.getAllByText('Loading…')).toHaveLength(2)
   })
 })

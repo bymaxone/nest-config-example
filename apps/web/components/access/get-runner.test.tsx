@@ -63,7 +63,7 @@ describe('GetRunner rendering', () => {
     useMutationMock.mockReturnValue({ mutate: vi.fn(), data: undefined, isError: true })
     render(<GetRunner path="server.port" />)
 
-    expect(screen.getByText('unable to resolve this path')).toBeInTheDocument()
+    expect(screen.getByText('Unable to resolve this path.')).toBeInTheDocument()
   })
 
   it('calls mutate with the given path when the button is clicked', () => {

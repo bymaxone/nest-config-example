@@ -83,7 +83,7 @@ describe('MutateCard rendering', () => {
     })
     render(<MutateCard />)
 
-    expect(screen.getByText('unable to run the mutation probe')).toBeInTheDocument()
+    expect(screen.getByText('Unable to run the mutation probe.')).toBeInTheDocument()
   })
 
   it('disables the attempt button while the mutation is pending', () => {

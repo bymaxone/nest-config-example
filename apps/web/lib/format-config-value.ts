@@ -25,3 +25,20 @@ export function formatConfigValue(value: unknown): string {
   if (typeof value === 'bigint') return value.toString()
   return JSON.stringify(value) ?? 'undefined'
 }
+
+/**
+ * Render a leaf that arrives with its own runtime-type annotation.
+ *
+ * `undefined` has no JSON representation, so the API sends an absent optional
+ * leaf as `value: null` and reports the real type separately. Rendering the
+ * transported `null` verbatim would show a value the library never produces, so
+ * the annotation wins: an `'undefined'` runtime type is displayed as
+ * `undefined` regardless of the placeholder carrying it.
+ *
+ * @param value - The transported leaf value.
+ * @param runtimeType - The `typeof` the API observed before serialization.
+ * @returns The value's display text.
+ */
+export function formatAnnotatedValue(value: unknown, runtimeType: string): string {
+  return runtimeType === 'undefined' ? 'undefined' : formatConfigValue(value)
+}

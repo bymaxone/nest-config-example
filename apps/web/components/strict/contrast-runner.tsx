@@ -30,10 +30,17 @@ function ContrastColumn({ heading, caption, result, highlightCode }: ContrastCol
   const isHighlighted = highlightCode !== undefined && result.detectedCodes.includes(highlightCode)
 
   return (
-    <div className="space-y-2">
+    /*
+     * A subgrid of two rows keeps both columns' explanation cards the same
+     * height and their result panels on the same baseline, whatever the
+     * heading wraps to.
+     */
+    <div className="grid gap-2 lg:row-span-2 lg:grid-rows-subgrid">
       <Card className={isHighlighted ? 'border-[rgba(255,98,36,0.4)]' : ''}>
-        <CardHeader accent={isHighlighted} className="pb-2">
-          <CardTitle className="flex items-center gap-2 text-sm text-[rgba(255,255,255,0.6)]">
+        <CardHeader className="pb-2">
+          {/* The heading quotes the registration's literal option, so it keeps
+              its own case rather than the muted section-label default. */}
+          <CardTitle className="flex flex-col items-start gap-1.5 text-sm normal-case tracking-normal text-[rgba(255,255,255,0.6)]">
             {heading}
             {isHighlighted && <Badge variant="destructive">{highlightCode}</Badge>}
           </CardTitle>
@@ -62,7 +69,13 @@ export function ContrastRunner({ validScenarioId, strictScenarioId }: ContrastRu
 
   return (
     <div className="space-y-4">
-      <Button type="button" onClick={run} disabled={status === 'running'} className="w-fit">
+      <Button
+        type="button"
+        size="sm"
+        onClick={run}
+        disabled={status === 'running'}
+        className="w-fit"
+      >
         Run the contrast
       </Button>
 
@@ -71,7 +84,7 @@ export function ContrastRunner({ validScenarioId, strictScenarioId }: ContrastRu
       )}
 
       {result !== undefined && (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2 lg:grid-rows-[auto_auto]">
           <ContrastColumn
             heading="strict: false (this app's default)"
             caption="An unrecognized environment variable is tolerated."

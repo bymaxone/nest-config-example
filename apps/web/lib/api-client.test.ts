@@ -18,8 +18,10 @@ import {
   getConfigMeta,
   getConfigTree,
   getCookbookRecipes,
+  getDownstreamOptions,
   getHealth,
   getMapping,
+  getScopedInfo,
   getStrictScenarios,
   postAccessMutate,
   postBootLabRun,
@@ -422,5 +424,30 @@ describe('strict and cookbook endpoints', () => {
 
     await expect(getCookbookRecipes()).resolves.toEqual(recipes)
     expect(calledUrl(mock)).toBe('http://localhost:3001/cookbook/recipes')
+  })
+})
+
+describe('composition endpoints', () => {
+  it('fetches the downstream composition view from /downstream/options', async () => {
+    // Scenario: the downstream composition view is requested.
+    // Protects: getDownstreamOptions' path and passthrough.
+    const view = {
+      fakeLib: { url: 'redis://localhost:6379', namespace: 'ns', ttlSeconds: 900 },
+      rawConfigToken: { namespaceCount: 8, sameReferenceAsConfigService: true },
+    }
+    const mock = stubJson(view)
+
+    await expect(getDownstreamOptions()).resolves.toEqual(view)
+    expect(calledUrl(mock)).toBe('http://localhost:3001/downstream/options')
+  })
+
+  it('fetches the scoped registration view from /scoped/info', async () => {
+    // Scenario: the scoped registration's own values are requested.
+    // Protects: getScopedInfo's path and passthrough.
+    const view = { label: 'scoped-demo', ttlSeconds: 60 }
+    const mock = stubJson(view)
+
+    await expect(getScopedInfo()).resolves.toEqual(view)
+    expect(calledUrl(mock)).toBe('http://localhost:3001/scoped/info')
   })
 })

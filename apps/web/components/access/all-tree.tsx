@@ -18,7 +18,7 @@ export function AllTree() {
   if (tree.data === undefined) {
     return (
       <p className="text-sm text-[rgba(255,255,255,0.4)]">
-        {tree.isError ? 'unable to load the annotated tree' : 'loading…'}
+        {tree.isError ? 'Unable to load the annotated tree.' : 'Loading…'}
       </p>
     )
   }

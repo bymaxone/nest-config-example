@@ -44,11 +44,13 @@ export function ApiStatusChip() {
 
   return (
     <div
-      className="flex items-center gap-2 rounded-full border border-[rgba(255,255,255,0.1)] bg-[rgba(255,255,255,0.05)] px-3 py-1"
+      className="flex shrink-0 items-center gap-2 rounded-full border border-[rgba(255,255,255,0.1)] bg-[rgba(255,255,255,0.05)] px-3 py-1"
       title={data ? `served ${data.servedRequests} requests` : undefined}
     >
-      <span className={cn('h-2 w-2 rounded-full', DOT_CLASS[state])} aria-hidden="true" />
-      <span className="font-mono text-xs text-[rgba(255,255,255,0.7)]">{LABEL[state]}</span>
+      <span className={cn('h-2 w-2 shrink-0 rounded-full', DOT_CLASS[state])} aria-hidden="true" />
+      <span className="whitespace-nowrap font-mono text-xs text-[rgba(255,255,255,0.7)]">
+        {LABEL[state]}
+      </span>
     </div>
   )
 }

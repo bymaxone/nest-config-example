@@ -37,13 +37,14 @@ export function RunResultPanel({ result }: RunResultPanelProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex flex-wrap items-center gap-2 text-base">
+        <CardTitle className="text-base">Run result</CardTitle>
+        <div className="flex flex-wrap items-center gap-2 pt-1">
           <Badge variant={outcome.variant}>{outcome.label}</Badge>
           <span className="font-mono text-sm text-[rgba(255,255,255,0.5)]">
             exit {result.exitCode ?? 'signal'} · {result.durationMs.toFixed(1)} ms
           </span>
           {result.timedOut && <Badge variant="outline">timed out</Badge>}
-        </CardTitle>
+        </div>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <div className="flex flex-wrap gap-1.5">

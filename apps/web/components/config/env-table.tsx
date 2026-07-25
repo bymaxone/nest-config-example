@@ -14,6 +14,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { leafPresenceLabel } from '@/lib/leaf-presence'
 import type { MappingRow } from '@/lib/api-client'
 
 interface EnvTableProps {
@@ -35,7 +36,7 @@ export function EnvTable({ rows }: EnvTableProps) {
           <TableHead>Variable</TableHead>
           <TableHead>Path</TableHead>
           <TableHead>Type</TableHead>
-          <TableHead>Default</TableHead>
+          <TableHead>Presence</TableHead>
           <TableHead>Override</TableHead>
         </TableRow>
       </TableHeader>
@@ -45,7 +46,7 @@ export function EnvTable({ rows }: EnvTableProps) {
             <TableCell className="font-mono">{row.variable}</TableCell>
             <TableCell className="font-mono text-[rgba(255,255,255,0.6)]">{row.path}</TableCell>
             <TableCell>{row.type}</TableCell>
-            <TableCell>{row.hasDefault ? 'yes' : 'required'}</TableCell>
+            <TableCell>{leafPresenceLabel(row)}</TableCell>
             <TableCell>
               {row.overridden && <Badge variant="outline">legacy override</Badge>}
             </TableCell>
