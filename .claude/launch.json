@@ -55,7 +55,7 @@
     {
       "name": "x-web",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--dir", "../nest-cache-example", "--filter", "web", "run", "dev"],
+      "runtimeArgs": ["--dir", "../nest-queue-example", "--filter", "web", "run", "dev"],
       "port": 3000
     }
   ]
