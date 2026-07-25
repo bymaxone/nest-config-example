@@ -169,7 +169,8 @@ The API runs on **`http://localhost:3001`**. Routes grouped by area; the full co
 | Cookbook    | `GET /cookbook/recipes`                                                                       | Testing recipes rendered from the real spec files                            |
 | Health      | `GET /health`                                                                                 | Liveness, uptime, served-request counter, boot validation duration           |
 
-The dashboard mirrors these across six pages:
+A public landing page fronts the app; the dashboard mirrors these across seven pages under
+`/dashboard`:
 
 | Page              | Route                    | Content                                                                                  |
 | ----------------- | ------------------------ | ---------------------------------------------------------------------------------------- |
@@ -188,7 +189,8 @@ The dashboard mirrors these across six pages:
 
 ```
    apps/web (Next.js 16 · React 19 · Tailwind 4 · shadcn new-york · forced dark)
-   6 pages: Overview · Boot Lab · Mapping · Access · Strict · Testing
+   landing page at / · 7 dashboard pages under /dashboard:
+   Overview · Boot Lab · Mapping · Access · Composition · Strict · Testing
    NEVER imports the library: talks to apps/api over HTTP only (TanStack Query, polling)
         │ REST (JSON, typed fetch wrapper in lib/api-client.ts)
         ▼

@@ -571,6 +571,7 @@ readers copy proven code, not prose.
 | Boot Lab          | `/dashboard/boot-lab`    | scenario cards (expected codes as badges), Run action, live result panel: exit code, duration, captured report rendered verbatim in a terminal-styled block, "value absent" proof chip for the secret scenario |
 | Mapping Explorer  | `/dashboard/mapping`     | table of path → variable → type → default → override flag; legacy-override rows highlighted; copy-as-`.env` action |
 | Access Playground | `/dashboard/access`      | path picker (from `/config/mapping`), `get`/`has` runners with inferred-type chips, `getAll` tree, the immutability probe with the caught `TypeError` |
+| Composition       | `/dashboard/composition` | the `BYMAX_CONFIG` token demo (options a downstream module receives) and the scoped, module-local `forRoot` registration |
 | Strict Mode       | `/dashboard/strict`      | side-by-side run of the same env with `strict: false` vs `strict: true` (via Boot Lab scenarios), unknown-key issue highlighted |
 | Testing Cookbook  | `/dashboard/testing`     | the three recipes rendered from source with file links                                       |
 
