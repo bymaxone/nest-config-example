@@ -8,7 +8,7 @@
 import { test, expect } from '@playwright/test'
 
 test('renders the caught TypeError from the mutation probe', async ({ page }) => {
-  await page.goto('/access')
+  await page.goto('/dashboard/access')
 
   await expect(page.getByRole('heading', { name: 'Access Playground' })).toBeVisible()
 

@@ -6,6 +6,10 @@
  * theme is forced dark (`className="dark"` on `<html>`; there is no light-mode
  * toggle, per the design system). The client provider boundary lives in
  * `app/providers.tsx` so this server component stays free of `'use client'`.
+ *
+ * The dashboard chrome is deliberately not applied here: the public landing
+ * page at `/` renders full-bleed, so the topbar and sidebar belong to
+ * `app/dashboard/layout.tsx` instead.
  * @layer layouts
  */
 
@@ -15,7 +19,6 @@ import { GeistMono } from 'geist/font/mono'
 
 import './globals.css'
 import Providers from './providers'
-import { AppShell } from '@/components/layout/app-shell'
 
 /** @see https://nextjs.org/docs/app/building-your-application/optimizing/metadata */
 export const metadata: Metadata = {
@@ -43,9 +46,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
       suppressHydrationWarning
     >
       <body>
-        <Providers>
-          <AppShell>{children}</AppShell>
-        </Providers>
+        <Providers>{children}</Providers>
       </body>
     </html>
   )

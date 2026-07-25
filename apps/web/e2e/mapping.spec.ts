@@ -9,7 +9,7 @@ import { test, expect } from '@playwright/test'
 
 test('renders the mapping table and copies the env skeleton', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
-  await page.goto('/mapping')
+  await page.goto('/dashboard/mapping')
 
   await expect(page.getByRole('heading', { name: 'Mapping Explorer' })).toBeVisible()
   await expect(page.getByText('DB_CONNECTION_STRING')).toBeVisible()

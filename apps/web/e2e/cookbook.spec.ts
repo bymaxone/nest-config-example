@@ -8,7 +8,7 @@
 import { test, expect } from '@playwright/test'
 
 test('renders the testing cookbook recipes from real spec files', async ({ page }) => {
-  await page.goto('/testing')
+  await page.goto('/dashboard/testing')
 
   await expect(page.getByText('Build a service test with createTestConfig overrides')).toBeVisible()
   await expect(page.getByText('apps/api/src/access/access.service.spec.ts')).toBeVisible()

@@ -74,27 +74,27 @@ const NAV_GROUPS: readonly NavGroup[] = [
   {
     label: 'Observe',
     items: [
-      { label: 'Overview', href: '/', icon: LayoutDashboard, exact: true },
-      { label: 'Mapping', href: '/mapping', icon: Map },
+      { label: 'Overview', href: '/dashboard', icon: LayoutDashboard, exact: true },
+      { label: 'Mapping', href: '/dashboard/mapping', icon: Map },
     ],
   },
   {
     label: 'Failure Lab',
     items: [
-      { label: 'Boot Lab', href: '/boot-lab', icon: FlaskConical },
-      { label: 'Strict Mode', href: '/strict', icon: ShieldAlert },
+      { label: 'Boot Lab', href: '/dashboard/boot-lab', icon: FlaskConical },
+      { label: 'Strict Mode', href: '/dashboard/strict', icon: ShieldAlert },
     ],
   },
   {
     label: 'Playground',
     items: [
-      { label: 'Access', href: '/access', icon: Terminal },
-      { label: 'Composition', href: '/composition', icon: Boxes },
+      { label: 'Access', href: '/dashboard/access', icon: Terminal },
+      { label: 'Composition', href: '/dashboard/composition', icon: Boxes },
     ],
   },
   {
     label: 'Reference',
-    items: [{ label: 'Testing Cookbook', href: '/testing', icon: BookOpen }],
+    items: [{ label: 'Testing Cookbook', href: '/dashboard/testing', icon: BookOpen }],
   },
 ]
 

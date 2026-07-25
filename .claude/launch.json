@@ -1,0 +1,62 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "api",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@nest-config-example/api", "run", "dev"],
+      "port": 3001
+    },
+    {
+      "name": "web",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@nest-config-example/web", "run", "dev"],
+      "port": 3000
+    },
+    {
+      "name": "core-api",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--dir", "../nest-core-example", "--filter", "api", "run", "start"],
+      "port": 3001
+    },
+    {
+      "name": "core-web",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--dir", "../nest-core-example", "--filter", "web", "run", "dev"],
+      "port": 3000
+    },
+    {
+      "name": "auth-web",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--dir", "../nest-auth-example", "--filter", "web", "run", "dev"],
+      "port": 3000
+    },
+    {
+      "name": "auth-api",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--dir", "../nest-auth-example", "--filter", "api", "run", "dev"],
+      "port": 4000
+    },
+    {
+      "name": "rustauth-api",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "cd ../rust-auth-example && set -a && . ./.env && set +a && exec ./target/debug/api"
+      ],
+      "port": 4000
+    },
+    {
+      "name": "rustauth-web",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--dir", "../rust-auth-example", "--filter", "web", "run", "dev"],
+      "port": 3000
+    },
+    {
+      "name": "x-web",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--dir", "../nest-cache-example", "--filter", "web", "run", "dev"],
+      "port": 3000
+    }
+  ]
+}

@@ -8,7 +8,7 @@
 import { test, expect } from '@playwright/test'
 
 test('renders the brand wordmark and sidebar navigation', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/dashboard')
 
   await expect(page.getByText('nest-config-example')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Boot Lab' })).toBeVisible()

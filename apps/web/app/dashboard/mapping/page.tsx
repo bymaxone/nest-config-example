@@ -14,7 +14,7 @@ import { MappingTable } from '@/components/mapping/mapping-table'
 import { Card, CardContent } from '@/components/ui/card'
 import { getMapping } from '@/lib/api-client'
 
-/** The `/mapping` route: the sortable, filterable path-to-variable table. */
+/** The `/dashboard/mapping` route: the sortable, filterable path-to-variable table. */
 export default function MappingPage() {
   const mapping = useQuery({ queryKey: ['config', 'mapping'], queryFn: getMapping })
 

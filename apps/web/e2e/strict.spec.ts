@@ -8,7 +8,7 @@
 import { test, expect } from '@playwright/test'
 
 test('runs the strict contrast and flags the unknown-key rejection', async ({ page }) => {
-  await page.goto('/strict')
+  await page.goto('/dashboard/strict')
 
   await expect(page.getByRole('heading', { name: 'Strict Mode' })).toBeVisible()
 

@@ -12,7 +12,7 @@ import { RecipeCard } from '@/components/cookbook/recipe-card'
 import { Card, CardContent } from '@/components/ui/card'
 import { getCookbookRecipes } from '@/lib/api-client'
 
-/** The `/testing` route: the cookbook recipes rendered from real spec files. */
+/** The `/dashboard/testing` route: the cookbook recipes rendered from real spec files. */
 export default function TestingCookbookPage() {
   const recipes = useQuery({ queryKey: ['cookbook', 'recipes'], queryFn: getCookbookRecipes })
 

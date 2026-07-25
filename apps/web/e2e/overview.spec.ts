@@ -8,7 +8,7 @@
 import { test, expect } from '@playwright/test'
 
 test('populates the overview with live configuration', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/dashboard')
 
   await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible()
   await expect(page.getByText('SERVER_PORT')).toBeVisible()

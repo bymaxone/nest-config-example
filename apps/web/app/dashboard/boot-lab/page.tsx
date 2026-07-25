@@ -60,7 +60,7 @@ function ScenarioGrid({ scenarios, selectedId, disabled, onRun }: ScenarioGridPr
   )
 }
 
-/** The `/boot-lab` route: the scenario grid, run flow, and result panel. */
+/** The `/dashboard/boot-lab` route: the scenario grid, run flow, and result panel. */
 export default function BootLabPage() {
   const scenarios = useQuery({ queryKey: ['boot-lab', 'scenarios'], queryFn: getBootLabScenarios })
   const [selectedId, setSelectedId] = useState<string | undefined>(undefined)
