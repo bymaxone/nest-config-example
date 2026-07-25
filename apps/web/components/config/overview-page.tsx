@@ -58,7 +58,7 @@ function LoadableSection({
           children
         ) : (
           <p className="text-sm text-[rgba(255,255,255,0.4)]">
-            {isError ? errorMessage : 'loading…'}
+            {isError ? errorMessage : 'Loading…'}
           </p>
         )}
       </CardContent>
@@ -93,7 +93,7 @@ export function OverviewPage() {
         title="Configuration tree"
         isReady={tree.data !== undefined}
         isError={tree.isError}
-        errorMessage="unable to load the configuration tree"
+        errorMessage="Unable to load the configuration tree."
       >
         {tree.data !== undefined && <ConfigTree tree={tree.data} />}
       </LoadableSection>
@@ -102,7 +102,7 @@ export function OverviewPage() {
         title="Environment variables"
         isReady={mapping.data !== undefined}
         isError={mapping.isError}
-        errorMessage="unable to load the mapping table"
+        errorMessage="Unable to load the mapping table."
       >
         {mapping.data !== undefined && <EnvTable rows={mapping.data} />}
       </LoadableSection>

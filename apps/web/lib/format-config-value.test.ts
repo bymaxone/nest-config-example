@@ -8,7 +8,7 @@
 
 import { describe, it, expect } from 'vitest'
 
-import { formatConfigValue } from './format-config-value.js'
+import { formatAnnotatedValue, formatConfigValue } from './format-config-value.js'
 
 describe('formatConfigValue', () => {
   it('formats a null value as the literal string "null"', () => {
@@ -36,5 +36,23 @@ describe('formatConfigValue', () => {
     // Protects: the String(value) fallback for both the undefined and throw paths.
     expect(formatConfigValue(undefined)).toBe('undefined')
     expect(formatConfigValue(10n)).toBe('10')
+  })
+})
+
+describe('formatAnnotatedValue', () => {
+  it('renders an undefined-typed leaf as undefined despite its null placeholder', () => {
+    // Scenario: an absent optional leaf, which the API transports as
+    // `value: null` with `runtimeType: 'undefined'` because JSON has no
+    // undefined. Protects: the annotation winning over the placeholder, so the
+    // page never shows a null the library does not actually produce.
+    expect(formatAnnotatedValue(null, 'undefined')).toBe('undefined')
+  })
+
+  it('formats a present leaf through the plain formatter', () => {
+    // Scenario: leaves whose runtime type is anything but undefined.
+    // Protects: the delegation branch, including a genuine null-typed value.
+    expect(formatAnnotatedValue(3001, 'number')).toBe('3001')
+    expect(formatAnnotatedValue('info', 'string')).toBe('info')
+    expect(formatAnnotatedValue(null, 'object')).toBe('null')
   })
 })

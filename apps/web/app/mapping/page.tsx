@@ -38,7 +38,7 @@ export default function MappingPage() {
             <MappingTable rows={mapping.data} />
           ) : (
             <p className="text-sm text-[rgba(255,255,255,0.4)]">
-              {mapping.isError ? 'unable to load the mapping table' : 'loading…'}
+              {mapping.isError ? 'Unable to load the mapping table.' : 'Loading…'}
             </p>
           )}
         </CardContent>

@@ -26,6 +26,16 @@ export interface MappingRow {
   readonly type: string
   /** Whether the leaf declares a default. */
   readonly hasDefault: boolean
+  /**
+   * Whether the leaf may be absent from the validated configuration.
+   *
+   * Distinct from `hasDefault`: a leaf with a default is never absent (the
+   * default fills it), while an `.optional()` leaf carries no default and still
+   * validates when its variable is unset. Only a leaf that is neither has to be
+   * supplied, so `hasDefault === false && optional === false` is the one
+   * combination that means "required".
+   */
+  readonly optional: boolean
   /** Whether the variable name comes from a `.meta({ env })` override. */
   readonly overridden: boolean
 }
@@ -69,6 +79,23 @@ function classifyType(leaf: Record<string, unknown>): string {
 }
 
 /**
+ * Read a namespace node's JSON-schema `required` list.
+ *
+ * Zod emits the list from the schema's output type, so a leaf carrying a
+ * default stays required (validation always produces it) and only an
+ * `.optional()` leaf is left out. A malformed node, or one whose `required` is
+ * not an array of strings, yields an empty list, which classifies its leaves as
+ * optional rather than throwing.
+ *
+ * @param node - A candidate namespace JSON-schema node.
+ * @returns The namespace's required leaf names.
+ */
+export function readRequired(node: unknown): readonly string[] {
+  if (!isRecord(node) || !Array.isArray(node.required)) return []
+  return node.required.filter((name): name is string => typeof name === 'string')
+}
+
+/**
  * Build one mapping row from a leaf's JSON-schema node.
  *
  * A non-record node degrades to an empty schema, so the row still derives its
@@ -79,9 +106,15 @@ function classifyType(leaf: Record<string, unknown>): string {
  * @param namespace - The leaf's owning namespace segment.
  * @param leaf - The leaf segment within the namespace.
  * @param node - The leaf's JSON-schema node.
+ * @param required - The owning namespace's required leaf names.
  * @returns The derived mapping row for the `namespace.leaf` path.
  */
-export function buildRow(namespace: string, leaf: string, node: unknown): MappingRow {
+export function buildRow(
+  namespace: string,
+  leaf: string,
+  node: unknown,
+  required: readonly string[] = [],
+): MappingRow {
   const schema = isRecord(node) ? node : {}
   const override = typeof schema.env === 'string' ? schema.env : undefined
   return {
@@ -89,6 +122,7 @@ export function buildRow(namespace: string, leaf: string, node: unknown): Mappin
     variable: override ?? toEnvName(namespace, leaf),
     type: classifyType(schema),
     hasDefault: 'default' in schema,
+    optional: !required.includes(leaf),
     overridden: override !== undefined,
   }
 }
@@ -103,8 +137,9 @@ function deriveMappingRows(): MappingRow[] {
   const namespaces = readProperties(z.toJSONSchema(envSchema, { unrepresentable: 'any' }))
   const rows: MappingRow[] = []
   for (const [namespace, namespaceNode] of Object.entries(namespaces)) {
+    const required = readRequired(namespaceNode)
     for (const [leaf, leafNode] of Object.entries(readProperties(namespaceNode))) {
-      rows.push(buildRow(namespace, leaf, leafNode))
+      rows.push(buildRow(namespace, leaf, leafNode, required))
     }
   }
   return rows

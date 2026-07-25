@@ -11,7 +11,7 @@ import { useMutation } from '@tanstack/react-query'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { formatConfigValue } from '@/lib/format-config-value'
+import { formatAnnotatedValue } from '@/lib/format-config-value'
 import { getAccessValue } from '@/lib/api-client'
 
 interface GetRunnerProps {
@@ -34,12 +34,14 @@ export function GetRunner({ path }: GetRunnerProps) {
       </Button>
       {mutation.data !== undefined && (
         <div className="flex items-center gap-2 font-mono text-sm">
-          <span className="text-[#ff9d6c]">{formatConfigValue(mutation.data.value)}</span>
+          <span className="text-[#ff9d6c]">
+            {formatAnnotatedValue(mutation.data.value, mutation.data.runtimeType)}
+          </span>
           <Badge variant="secondary">{mutation.data.runtimeType}</Badge>
         </div>
       )}
       {mutation.isError && (
-        <p className="text-sm text-[rgba(255,120,120,0.8)]">unable to resolve this path</p>
+        <p className="text-sm text-[rgba(255,120,120,0.8)]">Unable to resolve this path.</p>
       )}
     </div>
   )

@@ -26,12 +26,19 @@ interface ScenarioCardProps {
  */
 export function ScenarioCard({ scenario, selected, disabled, onRun }: ScenarioCardProps) {
   return (
-    <Card className={cn(selected && 'border-[rgba(255,98,36,0.4)]')}>
-      <CardHeader accent={selected}>
-        <CardTitle className="text-base">{scenario.title}</CardTitle>
+    // A column layout with the badge row pushed apart from the action keeps the
+    // run button on the card's baseline, so cards in the same grid row align
+    // however many badges each one carries.
+    <Card className={cn('flex h-full flex-col', selected && 'border-[rgba(255,98,36,0.4)]')}>
+      <CardHeader>
+        {/* The scenario name is content, so it keeps its own case and weight
+            rather than the muted section-label default. */}
+        <CardTitle className="text-base normal-case tracking-tight text-[rgba(255,255,255,0.9)]">
+          {scenario.title}
+        </CardTitle>
         <p className="text-sm text-[rgba(255,255,255,0.5)]">{scenario.description}</p>
       </CardHeader>
-      <CardContent className="flex flex-col gap-3">
+      <CardContent className="flex flex-1 flex-col justify-between gap-3">
         <div className="flex flex-wrap gap-1.5">
           <Badge variant={scenario.expected.exitClass === 'success' ? 'default' : 'destructive'}>
             {scenario.expected.exitClass}

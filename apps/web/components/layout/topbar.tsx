@@ -30,7 +30,9 @@ export function Topbar({ onMenuOpen }: TopbarProps) {
   return (
     <header className="z-200 fixed left-0 right-0 top-0 flex h-16 items-center justify-between border-b border-[rgba(255,255,255,0.07)] bg-[rgba(10,10,10,0.85)] px-4 backdrop-blur-md lg:px-6">
       {/* ── Left: brand ── */}
-      <div className="flex items-center gap-3">
+      {/* `min-w-0` lets the brand name truncate rather than wrap out of the
+          fixed 64px bar on a narrow viewport. */}
+      <div className="flex min-w-0 items-center gap-3">
         <div
           className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[rgba(255,98,36,0.4)] bg-[rgba(255,98,36,0.15)]"
           aria-hidden="true"
@@ -46,13 +48,13 @@ export function Topbar({ onMenuOpen }: TopbarProps) {
           </svg>
         </div>
 
-        <span className="bg-linear-to-r select-none from-[#ff6224] to-amber-200 bg-clip-text font-mono text-sm font-bold leading-tight text-transparent">
+        <span className="bg-linear-to-r select-none truncate from-[#ff6224] to-amber-200 bg-clip-text font-mono text-sm font-bold leading-tight text-transparent">
           nest-config-example
         </span>
       </div>
 
       {/* ── Right: hamburger (mobile) + API status ── */}
-      <div className="flex items-center gap-2">
+      <div className="flex shrink-0 items-center gap-2">
         <Button
           variant="ghost"
           size="icon"

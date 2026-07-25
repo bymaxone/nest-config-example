@@ -73,7 +73,7 @@ export function MutateCard() {
         {mutation.data !== undefined && <MutationResultList result={mutation.data} />}
 
         {mutation.isError && (
-          <p className="text-sm text-[rgba(255,120,120,0.8)]">unable to run the mutation probe</p>
+          <p className="text-sm text-[rgba(255,120,120,0.8)]">Unable to run the mutation probe.</p>
         )}
       </CardContent>
     </Card>

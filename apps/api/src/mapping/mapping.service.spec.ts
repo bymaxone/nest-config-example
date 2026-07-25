@@ -12,7 +12,7 @@
 import { describe, expect, it } from '@jest/globals'
 
 import type { MappingRow } from './mapping.service.js'
-import { buildRow, MappingService, readProperties } from './mapping.service.js'
+import { buildRow, MappingService, readProperties, readRequired } from './mapping.service.js'
 
 const rows: readonly MappingRow[] = new MappingService().getRows()
 
@@ -35,6 +35,7 @@ describe('MappingService', () => {
       variable: 'DB_CONNECTION_STRING',
       type: 'url',
       hasDefault: false,
+      optional: false,
       overridden: true,
     })
   })
@@ -61,6 +62,7 @@ describe('MappingService', () => {
       variable: 'NESTED_DIAGNOSTICS',
       type: 'object',
       hasDefault: true,
+      optional: false,
       overridden: false,
     })
   })
@@ -137,8 +139,19 @@ describe('buildRow', () => {
       variable: 'SERVER_PORT',
       type: 'string',
       hasDefault: false,
+      optional: true,
       overridden: false,
     })
+  })
+
+  it('marks a leaf absent from its namespace required list as optional', () => {
+    /**
+     * Presence scenario. The optional flag is read from the owning namespace's
+     * required list, so a leaf named there is required while one left out of it
+     * is optional, which is what separates "no default" from "must be set".
+     */
+    expect(buildRow('mail', 'from', { type: 'string' }, ['from']).optional).toBe(false)
+    expect(buildRow('mail', 'replyTo', { type: 'string' }, ['from']).optional).toBe(true)
   })
 
   it('classifies an integer-typed leaf node as the number label', () => {
@@ -160,5 +173,58 @@ describe('buildRow', () => {
 
     expect(row.overridden).toBe(false)
     expect(row.variable).toBe('SERVER_PORT')
+  })
+})
+
+describe('readRequired', () => {
+  it('returns the required list of a well-formed namespace node', () => {
+    /**
+     * Happy-path scenario. A namespace node's required array is returned as-is,
+     * which is what classifies each of its leaves as required or optional.
+     */
+    expect(readRequired({ required: ['from', 'replyTo'] })).toEqual(['from', 'replyTo'])
+  })
+
+  it('returns an empty list for a node that is not a record', () => {
+    /**
+     * Malformed-node scenario. A non-record node yields an empty list rather
+     * than throwing, so the walk stays total over any input.
+     */
+    expect(readRequired('not-a-node')).toEqual([])
+    expect(readRequired(null)).toEqual([])
+    expect(readRequired(undefined)).toEqual([])
+  })
+
+  it('returns an empty list when required is absent or not an array', () => {
+    /**
+     * Shape-guard scenario. A namespace node with no required key, or one whose
+     * required is not an array, must degrade to an empty list.
+     */
+    expect(readRequired({})).toEqual([])
+    expect(readRequired({ required: 'from' })).toEqual([])
+  })
+
+  it('drops non-string entries from the required list', () => {
+    /**
+     * Entry-guard scenario. Only string entries name a leaf, so a mixed array
+     * keeps its strings and discards everything else.
+     */
+    expect(readRequired({ required: ['from', 7, null, 'replyTo'] })).toEqual(['from', 'replyTo'])
+  })
+})
+
+describe('MappingService optional classification', () => {
+  it('marks the schema-optional leaf as optional and every other leaf as required', () => {
+    /**
+     * Schema scenario. `mail.replyTo` is the schema's one `.optional()` leaf, so
+     * it is the only row that may be absent without a default filling it; every
+     * other leaf either carries a default or must be supplied.
+     */
+    expect(row('mail.replyTo').optional).toBe(true)
+    expect(row('mail.replyTo').hasDefault).toBe(false)
+    expect(row('mail.from').optional).toBe(false)
+    expect(rows.filter((entry) => entry.optional).map((entry) => entry.path)).toEqual([
+      'mail.replyTo',
+    ])
   })
 })

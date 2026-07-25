@@ -16,7 +16,7 @@
 import { useState } from 'react'
 import { ChevronDown, ChevronRight } from 'lucide-react'
 
-import { formatConfigValue } from '@/lib/format-config-value'
+import { formatAnnotatedValue, formatConfigValue } from '@/lib/format-config-value'
 import { cn } from '@/lib/utils'
 
 /** The placeholder the API sends for a masked secret leaf. */
@@ -63,7 +63,9 @@ function LeafRow({ label, value, runtimeType, depth }: LeafRowProps) {
     >
       <span className="text-[rgba(255,255,255,0.55)]">{label}:</span>
       <span className={cn('text-[#ff9d6c]', value === MASK_VALUE && 'italic text-[#ff6224]')}>
-        {formatConfigValue(value)}
+        {runtimeType === undefined
+          ? formatConfigValue(value)
+          : formatAnnotatedValue(value, runtimeType)}
       </span>
       {runtimeType !== undefined && (
         <span className="rounded-full border border-[rgba(255,255,255,0.1)] px-1.5 py-0 text-[10px] uppercase tracking-wide text-[rgba(255,255,255,0.4)]">

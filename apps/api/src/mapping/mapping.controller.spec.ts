@@ -22,6 +22,7 @@ const stubRows: readonly MappingRow[] = [
     variable: 'SERVER_PORT',
     type: 'number',
     hasDefault: true,
+    optional: false,
     overridden: false,
   },
 ]

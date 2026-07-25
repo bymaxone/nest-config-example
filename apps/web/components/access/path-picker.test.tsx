@@ -21,6 +21,7 @@ const ROWS: readonly MappingRow[] = [
     variable: 'SERVER_PORT',
     type: 'number',
     hasDefault: true,
+    optional: false,
     overridden: false,
   },
   {
@@ -28,6 +29,7 @@ const ROWS: readonly MappingRow[] = [
     variable: 'AUTH_JWT_SECRET',
     type: 'string',
     hasDefault: false,
+    optional: false,
     overridden: false,
   },
 ]

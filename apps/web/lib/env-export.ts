@@ -8,12 +8,12 @@
  */
 
 import type { MappingRow } from '@/lib/api-client'
+import { leafPresenceComment } from '@/lib/leaf-presence'
 
-/** Build one row's comment line: path, type, default presence, and override note. */
+/** Build one row's comment line: path, type, presence rule, and override note. */
 function buildComment(row: MappingRow): string {
-  const defaultNote = row.hasDefault ? 'has a default' : 'required'
   const overrideNote = row.overridden ? ', legacy env override' : ''
-  return `# ${row.path} - ${row.type} (${defaultNote}${overrideNote})`
+  return `# ${row.path} - ${row.type} (${leafPresenceComment(row)}${overrideNote})`
 }
 
 /** Build one row's two-line `.env` block: the comment, then the bare assignment. */

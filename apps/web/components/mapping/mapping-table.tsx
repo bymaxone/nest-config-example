@@ -8,7 +8,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { ChevronDown, ChevronUp } from 'lucide-react'
+import { ChevronDown, ChevronsUpDown, ChevronUp } from 'lucide-react'
 
 import { Badge } from '@/components/ui/badge'
 import {
@@ -20,10 +20,14 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { cn } from '@/lib/utils'
+import { leafPresenceLabel } from '@/lib/leaf-presence'
 import type { MappingRow } from '@/lib/api-client'
 
 /** The sortable columns of the mapping table. */
 type SortKey = 'path' | 'variable' | 'type'
+
+/** The direction a sortable column is currently ordered in. */
+type SortDirection = 'asc' | 'desc'
 
 interface MappingTableProps {
   /** The full mapping rows to render, filtered and sorted client-side. */
@@ -42,9 +46,14 @@ function deriveNamespaces(rows: readonly MappingRow[]): readonly string[] {
   return [...namespaces].sort()
 }
 
-/** Sort a copy of the rows by the given column, ascending. */
-function sortRows(rows: readonly MappingRow[], key: SortKey): MappingRow[] {
-  return [...rows].sort((a, b) => a[key].localeCompare(b[key]))
+/** Sort a copy of the rows by the given column in the given direction. */
+function sortRows(
+  rows: readonly MappingRow[],
+  key: SortKey,
+  direction: SortDirection,
+): MappingRow[] {
+  const factor = direction === 'asc' ? 1 : -1
+  return [...rows].sort((a, b) => factor * a[key].localeCompare(b[key]))
 }
 
 interface NamespaceFilterProps {
@@ -72,20 +81,31 @@ function NamespaceFilter({ namespaces, active, onChange }: NamespaceFilterProps)
 interface SortableColumnHeadProps {
   readonly label: SortKey
   readonly active: boolean
+  readonly direction: SortDirection
   readonly onSort: (key: SortKey) => void
 }
 
-/** One sortable column header: label, sort toggle button, and direction chevron. */
-function SortableColumnHead({ label, active, onSort }: SortableColumnHeadProps) {
+/**
+ * One sortable column header: label, sort toggle button, and direction chevron.
+ *
+ * The button carries its own `uppercase` because a `<button>` resets
+ * `text-transform` in the user-agent stylesheet, which would otherwise leave
+ * the sortable headers lowercase next to the plain ones in the same row.
+ */
+function SortableColumnHead({ label, active, direction, onSort }: SortableColumnHeadProps) {
+  const ariaSort = direction === 'asc' ? 'ascending' : 'descending'
+
   return (
-    <TableHead aria-sort={active ? 'ascending' : 'none'}>
-      <button type="button" onClick={() => onSort(label)} className="flex items-center gap-1">
+    <TableHead aria-sort={active ? ariaSort : 'none'}>
+      <button
+        type="button"
+        onClick={() => onSort(label)}
+        className="flex items-center gap-1 uppercase tracking-wider"
+      >
         {label}
-        {active ? (
-          <ChevronUp className="h-3 w-3" />
-        ) : (
-          <ChevronDown className="h-3 w-3 opacity-30" />
-        )}
+        {active && direction === 'asc' && <ChevronUp className="h-3 w-3" />}
+        {active && direction === 'desc' && <ChevronDown className="h-3 w-3" />}
+        {!active && <ChevronsUpDown className="h-3 w-3 opacity-30" />}
       </button>
     </TableHead>
   )
@@ -100,6 +120,17 @@ function SortableColumnHead({ label, active, onSort }: SortableColumnHeadProps) 
 export function MappingTable({ rows }: MappingTableProps) {
   const [namespace, setNamespace] = useState<string | undefined>(undefined)
   const [sortKey, setSortKey] = useState<SortKey>('path')
+  const [direction, setDirection] = useState<SortDirection>('asc')
+
+  /** Re-sorting the active column flips its direction; a new column starts ascending. */
+  const handleSort = (key: SortKey): void => {
+    if (key === sortKey) {
+      setDirection(direction === 'asc' ? 'desc' : 'asc')
+      return
+    }
+    setSortKey(key)
+    setDirection('asc')
+  }
 
   const namespaces = useMemo(() => deriveNamespaces(rows), [rows])
   const filtered = useMemo(
@@ -107,7 +138,10 @@ export function MappingTable({ rows }: MappingTableProps) {
       namespace === undefined ? rows : rows.filter((row) => row.path.startsWith(`${namespace}.`)),
     [rows, namespace],
   )
-  const sorted = useMemo(() => sortRows(filtered, sortKey), [filtered, sortKey])
+  const sorted = useMemo(
+    () => sortRows(filtered, sortKey, direction),
+    [filtered, sortKey, direction],
+  )
 
   return (
     <div className="space-y-3">
@@ -121,10 +155,11 @@ export function MappingTable({ rows }: MappingTableProps) {
                 key={key}
                 label={key}
                 active={sortKey === key}
-                onSort={setSortKey}
+                direction={direction}
+                onSort={handleSort}
               />
             ))}
-            <TableHead>Default</TableHead>
+            <TableHead>Presence</TableHead>
             <TableHead>Override</TableHead>
           </TableRow>
         </TableHeader>
@@ -134,7 +169,7 @@ export function MappingTable({ rows }: MappingTableProps) {
               <TableCell className="font-mono text-[rgba(255,255,255,0.6)]">{row.path}</TableCell>
               <TableCell className="font-mono">{row.variable}</TableCell>
               <TableCell>{row.type}</TableCell>
-              <TableCell>{row.hasDefault ? 'yes' : 'required'}</TableCell>
+              <TableCell>{leafPresenceLabel(row)}</TableCell>
               <TableCell>
                 {row.overridden && <Badge variant="outline">legacy override</Badge>}
               </TableCell>
