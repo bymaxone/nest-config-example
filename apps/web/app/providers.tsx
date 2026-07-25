@@ -2,11 +2,12 @@
  * @fileoverview Client provider tree: the TanStack Query client and the toast
  * system.
  *
- * This is the only `'use client'` boundary in the root layout tree, so
- * `app/layout.tsx` stays a server component. Every page's server state (health,
- * config tree, mapping, access, Boot Lab runs, strict metadata, cookbook
- * recipes) is fetched through this single `QueryClient`, polling only: this
- * project never opens a WebSocket.
+ * Mounted by `app/dashboard/layout.tsx`, not by the root layout, so it is the
+ * only `'use client'` boundary above the dashboard and the public landing page
+ * stays outside it. Every dashboard page's server state (health, config tree,
+ * mapping, access, Boot Lab runs, strict metadata, cookbook recipes) is fetched
+ * through this single `QueryClient`, polling only: this project never opens a
+ * WebSocket.
  * @layer providers
  */
 

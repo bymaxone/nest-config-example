@@ -1,15 +1,14 @@
 /**
- * @fileoverview Root layout: HTML shell, font loading, and the global provider
- * boundary.
+ * @fileoverview Root layout: HTML shell and font loading, nothing else.
  *
  * Uses Geist Sans + Geist Mono, matching the shared Bymax design system. The
  * theme is forced dark (`className="dark"` on `<html>`; there is no light-mode
- * toggle, per the design system). The client provider boundary lives in
- * `app/providers.tsx` so this server component stays free of `'use client'`.
+ * toggle, per the design system).
  *
- * The dashboard chrome is deliberately not applied here: the public landing
- * page at `/` renders full-bleed, so the topbar and sidebar belong to
- * `app/dashboard/layout.tsx` instead.
+ * Neither the dashboard chrome nor the client provider tree is applied here.
+ * Both belong to `app/dashboard/layout.tsx`, so the public landing page at `/`
+ * renders full-bleed and stays outside the `'use client'` boundary instead of
+ * shipping the query client and toast system to every visitor.
  * @layer layouts
  */
 
@@ -18,7 +17,6 @@ import { GeistSans } from 'geist/font/sans'
 import { GeistMono } from 'geist/font/mono'
 
 import './globals.css'
-import Providers from './providers'
 
 /** @see https://nextjs.org/docs/app/building-your-application/optimizing/metadata */
 export const metadata: Metadata = {
@@ -45,9 +43,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
       className={`${GeistSans.variable} ${GeistMono.variable} dark`}
       suppressHydrationWarning
     >
-      <body>
-        <Providers>{children}</Providers>
-      </body>
+      <body>{children}</body>
     </html>
   )
 }
