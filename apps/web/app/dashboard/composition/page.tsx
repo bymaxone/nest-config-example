@@ -14,7 +14,7 @@ import { DownstreamCard } from '@/components/composition/downstream-card'
 import { ScopedCard } from '@/components/composition/scoped-card'
 import { getDownstreamOptions, getScopedInfo } from '@/lib/api-client'
 
-/** The `/composition` route: downstream wiring and the scoped registration. */
+/** The `/dashboard/composition` route: downstream wiring and the scoped registration. */
 export default function CompositionPage() {
   const downstream = useQuery({
     queryKey: ['downstream', 'options'],

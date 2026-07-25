@@ -15,7 +15,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen } from '@testing-library/react'
 
-const pathnameRef = vi.hoisted(() => ({ current: '/' }))
+const pathnameRef = vi.hoisted(() => ({ current: '/dashboard' }))
 vi.mock('next/navigation', () => ({
   usePathname: () => pathnameRef.current,
 }))
@@ -23,7 +23,7 @@ vi.mock('next/navigation', () => ({
 import { Sidebar } from './sidebar.js'
 
 beforeEach(() => {
-  pathnameRef.current = '/'
+  pathnameRef.current = '/dashboard'
 })
 
 describe('Sidebar rendering', () => {
@@ -55,9 +55,9 @@ describe('Sidebar rendering', () => {
   })
 
   it('marks the Overview link active only on an exact root match', () => {
-    // Scenario: pathname is exactly "/".
+    // Scenario: pathname is exactly "/dashboard".
     // Protects: the `exact` flag on the Overview item.
-    pathnameRef.current = '/'
+    pathnameRef.current = '/dashboard'
     render(<Sidebar isOpen={false} />)
 
     expect(screen.getByRole('link', { name: /Overview/ })).toHaveAttribute('aria-current', 'page')
@@ -67,7 +67,7 @@ describe('Sidebar rendering', () => {
   it('marks a nested route active via prefix match', () => {
     // Scenario: pathname is a sub-route of a non-exact nav item.
     // Protects: prefix-based active matching for non-root pages.
-    pathnameRef.current = '/boot-lab'
+    pathnameRef.current = '/dashboard/boot-lab'
     render(<Sidebar isOpen={false} />)
 
     expect(screen.getByRole('link', { name: /Boot Lab/ })).toHaveAttribute('aria-current', 'page')

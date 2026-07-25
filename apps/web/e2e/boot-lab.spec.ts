@@ -8,7 +8,7 @@
 import { test, expect } from '@playwright/test'
 
 test('round-trips a boot lab run from the browser', async ({ page }) => {
-  await page.goto('/boot-lab')
+  await page.goto('/dashboard/boot-lab')
 
   await expect(page.getByRole('heading', { name: 'Boot Lab' })).toBeVisible()
   await expect(page.getByText('Valid environment')).toBeVisible()

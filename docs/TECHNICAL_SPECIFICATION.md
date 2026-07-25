@@ -564,14 +564,19 @@ readers copy proven code, not prose.
 
 ## 13 · Frontend Design: `apps/web`
 
-| Page              | Route        | Content                                                                                     |
-| ----------------- | ------------ | -------------------------------------------------------------------------------------------- |
-| Overview          | `/`          | health strip (API status, validation duration, namespaces, leaf count, strict flag), masked config tree, environment table |
-| Boot Lab          | `/boot-lab`  | scenario cards (expected codes as badges), Run action, live result panel: exit code, duration, captured report rendered verbatim in a terminal-styled block, "value absent" proof chip for the secret scenario |
-| Mapping Explorer  | `/mapping`   | table of path → variable → type → default → override flag; legacy-override rows highlighted; copy-as-`.env` action |
-| Access Playground | `/access`    | path picker (from `/config/mapping`), `get`/`has` runners with inferred-type chips, `getAll` tree, the immutability probe with the caught `TypeError` |
-| Strict Mode       | `/strict`    | side-by-side run of the same env with `strict: false` vs `strict: true` (via Boot Lab scenarios), unknown-key issue highlighted |
-| Testing Cookbook  | `/testing`   | the three recipes rendered from source with file links                                       |
+| Page              | Route                    | Content                                                                         |
+| ----------------- | ------------------------ | -------------------------------------------------------------------------------------------- |
+| Landing           | `/`                      | public entry point: the library's feature coverage and the way into the dashboard |
+| Overview          | `/dashboard`             | health strip (API status, validation duration, namespaces, leaf count, strict flag), masked config tree, environment table |
+| Boot Lab          | `/dashboard/boot-lab`    | scenario cards (expected codes as badges), Run action, live result panel: exit code, duration, captured report rendered verbatim in a terminal-styled block, "value absent" proof chip for the secret scenario |
+| Mapping Explorer  | `/dashboard/mapping`     | table of path → variable → type → default → override flag; legacy-override rows highlighted; copy-as-`.env` action |
+| Access Playground | `/dashboard/access`      | path picker (from `/config/mapping`), `get`/`has` runners with inferred-type chips, `getAll` tree, the immutability probe with the caught `TypeError` |
+| Composition       | `/dashboard/composition` | the `BYMAX_CONFIG` token demo (options a downstream module receives) and the scoped, module-local `forRoot` registration |
+| Strict Mode       | `/dashboard/strict`      | side-by-side run of the same env with `strict: false` vs `strict: true` (via Boot Lab scenarios), unknown-key issue highlighted |
+| Testing Cookbook  | `/dashboard/testing`     | the three recipes rendered from source with file links                                       |
+
+The landing page renders outside the dashboard chrome; the topbar and sidebar are applied by the
+`/dashboard` segment layout.
 
 Frontend consumes the API only (no library import, §8.2). TanStack Query for data; no WebSocket
 (nothing in this library is push-shaped; polling the Boot Lab run endpoint is sufficient and
