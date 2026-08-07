@@ -94,7 +94,7 @@ function resolveDeclarationEntries(libBase) {
   const manifest = JSON.parse(readFileSync(join(libBase, 'package.json'), 'utf8'))
   const exportsMap = manifest.exports ?? {}
   return subpathLabels.map((label) => {
-    const types = exportsMap?.[label]?.types
+    const types = resolveTypesTarget(exportsMap?.[label])
     const filePath = typeof types === 'string' ? join(libBase, types) : ''
     if (filePath === '' || !existsSync(filePath)) {
       throw new Error(
@@ -387,3 +387,31 @@ function main() {
 }
 
 main()
+
+/**
+ * Resolve the declaration target of one `exports` entry.
+ *
+ * An entry may be a bare string, a flat object carrying `types`, or a
+ * conditional object where `types` sits under `import` / `require`. TypeScript
+ * resolves through the conditions, so reading only the top level reports the
+ * library as unbuilt the moment it ships dual ESM/CJS. That is what this audit
+ * did: every subpath failed with "Reinstall or rebuild the library" while the
+ * declaration files were present all along.
+ *
+ * @param entry - The value of one subpath in the exports map.
+ * @returns The relative path of the declaration file, or undefined.
+ */
+function resolveTypesTarget(entry) {
+  if (typeof entry === 'string') return entry
+  if (entry === null || typeof entry !== 'object') return undefined
+  if (typeof entry.types === 'string') return entry.types
+  // Order mirrors what a consumer hits first; `default` last so a more specific
+  // condition wins, which is how the resolver itself reads the map.
+  for (const condition of ['import', 'require', 'node', 'default']) {
+    const nested = entry[condition]
+    if (nested === undefined || typeof nested === 'string') continue
+    const resolved = resolveTypesTarget(nested)
+    if (resolved !== undefined) return resolved
+  }
+  return undefined
+}
